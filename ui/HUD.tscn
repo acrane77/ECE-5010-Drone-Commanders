@@ -1,0 +1,57 @@
+[gd_scene load_steps=5 format=3 uid="uid://c5jrorovachvm"]
+
+[ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
+[ext_resource type="Texture2D" uid="uid://dm6v6tli1xsxm" path="res://ui/HUD Icons/Inventory Icon.png" id="2_jd13s"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jd13s"]
+
+[node name="Node" type="Node"]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Main HUD" type="Control" parent="CanvasLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Pause Menu Button" type="Button" parent="CanvasLayer/Main HUD"]
+layout_mode = 0
+offset_right = 32.0
+offset_bottom = 32.0
+tooltip_text = "Open Pause Menu [ESC]"
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_aaqae")
+icon = ExtResource("1_aaqae")
+
+[node name="Inventory Button" type="Button" parent="CanvasLayer/Main HUD"]
+layout_mode = 0
+offset_top = 41.0
+offset_right = 40.0
+offset_bottom = 81.0
+tooltip_text = "Open Inventory [I]"
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_jd13s")
+icon = ExtResource("2_jd13s")
+
+[node name="Pause Menu Overlay" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer/Pause Menu Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.19607843)
