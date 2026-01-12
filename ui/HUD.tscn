@@ -12,7 +12,6 @@
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
 [node name="Main HUD" type="Control" parent="CanvasLayer"]
-visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,6 +39,7 @@ theme_override_styles/focus = SubResource("StyleBoxEmpty_jd13s")
 icon = ExtResource("2_jd13s")
 
 [node name="Pause Menu Overlay" type="Control" parent="CanvasLayer"]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -54,4 +54,33 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.19607843)
+color = Color(0, 0, 0, 0.50980395)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Pause Menu Overlay"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -76.0
+offset_top = 70.0
+offset_right = 19.0
+offset_bottom = 198.0
+grow_horizontal = 2
+scale = Vector2(1.5, 1.5)
+alignment = 1
+
+[node name="Label" type="Label" parent="CanvasLayer/Pause Menu Overlay/VBoxContainer"]
+layout_mode = 2
+text = "Pause Menu"
+
+[node name="Button" type="Button" parent="CanvasLayer/Pause Menu Overlay/VBoxContainer"]
+layout_mode = 2
+text = "Continue"
+
+[node name="MenuButton" type="MenuButton" parent="CanvasLayer/Pause Menu Overlay/VBoxContainer"]
+layout_mode = 2
+text = "Settings"
+
+[node name="Button2" type="Button" parent="CanvasLayer/Pause Menu Overlay/VBoxContainer"]
+layout_mode = 2
+text = "Exit"
