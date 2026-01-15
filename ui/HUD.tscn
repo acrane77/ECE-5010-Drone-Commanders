@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=6 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
+[ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
 [ext_resource type="Texture2D" uid="uid://dm6v6tli1xsxm" path="res://ui/HUD Icons/Inventory Icon.png" id="2_jd13s"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
@@ -10,8 +11,9 @@
 [node name="Node" type="Node"]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
+script = ExtResource("1_jd13s")
 
-[node name="Main HUD" type="Control" parent="CanvasLayer"]
+[node name="MainHUD" type="Control" parent="CanvasLayer"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,7 +21,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Pause Menu Button" type="Button" parent="CanvasLayer/Main HUD"]
+[node name="PauseMenuButton" type="Button" parent="CanvasLayer/MainHUD"]
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
@@ -28,7 +30,7 @@ mouse_default_cursor_shape = 2
 theme_override_styles/focus = SubResource("StyleBoxEmpty_aaqae")
 icon = ExtResource("1_aaqae")
 
-[node name="Inventory Button" type="Button" parent="CanvasLayer/Main HUD"]
+[node name="InventoryButton" type="Button" parent="CanvasLayer/MainHUD"]
 layout_mode = 0
 offset_top = 41.0
 offset_right = 40.0
@@ -38,7 +40,7 @@ mouse_default_cursor_shape = 2
 theme_override_styles/focus = SubResource("StyleBoxEmpty_jd13s")
 icon = ExtResource("2_jd13s")
 
-[node name="Pause Menu Overlay" type="Control" parent="CanvasLayer"]
+[node name="PauseMenuOverlay" type="Control" parent="CanvasLayer"]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -47,7 +49,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ColorRect" type="ColorRect" parent="CanvasLayer/Pause Menu Overlay"]
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer/PauseMenuOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -56,7 +58,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.50980395)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Pause Menu Overlay"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PauseMenuOverlay"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -69,18 +71,22 @@ grow_horizontal = 2
 scale = Vector2(1.5, 1.5)
 alignment = 1
 
-[node name="Label" type="Label" parent="CanvasLayer/Pause Menu Overlay/VBoxContainer"]
+[node name="PauseMenuLabel" type="Label" parent="CanvasLayer/PauseMenuOverlay/VBoxContainer"]
 layout_mode = 2
 text = "Pause Menu"
 
-[node name="Button" type="Button" parent="CanvasLayer/Pause Menu Overlay/VBoxContainer"]
+[node name="Continue" type="Button" parent="CanvasLayer/PauseMenuOverlay/VBoxContainer"]
 layout_mode = 2
 text = "Continue"
 
-[node name="MenuButton" type="MenuButton" parent="CanvasLayer/Pause Menu Overlay/VBoxContainer"]
+[node name="Save" type="Button" parent="CanvasLayer/PauseMenuOverlay/VBoxContainer"]
+layout_mode = 2
+text = "Save"
+
+[node name="Settings" type="MenuButton" parent="CanvasLayer/PauseMenuOverlay/VBoxContainer"]
 layout_mode = 2
 text = "Settings"
 
-[node name="Button2" type="Button" parent="CanvasLayer/Pause Menu Overlay/VBoxContainer"]
+[node name="Exit" type="Button" parent="CanvasLayer/PauseMenuOverlay/VBoxContainer"]
 layout_mode = 2
 text = "Exit"
