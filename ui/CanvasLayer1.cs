@@ -25,6 +25,8 @@ public partial class CanvasLayer1 : CanvasLayer
 		} else if (_pause_menu.Visible && (_continue_button.ButtonPressed 
 		|| Input.IsActionJustPressed("ui_open_pause_menu"))) {
 			_pause_menu.Visible = false;
+		} else {
+			// Do nothing
 		}
 		
 	
