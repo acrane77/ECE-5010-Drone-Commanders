@@ -1,4 +1,7 @@
+# vscode specific ignores
+.vscode/
+
 # Godot 4+ specific ignores
 .godot/
 /android/
-ECE\ 5010\ Project.sln
+*.sln
