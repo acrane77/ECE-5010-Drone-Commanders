@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buyanbjb3bfqs"
-path="res://.godot/imported/Test_Enemy.png-8db1a9ddb50225b5cadc57e4e987e2c6.ctex"
+uid="uid://owxwiuxey2c5"
+path="res://.godot/imported/Test_Sprite.png-64348ed3fac4ac4794aedb8652168df8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://addons/Sprites/Test_Enemy.png"
-dest_files=["res://.godot/imported/Test_Enemy.png-8db1a9ddb50225b5cadc57e4e987e2c6.ctex"]
+source_file="res://Sprites/Test_Sprite.png"
+dest_files=["res://.godot/imported/Test_Sprite.png-64348ed3fac4ac4794aedb8652168df8.ctex"]
 
 [params]
 
