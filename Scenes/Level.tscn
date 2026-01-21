@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3 uid="uid://bxpakruh22wlp"]
+
+[ext_resource type="Script" uid="uid://bvrmosgp8e0cy" path="res://Scripts/Node2d.cs" id="1_fuudy"]
+[ext_resource type="Texture2D" uid="uid://bgrmre5h01s7n" path="res://Sprites/Background_Test.png" id="1_vsvp5"]
+[ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="2_8rbpu"]
+[ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Enemy_Spawner.tscn" id="3_8rbpu"]
+
+[node name="Node2D" type="Node2D"]
+script = ExtResource("1_fuudy")
+
+[node name="Parallax2D" type="Parallax2D" parent="."]
+repeat_size = Vector2(64, 64)
+repeat_times = 30
+
+[node name="Background_Sprite" type="Sprite2D" parent="Parallax2D"]
+z_index = -1
+texture_filter = 1
+texture = ExtResource("1_vsvp5")
+
+[node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
+
+[node name="Enemy_Spawner" parent="." node_paths=PackedStringArray("Player") instance=ExtResource("3_8rbpu")]
+position = Vector2(1582, 907)
+Player = NodePath("../Player_Body")
