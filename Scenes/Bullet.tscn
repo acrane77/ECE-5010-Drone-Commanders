@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3 uid="uid://b1hgacpj4nn82"]
+
+[ext_resource type="Script" uid="uid://epv8nwgcf6jh" path="res://Scripts/Bullet.cs" id="1_14k46"]
+[ext_resource type="Texture2D" uid="uid://byftr08byb4sc" path="res://Sprites/Test_Bullet.png" id="1_vlxeq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_14k46"]
+size = Vector2(8, 16)
+
+[node name="Bullet_Area" type="Area2D"]
+z_index = 1
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_14k46")
+
+[node name="Bullet_Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_vlxeq")
+
+[node name="Bullet_Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_14k46")
+
+[node name="Despawn_Timer" type="Timer" parent="."]
+wait_time = 2.0
+
+[connection signal="body_entered" from="." to="." method="on_body_entered"]
+[connection signal="timeout" from="Despawn_Timer" to="." method="on_timer_timeout"]
