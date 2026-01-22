@@ -20,7 +20,7 @@ public partial class Enemy_Spawner : Node2D
 			random.Randomize();
 			float angle = random.RandfRange(0, Mathf.Tau);
 			Vector2 direction = Vector2.FromAngle(angle);
-			new_enemy.GlobalPosition = Player.GlobalPosition + direction * 200;
+			new_enemy.GlobalPosition = Player.GlobalPosition + direction * 400;
 		}
 	}
 }
