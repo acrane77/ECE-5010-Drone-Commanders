@@ -126,7 +126,7 @@ Lexer::Lexer(std::string source) : _source(std::move(source)) {
 // Scans the entire input and returns a vector of Token objects
 std::vector<Token> Lexer::tokenize() {
     std::vector<Token> buf; // Buffer containing tokens
-    buf.reserve(256); // Avoid reallocation for small files.
+    buf.reserve(_source.size()/5); // Avoid constant reallocation.
 
     while (!check_eof()) { // Lex until EOF char
 
@@ -274,17 +274,9 @@ Token Lexer::lexIdentifierKeyword() {
     const char* end = _cur;
     std::string_view text(start, (size_t)(end-start));
 
-    // Check for boolean values
-    if (text == "true") {
-        return createToken(TokenType::TRUE, start, end, startPos);
-    }
-    
-    else if (text == "false") { 
-        return createToken(TokenType::FALSE, start, end, startPos);
-    }
-
     // If its in Keywords, find its TokenType and emit.
-    else if (auto it = validToType.find(text); it != validToType.end()) {
+    auto it = validToType.find(text); 
+    if (it != validToType.end()) {
         return createToken(it->second, start, end, startPos);
     }
 
@@ -390,8 +382,8 @@ Token Lexer::lexOperatorDelimiter() {
 
     // Fall back to 1-character operator/delimiter
     std::string_view ch(_cur, 1);
-    auto it = validToType.find(ch);
 
+    auto it = validToType.find(ch);
     if (it != validToType.end()) {
         advance(); // Consume the single char
         return createToken(it->second, start, _cur, startPos);
