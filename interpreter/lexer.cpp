@@ -3,6 +3,60 @@
 #include <unordered_set>
 #include <unordered_map>
 
+/* Valid keywords
+    "int",
+    "float",
+    "char",
+    "str",
+    "bool",
+    "void",
+    "if",
+    "else",
+    "for",
+    "while",
+    "break",
+    "continue",
+    "return",
+*/
+
+/* Valid operators
+    "*",
+    "/",
+    "+",
+    "-",
+    "%",
+    "=",
+    "<",
+    ">",
+    "!",
+    "==",
+    "<=",
+    ">=",
+    "!=",
+    "&&",
+    "||",
+    "++",
+    "--",
+    "**",
+    "+=",
+    "-=",
+    "*=",
+    "%=",
+    "/="
+*/
+
+/* Valid Delimiters
+    "(",
+    ")",
+    "{",
+    "}",
+    "[",
+    "]",
+    ",",
+    ".",
+    ";"
+*/
+
 // Maps string_view to TokenType
 static const std::unordered_map<std::string_view, TokenType> validToType = {
     {"int", TokenType::INT},
@@ -57,63 +111,6 @@ static const std::unordered_map<std::string_view, TokenType> validToType = {
 
     {"true", TokenType::TRUE},
     {"false", TokenType::FALSE},
-};
-
-// Valid keywords
-static const std::unordered_set<std::string_view> Keywords = {
-    "int",
-    "float",
-    "char",
-    "str",
-    "bool",
-    "void",
-    "if",
-    "else",
-    "for",
-    "while",
-    "break",
-    "continue",
-    "return",
-};
-
-// Valid operators
-static const std::unordered_set<std::string_view> Operators = {
-    "*",
-    "/",
-    "+",
-    "-",
-    "%",
-    "=",
-    "<",
-    ">",
-    "!",
-    "==",
-    "<=",
-    ">=",
-    "!=",
-    "&&",
-    "||",
-    "++",
-    "--",
-    "**",
-    "+=",
-    "-=",
-    "*=",
-    "%=",
-    "/="
-};
-
-// Valid delimiters
-static const std::unordered_set<std::string_view> Delimiters = {
-    "(",
-    ")",
-    "{",
-    "}",
-    "[",
-    "]",
-    ",",
-    ".",
-    ";"
 };
 
 // Constructor
@@ -287,8 +284,8 @@ Token Lexer::lexIdentifierKeyword() {
     }
 
     // If its in Keywords, find its TokenType and emit.
-    else if (Keywords.contains(text)) {
-        return createToken(validToType.at(text), start, end, startPos);
+    else if (auto it = validToType.find(text); it != validToType.end()) {
+        return createToken(it->second, start, end, startPos);
     }
 
     // Else it has to be an identifier
@@ -383,19 +380,21 @@ Token Lexer::lexOperatorDelimiter() {
     // Attempt 2-character operator/delimiter
     if (_cur + 1 < _end && !std::isalnum(static_cast<unsigned char>(*(_cur + 1))) && *(_cur + 1) != ' ') {
         std::string_view pair(_cur, 2);
-
-        if (Operators.contains(pair)) {
+        
+        auto it = validToType.find(pair);
+        if (it != validToType.end()) {
             advance(); advance(); // Consume both chars
-            return createToken(validToType.at(pair), start, _cur, startPos);
+            return createToken(it->second, start, _cur, startPos);
         }
     }
 
     // Fall back to 1-character operator/delimiter
     std::string_view ch(_cur, 1);
+    auto it = validToType.find(ch);
 
-    if (Operators.contains(ch) || Delimiters.contains(ch)) {
+    if (it != validToType.end()) {
         advance(); // Consume the single char
-        return createToken(validToType.at(ch), start, _cur, startPos);
+        return createToken(it->second, start, _cur, startPos);
     }
 
     // Unknown character 
