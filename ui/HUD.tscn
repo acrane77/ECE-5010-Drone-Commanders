@@ -94,3 +94,17 @@ text = "Settings"
 [node name="Exit" type="Button" parent="UI/PauseMenuOverlay/VBoxContainer"]
 layout_mode = 2
 text = "Exit"
+
+[node name="DroneInterface" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="CodeEdit" type="CodeEdit" parent="UI/DroneInterface"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 12.125001
+anchor_bottom = 11.325001
+offset_right = -3.0517578e-05
+offset_bottom = -3.0517578e-05
