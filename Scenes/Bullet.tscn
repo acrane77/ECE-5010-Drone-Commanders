@@ -8,8 +8,8 @@ size = Vector2(8, 16)
 
 [node name="Bullet_Area" type="Area2D"]
 z_index = 1
-collision_layer = 4
-collision_mask = 2
+collision_layer = 8
+collision_mask = 7
 script = ExtResource("1_14k46")
 
 [node name="Bullet_Sprite" type="Sprite2D" parent="."]

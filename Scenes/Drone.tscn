@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://tyeeoj5ckhmp"]
+
+[ext_resource type="Script" uid="uid://bb22wu4pjg1cf" path="res://Scripts/Drone.cs" id="1_3gpqj"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2vxc2"]
+size = Vector2(32, 32)
+
+[node name="Drone_Body" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 6
+script = ExtResource("1_3gpqj")
+
+[node name="Drone_Sprite" type="Sprite2D" parent="."]
+
+[node name="Drone_Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_2vxc2")

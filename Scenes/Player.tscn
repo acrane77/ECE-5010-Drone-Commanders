@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://bocrykdfjr1gn"]
 
-[ext_resource type="Script" uid="uid://c6icaboyvf02n" path="res://Scripts/Player_Movement.cs" id="1_ojmxn"]
+[ext_resource type="Script" uid="uid://c6icaboyvf02n" path="res://Scripts/Player.cs" id="1_ojmxn"]
 [ext_resource type="Texture2D" uid="uid://owxwiuxey2c5" path="res://Sprites/Test_Sprite.png" id="2_cj7yo"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_gntrk"]
 
@@ -8,9 +8,9 @@
 size = Vector2(32, 32)
 
 [node name="Player_Body" type="CharacterBody2D"]
-collision_mask = 3
+collision_mask = 7
 script = ExtResource("1_ojmxn")
-Bullet = ExtResource("2_gntrk")
+bullet = ExtResource("2_gntrk")
 
 [node name="Player_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_4jc7y")
@@ -24,4 +24,8 @@ zoom = Vector2(2, 2)
 
 [node name="Attack_Timer" type="Timer" parent="."]
 wait_time = 0.5
+one_shot = true
+
+[node name="Heal_Timer" type="Timer" parent="."]
+wait_time = 3.0
 one_shot = true
