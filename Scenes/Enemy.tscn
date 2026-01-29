@@ -1,7 +1,6 @@
-[gd_scene load_steps=7 format=3 uid="uid://blcywa6b174e6"]
+[gd_scene load_steps=6 format=3 uid="uid://blcywa6b174e6"]
 
 [ext_resource type="Script" uid="uid://cc6yi5tot2n4h" path="res://Scripts/Enemy.cs" id="1_u7qfd"]
-[ext_resource type="Texture2D" uid="uid://buyanbjb3bfqs" path="res://Sprites/Test_Enemy.png" id="2_2bwnx"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_xeo28"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ks3he"]
@@ -23,7 +22,7 @@ bullet = ExtResource("2_xeo28")
 shape = SubResource("RectangleShape2D_ks3he")
 
 [node name="Enemy_Sprite" type="Sprite2D" parent="."]
-texture = ExtResource("2_2bwnx")
+rotation = 1.5707964
 
 [node name="Enemy_Detection" type="Area2D" parent="."]
 collision_layer = 0

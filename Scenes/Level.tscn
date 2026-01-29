@@ -24,3 +24,4 @@ texture = ExtResource("2_fuudy")
 [node name="Spawn_Area" parent="." instance=ExtResource("4_fuudy")]
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_xylue")]
+position = Vector2(400, 0)

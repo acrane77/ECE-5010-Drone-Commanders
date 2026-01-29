@@ -5,6 +5,9 @@ public partial class Enemy : CharacterBody2D
 {
 	[Export] public PackedScene bullet {get; set;}
 	
+	private Texture2D Booster_Texture = GD.Load<Texture2D>("res://Sprites/Enemy_Ship_Booster.png");
+	private Texture2D Idle_Texture = GD.Load<Texture2D>("res://Sprites/Enemy_Ship.png");
+	
 	public Node2D player_body = null;
 	public const float movement_speed = 125.0f;
 	public const float turning_speed = Mathf.Pi * 2;
@@ -12,12 +15,15 @@ public partial class Enemy : CharacterBody2D
 	public Vector2 direction;
 	public bool move = false;
 	private Timer Attack_Timer;
+	private Sprite2D Enemy_Sprite;
 	
 	public override void _Ready()
 	{
 		AddToGroup("enemies");
 		Rotation = Mathf.Pi / -2;
 		Attack_Timer = GetNode<Timer>("Attack_Timer");
+		Enemy_Sprite = GetNode<Sprite2D>("Enemy_Sprite");
+		Enemy_Sprite.Texture = Idle_Texture;
 		Area2D enemy_detection = GetNode<Area2D>("Enemy_Detection");
 		Area2D enemy_inner = GetNode<Area2D>("Enemy_Inner");
 		enemy_detection.BodyEntered += on_body_entered;
@@ -87,8 +93,10 @@ public partial class Enemy : CharacterBody2D
 			// Updates enemy velocity if facing the player
 			if (Mathf.Abs(Rotation - direction.Angle()) < 0.05f && move)
 			{
+				Enemy_Sprite.Texture = Booster_Texture;
 				velocity = velocity.MoveToward(direction * movement_speed, Delta * 100);
 			}
+			else Enemy_Sprite.Texture = Idle_Texture;
 			
 			// Handles Enemy Attacks when in range
 			if (Attack_Timer.IsStopped())
@@ -111,6 +119,7 @@ public partial class Enemy : CharacterBody2D
 		
 		if (!move)
 		{
+			Enemy_Sprite.Texture = Idle_Texture;
 			velocity = velocity.MoveToward(Vector2.Zero, Delta * 100);
 		}
 		
