@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://dxoc3m8en805p"]
+
+[ext_resource type="Script" uid="uid://dpiio2hx10qkk" path="res://Rocket.cs" id="1_m1lyg"]
+[ext_resource type="Texture2D" uid="uid://bpvjep22fpqa3" path="res://Sprites/Test_Rocket.png" id="2_pp8mc"]
+[ext_resource type="PackedScene" uid="uid://dqsnvn8kar7ui" path="res://Scenes/Explosion.tscn" id="2_tm07d"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tm07d"]
+size = Vector2(8, 16)
+
+[node name="Rocket_Area" type="Area2D"]
+collision_layer = 0
+collision_mask = 7
+script = ExtResource("1_m1lyg")
+explosion = ExtResource("2_tm07d")
+
+[node name="Rocket_Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_pp8mc")
+
+[node name="Rocket_Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_tm07d")
+
+[node name="Explosion_Timer" type="Timer" parent="."]
+wait_time = 1.5
+autostart = true
+
+[connection signal="body_entered" from="." to="." method="on_body_entered"]
+[connection signal="timeout" from="Explosion_Timer" to="." method="on_explosion_timer_timeout"]

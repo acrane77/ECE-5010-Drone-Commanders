@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://bocrykdfjr1gn"]
 
 [ext_resource type="Script" uid="uid://c6icaboyvf02n" path="res://Scripts/Player.cs" id="1_ojmxn"]
-[ext_resource type="Texture2D" uid="uid://owxwiuxey2c5" path="res://Sprites/Test_Sprite.png" id="2_cj7yo"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_gntrk"]
+[ext_resource type="PackedScene" uid="uid://dxoc3m8en805p" path="res://Scenes/Rocket.tscn" id="3_gntrk"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4jc7y"]
 size = Vector2(32, 32)
@@ -11,13 +11,14 @@ size = Vector2(32, 32)
 collision_mask = 7
 script = ExtResource("1_ojmxn")
 bullet = ExtResource("2_gntrk")
+rocket = ExtResource("3_gntrk")
 
 [node name="Player_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_4jc7y")
 
 [node name="Player_Sprite" type="Sprite2D" parent="."]
 z_index = 1
-texture = ExtResource("2_cj7yo")
+rotation = 1.5707964
 
 [node name="Player_Camera" type="Camera2D" parent="."]
 zoom = Vector2(2, 2)

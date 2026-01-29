@@ -11,7 +11,6 @@ public partial class Enemy : CharacterBody2D
 	public int health = 5;
 	public Vector2 direction;
 	public bool move = false;
-	
 	private Timer Attack_Timer;
 	
 	public override void _Ready()
@@ -113,6 +112,11 @@ public partial class Enemy : CharacterBody2D
 		if (!move)
 		{
 			velocity = velocity.MoveToward(Vector2.Zero, Delta * 100);
+		}
+		
+		if (velocity.Length() > 200.0f)
+		{
+			velocity = velocity.Normalized() * 200.0f;
 		}
 		
 		Velocity = velocity;
