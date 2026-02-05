@@ -8,12 +8,14 @@ public partial class Player : CharacterBody2D
 	
 	private Texture2D Booster_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship-Booster.svg");
 	private Texture2D Idle_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship.svg");
+	private GpuParticles2D Particles;
 	
 	public int max_health = 5;
 	public int health = 5;
 	public Vector2 direction;
 	public Vector2 spawnpoint;
 	private Timer Attack_Timer;
+	private Timer Rocket_Timer;
 	private Timer Heal_Timer;
 	private Sprite2D Player_Sprite;
 	
@@ -22,7 +24,10 @@ public partial class Player : CharacterBody2D
 		AddToGroup("player");
 		Rotation = Mathf.Pi / -2;
 		spawnpoint = GlobalPosition;
+		Particles = GetNode<GpuParticles2D>("Particles");
+		Particles.Emitting = false;
 		Attack_Timer = GetNode<Timer>("Attack_Timer");
+		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
 		Heal_Timer = GetNode<Timer>("Heal_Timer");
 		Player_Sprite = GetNode<Sprite2D>("Player_Sprite");
 		Player_Sprite.Texture = Idle_Texture;
@@ -36,10 +41,10 @@ public partial class Player : CharacterBody2D
 		Velocity = Vector2.Zero;
 	}
 	
-	public void damage()
+	public void damage(int dmg)
 	{
-		health -= 1;
-		if (health < 1) respawn();
+		health -= dmg;
+		if (health <= 0) respawn();
 		Heal_Timer.Start();
 	}
 	
@@ -69,17 +74,20 @@ public partial class Player : CharacterBody2D
 			if (move_inputs == 1) 
 			{
 				Player_Sprite.Texture = Booster_Texture;
+				Particles.Emitting = true;
 				velocity = velocity.MoveToward(direction * 200.0f, Delta * 100);
 			}
 			else 
 			{
 				Player_Sprite.Texture = Idle_Texture;
+				Particles.Emitting = false;
 				velocity = velocity.MoveToward(direction * -100.0f, Delta * 100);
 			}
 		}
 		else 
 		{
 			Player_Sprite.Texture = Idle_Texture;
+			Particles.Emitting = false;
 			velocity = velocity.MoveToward(Vector2.Zero, Delta * 100);
 		}
 		
@@ -94,10 +102,11 @@ public partial class Player : CharacterBody2D
 				new_attack = bullet.Instantiate<Bullet>();
 				new_attack.Set("origin", this);
 			}
-			else if (Input.IsActionPressed("rocket_attack"))
+			else if (Input.IsActionPressed("rocket_attack") && Rocket_Timer.IsStopped())
 			{
 				// Creates a new instance of the rocket on timer
 				new_attack = rocket.Instantiate<Rocket>();
+				Rocket_Timer.Start();
 			}
 			if (new_attack != null)
 			{

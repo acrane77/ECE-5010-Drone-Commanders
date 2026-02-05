@@ -13,10 +13,10 @@ public partial class Drone : CharacterBody2D
 		Heal_Timer = GetNode<Timer>("Heal_Timer");
 	}
 	
-	public void damage()
+	public void damage(int dmg)
 	{
-		health -= 1;
-		if (health < 1) QueueFree();
+		health -= dmg;
+		if (health <= 0) QueueFree();
 		Heal_Timer.Start();
 	}
 	

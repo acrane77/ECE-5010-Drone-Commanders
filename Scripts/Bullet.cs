@@ -19,9 +19,9 @@ public partial class Bullet : Area2D
 	{
 		if (body == origin || hit) return;
 		hit = true;
-		if (body is Enemy enemy) enemy.damage();
-		else if (body is Player player) player.damage();
-		else if (body is Drone drone) drone.damage();
+		if (body is Enemy enemy) enemy.damage(1);
+		else if (body is Player player) player.damage(1);
+		else if (body is Drone drone) drone.damage(1);
 		QueueFree();
 	}
 	

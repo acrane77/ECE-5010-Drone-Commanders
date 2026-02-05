@@ -7,6 +7,7 @@ public partial class Rocket : Area2D
 	
 	public const float movement_speed = 150.0f;
 	public Vector2 direction;
+	public bool exploded = false;
 	
 	public override void _Ready()
 	{
@@ -15,14 +16,18 @@ public partial class Rocket : Area2D
 	
 	private void on_body_entered(Node2D body)
 	{
+		if (exploded) return;
 		explode();
 		QueueFree();
+		exploded = true;
 	}
 	
 	private void on_explosion_timer_timeout()
 	{
+		if (exploded) return;
 		explode();
 		QueueFree();
+		exploded = true;
 	}
 	
 	private void explode()

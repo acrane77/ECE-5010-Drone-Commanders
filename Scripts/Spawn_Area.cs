@@ -7,7 +7,7 @@ public partial class Spawn_Area : Area2D
 	
 	public Node2D player_body = null;
 	public bool spawn = false;
-	public int spawn_cap = 3;
+	public int spawn_cap = 100;
 	public RandomNumberGenerator random = new RandomNumberGenerator();
 	
 	public override void _Ready()

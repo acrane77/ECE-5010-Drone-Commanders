@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://buyanbjb3bfqs"
-path="res://.godot/imported/Test_Enemy.png-898bec209aa46872ad6f64556b7e9271.ctex"
+uid="uid://dv5lgxnscsqfw"
+path="res://.godot/imported/Rocket.png-22184e4a345bcc31617c15c2d745a593.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/Test_Enemy.png"
-dest_files=["res://.godot/imported/Test_Enemy.png-898bec209aa46872ad6f64556b7e9271.ctex"]
+source_file="res://Sprites/Rocket.png"
+dest_files=["res://.godot/imported/Rocket.png-22184e4a345bcc31617c15c2d745a593.ctex"]
 
 [params]
 

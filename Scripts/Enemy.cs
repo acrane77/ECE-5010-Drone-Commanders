@@ -7,6 +7,7 @@ public partial class Enemy : CharacterBody2D
 	
 	private Texture2D Booster_Texture = GD.Load<Texture2D>("res://Sprites/Enemy_Ship_Booster.png");
 	private Texture2D Idle_Texture = GD.Load<Texture2D>("res://Sprites/Enemy_Ship.png");
+	private GpuParticles2D Particles;
 	
 	public Node2D player_body = null;
 	public const float movement_speed = 125.0f;
@@ -21,6 +22,8 @@ public partial class Enemy : CharacterBody2D
 	{
 		AddToGroup("enemies");
 		Rotation = Mathf.Pi / -2;
+		Particles = GetNode<GpuParticles2D>("Particles");
+		Particles.Emitting = false;
 		Attack_Timer = GetNode<Timer>("Attack_Timer");
 		Enemy_Sprite = GetNode<Sprite2D>("Enemy_Sprite");
 		Enemy_Sprite.Texture = Idle_Texture;
@@ -66,13 +69,10 @@ public partial class Enemy : CharacterBody2D
 		}
 	}
 	
-	public void damage()
+	public void damage(int dmg)
 	{
-		health -= 1;
-		if (health < 1)
-		{
-			QueueFree();
-		}
+		health -= dmg;
+		if (health <= 0) QueueFree();
 	}
 	
 	public override void _PhysicsProcess(double delta)
@@ -94,10 +94,14 @@ public partial class Enemy : CharacterBody2D
 			if (Mathf.Abs(Rotation - direction.Angle()) < 0.05f && move)
 			{
 				Enemy_Sprite.Texture = Booster_Texture;
+				Particles.Emitting = true;
 				velocity = velocity.MoveToward(direction * movement_speed, Delta * 100);
 			}
-			else Enemy_Sprite.Texture = Idle_Texture;
-			
+			else 
+			{
+				Enemy_Sprite.Texture = Idle_Texture;
+				Particles.Emitting = false;
+			}
 			// Handles Enemy Attacks when in range
 			if (Attack_Timer.IsStopped())
 			{

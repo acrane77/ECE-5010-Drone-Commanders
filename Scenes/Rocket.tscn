@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://dxoc3m8en805p"]
 
 [ext_resource type="Script" uid="uid://dpiio2hx10qkk" path="res://Rocket.cs" id="1_m1lyg"]
-[ext_resource type="Texture2D" uid="uid://bpvjep22fpqa3" path="res://Sprites/Test_Rocket.png" id="2_pp8mc"]
 [ext_resource type="PackedScene" uid="uid://dqsnvn8kar7ui" path="res://Scenes/Explosion.tscn" id="2_tm07d"]
+[ext_resource type="Texture2D" uid="uid://dv5lgxnscsqfw" path="res://Sprites/Rocket.png" id="3_pp8mc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tm07d"]
 size = Vector2(8, 16)
@@ -14,7 +14,7 @@ script = ExtResource("1_m1lyg")
 explosion = ExtResource("2_tm07d")
 
 [node name="Rocket_Sprite" type="Sprite2D" parent="."]
-texture = ExtResource("2_pp8mc")
+texture = ExtResource("3_pp8mc")
 
 [node name="Rocket_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_tm07d")
