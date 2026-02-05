@@ -22,6 +22,10 @@ public partial class CanvasLayer1 : CanvasLayer
 	private void _OnContinueButtonPressed() {
 		_SetPauseMenuVisibility(false);
 	}
+	
+	private void _OnOpenScriptButtonPressed() {
+		_Set
+	}
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
