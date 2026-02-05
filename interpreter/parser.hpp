@@ -1,31 +1,55 @@
+#pragma once
 #include <vector>
-#include "token.hpp"
+#include <optional>
 #include "expr.hpp"
+#include <charconv>
+#include <stdexcept>
 
+// Custom exception class for when the parser hits an error
+// Throw this to unwind the stack safely.
+struct ParseError : public std::runtime_error {
+    ParseError() : std::runtime_error("Parse Error") {}
+};
+
+// Parser class declaration
 class Parser {
     private:
-        std::vector<Token> tokens;
-        std::string_view source;
-        int current = 0;
+        std::vector<Token> tokens; // Vector of tokens provided by lexer
+        std::string_view source; // Reference to original source code for error printing
+        int current = 0; // Index of current token
         
-        Expr expression();
-        Expr equality();
-        Expr comparison();
-        Expr term();
-        Expr factor();
-        Expr unary();
-        Expr primary();
+        // Each method handles a specific level of operator precedence
+        Expr assignment(); // =, +=, -=
+        Expr logicOR(); // ||
+        Expr logicAND(); // &&
+        Expr equality(); // ==, !=
+        Expr comparison(); // <, >, <=, >=
+        Expr term(); // +, -
+        Expr factor(); // *, /, %
+        Expr unary(); // (prefix) !, -, ++i
+        Expr postfix(); // (postfix) ++, --
+        Expr primary(); // Literals, Variables, Grouping
+        Expr expression(); // Entry point
 
-        bool match(TokenType type);
-        Token consume(TokenType type, std::string_view message);
-        Token advance();
+        bool match(TokenType type); // Consumes current token if it matches type
+        Token consume(TokenType type, std::string_view message); // Consumes current token if it matches type, throws error if not
+        Token advance(); // Moves to next token
+        ParseError error(Token token, std::string_view message); // Report an error in the code
+        void synchronize(); // Recover from 'panic mode'
 
-        std::string_view getLexeme(const Token& t) const;
-        Token previous() const;
-        Token peek() const;
-        bool isAtEnd() const;
-        bool check(TokenType type) const;
+        std::string_view getLexeme(const Token& t) const; // Get Token t lexeme.
+        Token previous() const;// Returns the most recently consumed token.
+        Token peek() const; // Returns the current token without consuming it
+        bool isAtEnd() const; // Check if we are at the end of token vector
+        bool check(TokenType type) const; // Checks if the current token matches TokenType type
+        
     
     public:
+        // Constructor takes ownership of tokens and view of the source code
         Parser(std::string_view _source, std::vector<Token> _tokens) : tokens(std::move(_tokens)), source(_source) {}
+
+        // Public entry point. Returns std::nullopt if parsing fails.
+        std::optional<Expr> parse();
 };
+
+

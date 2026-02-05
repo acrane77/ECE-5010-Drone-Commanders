@@ -1,7 +1,4 @@
 #include "lexer.hpp"
-#include <cctype>
-#include <unordered_set>
-#include <unordered_map>
 
 /* Valid keywords
     "int",
@@ -85,7 +82,6 @@ static const std::unordered_map<std::string_view, TokenType> validToType = {
     {"/", TokenType::SLASH},
     {"/=", TokenType::DIV_EQUALS},
     {"*", TokenType::STAR},
-    {"**", TokenType::POW},
     {"*=", TokenType::MUL_EQUALS},
     {"%", TokenType::PERCENT},
     {"%=", TokenType::MOD_EQUALS},

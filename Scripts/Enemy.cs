@@ -1,22 +1,32 @@
 using Godot;
 using System;
 
-public partial class Enemy_AI : CharacterBody2D
+public partial class Enemy : CharacterBody2D
 {
-	[Export] public PackedScene Bullet {get; set;}
+	[Export] public PackedScene bullet {get; set;}
+	
+	private Texture2D Booster_Texture = GD.Load<Texture2D>("res://Sprites/Enemy_Ship_Booster.png");
+	private Texture2D Idle_Texture = GD.Load<Texture2D>("res://Sprites/Enemy_Ship.png");
+	private GpuParticles2D Particles;
 	
 	public Node2D player_body = null;
 	public const float movement_speed = 125.0f;
 	public const float turning_speed = Mathf.Pi * 2;
-	public float direction_angle = Mathf.Pi / -2;
+	public int health = 5;
 	public Vector2 direction;
 	public bool move = false;
-	
 	private Timer Attack_Timer;
+	private Sprite2D Enemy_Sprite;
 	
 	public override void _Ready()
 	{
+		AddToGroup("enemies");
+		Rotation = Mathf.Pi / -2;
+		Particles = GetNode<GpuParticles2D>("Particles");
+		Particles.Emitting = false;
 		Attack_Timer = GetNode<Timer>("Attack_Timer");
+		Enemy_Sprite = GetNode<Sprite2D>("Enemy_Sprite");
+		Enemy_Sprite.Texture = Idle_Texture;
 		Area2D enemy_detection = GetNode<Area2D>("Enemy_Detection");
 		Area2D enemy_inner = GetNode<Area2D>("Enemy_Inner");
 		enemy_detection.BodyEntered += on_body_entered;
@@ -59,6 +69,12 @@ public partial class Enemy_AI : CharacterBody2D
 		}
 	}
 	
+	public void damage(int dmg)
+	{
+		health -= dmg;
+		if (health <= 0) QueueFree();
+	}
+	
 	public override void _PhysicsProcess(double delta)
 	{
 		Vector2 velocity = Velocity;
@@ -71,30 +87,49 @@ public partial class Enemy_AI : CharacterBody2D
 			direction = player_body.GlobalPosition - GlobalPosition;
 			direction = direction.Normalized();
 			
-			// Handles collision box and texture rotation
-			direction_angle = direction.Angle();
-			Rotation = Mathf.RotateToward(Rotation, direction_angle, turning_speed * Delta);
+			// Handles enemy rotation
+			Rotation = Mathf.RotateToward(Rotation, direction.Angle(), turning_speed * Delta);
 			
 			// Updates enemy velocity if facing the player
-			if (Mathf.Abs(Rotation - direction_angle) < 0.05f && move)
+			if (Mathf.Abs(Rotation - direction.Angle()) < 0.05f && move)
 			{
+				Enemy_Sprite.Texture = Booster_Texture;
+				Particles.Emitting = true;
 				velocity = velocity.MoveToward(direction * movement_speed, Delta * 100);
 			}
-			if (!move)
+			else 
 			{
-				velocity = velocity.MoveToward(Vector2.Zero, Delta * 100);
+				Enemy_Sprite.Texture = Idle_Texture;
+				Particles.Emitting = false;
 			}
-			
 			// Handles Enemy Attacks when in range
 			if (Attack_Timer.IsStopped())
 			{
-				Bullet new_bullet = Bullet.Instantiate<Bullet>();
-				GetTree().Root.AddChild(new_bullet);
+				// Creates a new instance of the bullet on timer
+				Bullet new_bullet = bullet.Instantiate<Bullet>();
+				
+				// Sets position and orientation of the bullet
+				new_bullet.origin = this;
 				new_bullet.direction = direction;
 				new_bullet.Rotation = direction.Angle() + Mathf.Pi / 2;
 				new_bullet.GlobalPosition = GlobalPosition + direction * 30;
+				
+				// Adds the new bullet to the scene
+				GetTree().Root.CallDeferred("add_child", new_bullet);
+				
 				Attack_Timer.Start();
 			}
+		}
+		
+		if (!move)
+		{
+			Enemy_Sprite.Texture = Idle_Texture;
+			velocity = velocity.MoveToward(Vector2.Zero, Delta * 100);
+		}
+		
+		if (velocity.Length() > 200.0f)
+		{
+			velocity = velocity.Normalized() * 200.0f;
 		}
 		
 		Velocity = velocity;
