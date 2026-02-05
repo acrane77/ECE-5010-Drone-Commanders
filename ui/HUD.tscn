@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=13 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
 [ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
@@ -6,12 +6,17 @@
 [ext_resource type="Script" uid="uid://r8f1bqfo60s7" path="res://ui/MainHud.cs" id="2_wxbmk"]
 [ext_resource type="Script" uid="uid://5s6o82q16i67" path="res://ui/PauseMenuOverlay.cs" id="5_pom5v"]
 [ext_resource type="Script" uid="uid://83wfv6eh15t0" path="res://ui/DroneCodeWindow.cs" id="6_pfnlp"]
+[ext_resource type="Script" uid="uid://cde78qm1oo011" path="res://ui/DroneOptionsContainer.cs" id="7_3q2by"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jd13s"]
 
 [sub_resource type="Theme" id="Theme_pom5v"]
+
+[sub_resource type="Theme" id="Theme_pfnlp"]
+
+[sub_resource type="Theme" id="Theme_3q2by"]
 
 [node name="Node" type="Node"]
 
@@ -103,6 +108,7 @@ oversampling_override = 1.0
 title = "Drone X Window"
 position = Vector2i(0, 36)
 size = Vector2i(400, 400)
+visible = false
 script = ExtResource("6_pfnlp")
 
 [node name="MarginContainer" type="MarginContainer" parent="UI/DroneCodeWindow"]
@@ -151,3 +157,35 @@ size_flags_vertical = 3
 
 [node name="CodeEditor" type="CodeEdit" parent="UI/DroneCodeWindow/MarginContainer/VBoxContainer/CodePanel"]
 layout_mode = 2
+
+[node name="DroneOptionsContainer" type="PanelContainer" parent="UI"]
+custom_minimum_size = Vector2(200, 100)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -50.0
+offset_right = 100.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pfnlp")
+script = ExtResource("7_3q2by")
+
+[node name="DroneOptionsElements" type="VBoxContainer" parent="UI/DroneOptionsContainer"]
+layout_mode = 2
+theme = SubResource("Theme_3q2by")
+
+[node name="Label" type="Label" parent="UI/DroneOptionsContainer/DroneOptionsElements"]
+layout_mode = 2
+text = "Drone Options"
+
+[node name="OpenScriptButton" type="Button" parent="UI/DroneOptionsContainer/DroneOptionsElements"]
+layout_mode = 2
+text = "Open Script"
+
+[node name="OpenInventoryButton" type="Button" parent="UI/DroneOptionsContainer/DroneOptionsElements"]
+layout_mode = 2
+text = "Open Inventory"
