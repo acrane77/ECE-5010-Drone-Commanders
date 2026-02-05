@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byftr08byb4sc"
-path="res://.godot/imported/Test_Bullet.png-43cd253043ef840dd8db4a410f9663ac.ctex"
+uid="uid://u6mwyjcavchp"
+path="res://.godot/imported/Bullet_Sprite.png-dc8dafdd6c636927d6cfd6d08d4c2e65.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/Test_Bullet.png"
-dest_files=["res://.godot/imported/Test_Bullet.png-43cd253043ef840dd8db4a410f9663ac.ctex"]
+source_file="res://Sprites/Bullet_Sprite.png"
+dest_files=["res://.godot/imported/Bullet_Sprite.png-dc8dafdd6c636927d6cfd6d08d4c2e65.ctex"]
 
 [params]
 

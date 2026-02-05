@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3 uid="uid://dlk1gk5fgg2cr"]
+
+[ext_resource type="Script" uid="uid://p6krrthmv2o5" path="res://Scripts/Spawn_Area.cs" id="1_hd314"]
+[ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="2_16nmn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_16nmn"]
+size = Vector2(200, 200)
+
+[node name="Spawn_Area" type="Area2D"]
+collision_layer = 0
+collision_mask = 5
+script = ExtResource("1_hd314")
+enemy = ExtResource("2_16nmn")
+
+[node name="Timer" type="Timer" parent="."]
+autostart = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_16nmn")
+
+[connection signal="body_entered" from="." to="." method="on_body_entered"]
+[connection signal="body_exited" from="." to="." method="on_body_exited"]
+[connection signal="timeout" from="Timer" to="." method="on_timer_timeout"]
