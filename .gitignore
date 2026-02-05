@@ -7,3 +7,4 @@
 .DS_Store
 addons/.DS_Store
 *.sln
+godot-git-plugin/
