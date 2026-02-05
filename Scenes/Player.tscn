@@ -1,27 +1,67 @@
-[gd_scene load_steps=5 format=3 uid="uid://bocrykdfjr1gn"]
+[gd_scene load_steps=10 format=3 uid="uid://bocrykdfjr1gn"]
 
-[ext_resource type="Script" uid="uid://c6icaboyvf02n" path="res://Scripts/Player_Movement.cs" id="1_ojmxn"]
-[ext_resource type="Texture2D" uid="uid://owxwiuxey2c5" path="res://Sprites/Test_Sprite.png" id="2_cj7yo"]
+[ext_resource type="Script" uid="uid://c6icaboyvf02n" path="res://Scripts/Player.cs" id="1_ojmxn"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_gntrk"]
+[ext_resource type="PackedScene" uid="uid://dxoc3m8en805p" path="res://Scenes/Rocket.tscn" id="3_gntrk"]
+[ext_resource type="Texture2D" uid="uid://bxgr12q5vrgfy" path="res://Sprites/Explosion_Particle.png" id="4_5ixxa"]
+[ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="5_nn08x"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4jc7y"]
 size = Vector2(32, 32)
 
+[sub_resource type="Curve" id="Curve_52ee3"]
+_data = [Vector2(1e-05, 1), 0.0, 0.0, 0, 0, Vector2(0.56766915, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_5ixxa"]
+curve = SubResource("Curve_52ee3")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bhhdu"]
+particle_flag_disable_z = true
+angle_min = 1.0728835e-05
+angle_max = 360.00003
+spread = 10.0
+initial_velocity_min = 150.0
+initial_velocity_max = 200.0
+gravity = Vector3(0, 0, 0)
+scale_min = 3.0
+scale_max = 4.0
+scale_curve = SubResource("CurveTexture_5ixxa")
+
 [node name="Player_Body" type="CharacterBody2D"]
-collision_mask = 3
+collision_mask = 7
 script = ExtResource("1_ojmxn")
-Bullet = ExtResource("2_gntrk")
+bullet = ExtResource("2_gntrk")
+rocket = ExtResource("3_gntrk")
 
 [node name="Player_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_4jc7y")
 
 [node name="Player_Sprite" type="Sprite2D" parent="."]
 z_index = 1
-texture = ExtResource("2_cj7yo")
+rotation = 1.5707964
 
 [node name="Player_Camera" type="Camera2D" parent="."]
-zoom = Vector2(2, 2)
+zoom = Vector2(3, 3)
 
 [node name="Attack_Timer" type="Timer" parent="."]
 wait_time = 0.5
 one_shot = true
+
+[node name="Heal_Timer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
+
+[node name="Rocket_Timer" type="Timer" parent="."]
+wait_time = 2.5
+one_shot = true
+
+[node name="Particles" type="GPUParticles2D" parent="."]
+z_index = 2
+position = Vector2(-16, 0)
+rotation = 3.1415927
+amount = 20
+texture = ExtResource("4_5ixxa")
+lifetime = 0.25
+process_material = SubResource("ParticleProcessMaterial_bhhdu")
+script = ExtResource("5_nn08x")

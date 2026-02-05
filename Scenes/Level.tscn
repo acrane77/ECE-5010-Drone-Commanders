@@ -1,24 +1,27 @@
-[gd_scene load_steps=5 format=3 uid="uid://bxpakruh22wlp"]
+[gd_scene load_steps=6 format=3 uid="uid://bxpakruh22wlp"]
 
-[ext_resource type="Script" uid="uid://bvrmosgp8e0cy" path="res://Scripts/Node2d.cs" id="1_fuudy"]
-[ext_resource type="Texture2D" uid="uid://bgrmre5h01s7n" path="res://Sprites/Background_Test.png" id="1_vsvp5"]
+[ext_resource type="Script" uid="uid://bc0aoa8kfwkee" path="res://Scripts/Node2d.cs" id="1_fuudy"]
 [ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="2_8rbpu"]
-[ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Enemy_Spawner.tscn" id="3_8rbpu"]
+[ext_resource type="Texture2D" uid="uid://tgmyrcaxlai8" path="res://Sprites/Background_1.png" id="2_fuudy"]
+[ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Spawn_Area.tscn" id="4_fuudy"]
+[ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="5_xylue"]
 
 [node name="Node2D" type="Node2D"]
 script = ExtResource("1_fuudy")
 
 [node name="Parallax2D" type="Parallax2D" parent="."]
-repeat_size = Vector2(64, 64)
-repeat_times = 30
+repeat_size = Vector2(512, 512)
+repeat_times = 7
 
 [node name="Background_Sprite" type="Sprite2D" parent="Parallax2D"]
 z_index = -1
 texture_filter = 1
-texture = ExtResource("1_vsvp5")
+position = Vector2(550, 300)
+texture = ExtResource("2_fuudy")
+
+[node name="Drone_Body" parent="." instance=ExtResource("5_xylue")]
+position = Vector2(400, 0)
 
 [node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
 
-[node name="Enemy_Spawner" parent="." node_paths=PackedStringArray("Player") instance=ExtResource("3_8rbpu")]
-position = Vector2(1582, 907)
-Player = NodePath("../Player_Body")
+[node name="Spawn_Area" parent="." instance=ExtResource("4_fuudy")]
