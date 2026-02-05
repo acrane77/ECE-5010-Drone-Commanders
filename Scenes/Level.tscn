@@ -19,9 +19,9 @@ texture_filter = 1
 position = Vector2(550, 300)
 texture = ExtResource("2_fuudy")
 
+[node name="Drone_Body" parent="." instance=ExtResource("5_xylue")]
+position = Vector2(400, 0)
+
 [node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
 
 [node name="Spawn_Area" parent="." instance=ExtResource("4_fuudy")]
-
-[node name="Drone_Body" parent="." instance=ExtResource("5_xylue")]
-position = Vector2(400, 0)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpvjep22fpqa3"
-path="res://.godot/imported/Test_Rocket.png-dd16df426bb72596c9b5905d13f3ac86.ctex"
+uid="uid://8xx7aouudoo5"
+path="res://.godot/imported/Drone-Ship.png-787fce9e8c7cba9ad12d23e63e380dd7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/Test_Rocket.png"
-dest_files=["res://.godot/imported/Test_Rocket.png-dd16df426bb72596c9b5905d13f3ac86.ctex"]
+source_file="res://Sprites/Drone-Ship.png"
+dest_files=["res://.godot/imported/Drone-Ship.png-787fce9e8c7cba9ad12d23e63e380dd7.ctex"]
 
 [params]
 
