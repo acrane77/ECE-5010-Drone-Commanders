@@ -1,7 +1,10 @@
+#pragma once
 #include "token.hpp"
 #include <string>
 #include <string_view>
 #include <vector>
+#include <cctype>
+#include <unordered_map>
 
 // Lexer class declaration
 class Lexer {

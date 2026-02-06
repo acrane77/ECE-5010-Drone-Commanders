@@ -1,30 +1,49 @@
+#pragma once
 #include <memory>
 #include <any>
 #include <string>
 #include <variant>
 #include "token.hpp"
 
+// CValue holds a raw runtime variable (int/float/char/bool/str)
 using CValue = std::variant<int, float, char, bool, std::string>;
 
+// Helper for visiting variants
 template<class... T> struct overload : T... { using T::operator()...; };
 template <class... T> overload(T...) -> overload<T...>;
 
+// Types of expressions
 class Binary;
-class Unary;
-class Literal;
+class UnaryPrefix;
+class UnaryPostfix;
 class Grouping;
 class Assignment;
-class Variable;
 
+// Variable access: 'x', 'result'
+struct Variable {
+    Token name;
+};
+
+// Literal variable: 123, true, "Hello, World!" 
+struct Literal {
+    CValue value;
+
+    Literal(CValue _value) : value(std::move(_value)) {}
+};
+
+// Core expression type, can be any type of expression (above)
+// unique_ptr so no manual management of pointers
 using Expr = std::variant<
     std::unique_ptr<Binary>,
-    std::unique_ptr<Unary>,
+    std::unique_ptr<UnaryPrefix>,
+    std::unique_ptr<UnaryPostfix>,
     std::unique_ptr<Grouping>,
     std::unique_ptr<Assignment>,
     Variable,
     Literal
 >;
 
+// Binary operation: left + right, left * right
 struct Binary {
     Expr left;
     Token op;
@@ -33,32 +52,33 @@ struct Binary {
     Binary(Expr _left, Token _op, Expr _right) : left(std::move(_left)), op(std::move(_op)), right(std::move(_right)) {}
 };
 
-struct Unary {
+// Unary (prefix) operation: -val, !val, ++val
+struct UnaryPrefix {
     Expr right;
     Token op;
 
-    Unary(Token _op, Expr _right) : right(std::move(_right)), op(std::move(_op)) {}
+    UnaryPrefix(Token _op, Expr _right) : right(std::move(_right)), op(std::move(_op)) {}
 };
 
+// Postfix operation: val++, val--
+struct UnaryPostfix {
+    Expr left;
+    Token op;
+
+    UnaryPostfix(Expr _left, Token _op) : left(std::move(_left)), op(std::move(_op)) {}
+};
+
+// Grouping operations to override precedence: (4 + 5) * 8
 struct Grouping {
     Expr expression;
 
     Grouping(Expr _exp) : expression(std::move(_exp)) {}
 };
 
+// Variable assignment: a = 5
 struct Assignment {
     Token name;
     Expr value;
 
     Assignment(Expr _value, Token _name) : name(std::move(_name)), value(std::move(_value)) {}
-};
-
-struct Variable {
-    Token name;
-};
-
-struct Literal {
-    CValue value;
-
-    Literal(CValue _value) : value(std::move(_value)) {}
 };
