@@ -16,8 +16,8 @@ public partial class DroneOptionsContainer : PanelContainer
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		_open_script_button = GetNode<Button>("DroneOptionsElement/OpenScriptButton");
-		_open_inventory_button = GetNode<Button>("DroneOptionsElement/OpenInventoryButton");
+		_open_script_button = GetNode<Button>("DroneOptionsElements/OpenScriptButton");
+		_open_inventory_button = GetNode<Button>("DroneOptionsElements/OpenInventoryButton");
 		
 		_open_script_button.Pressed += _WhenScriptButtonPressed;
 	}

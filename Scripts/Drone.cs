@@ -7,6 +7,10 @@ public partial class Drone : CharacterBody2D
 	public int health = 5;
 	private Timer Heal_Timer;
 	
+	private void _OnDroneInputEvent(Node viewport, InputEvent event, int shape_idx) {
+		
+	}
+	
 	public override void _Ready()
 	{
 		AddToGroup("drones");
