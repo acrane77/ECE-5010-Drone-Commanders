@@ -43,7 +43,7 @@ void testParser() {
     // Test 6: Assignment
     assertEqual(parseToString("a = 1"), std::string("(assign a 1)"), "Parser: Assignment");
 
-    // Test 7: Desugaring (The big one!)
+    // Test 7: Desugaring
     // a += 10  should become  a = a + 10
     // Printed as: (assign a (+ a 10))
     assertEqual(parseToString("a += 10"), std::string("(assign a (+ a 10))"), "Parser: Desugar +=");
