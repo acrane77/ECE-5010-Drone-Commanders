@@ -46,6 +46,11 @@ void testLexer() {
         auto tokens = lex.tokenize();
         assertEqual((int)tokens.size(), 4, "Lexer: Skips comments"); // int, x, ;, EOF
     }
+    
+    // Test 6: xxx
+    {
+
+    }
 }
 
 int main() {

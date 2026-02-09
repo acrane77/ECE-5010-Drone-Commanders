@@ -4,7 +4,10 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
-.DS_Store
-addons/.DS_Store
 *.sln
 godot-git-plugin/
+
+# Evan specific ignores
+from_chars.hpp
+.DS_Store
+addons/.DS_Store
