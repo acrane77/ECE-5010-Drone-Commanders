@@ -12,6 +12,7 @@ public partial class Player : CharacterBody2D
 	
 	public int max_health = 5;
 	public int health = 5;
+	private bool free;
 	public Vector2 direction;
 	public Vector2 spawnpoint;
 	private Timer Attack_Timer;
@@ -26,6 +27,7 @@ public partial class Player : CharacterBody2D
 		spawnpoint = GlobalPosition;
 		Particles = GetNode<GpuParticles2D>("Particles");
 		Particles.Emitting = false;
+		free = false;
 		Attack_Timer = GetNode<Timer>("Attack_Timer");
 		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
 		Heal_Timer = GetNode<Timer>("Heal_Timer");
@@ -60,16 +62,21 @@ public partial class Player : CharacterBody2D
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
 		
+		if (Input.IsActionJustPressed("free_cam")) free = !free;
+		
 		// Handles rotation of player
-		float rotate_inputs = Input.GetAxis("rotate_left", "rotate_right");
-		Rotation += rotate_inputs * Mathf.Pi * Delta;
+		if (!free)
+		{
+			float rotate_inputs = Input.GetAxis("rotate_left", "rotate_right");
+			Rotation += rotate_inputs * Mathf.Pi * Delta;
+		}
 		
 		// Creates normalized direction vector
 		direction = Vector2.FromAngle(Rotation);
 		
 		// Handles deceleration and movement based on direction map
 		float move_inputs = Input.GetAxis("move_backwards", "move_forwards");
-		if (move_inputs != 0)
+		if (move_inputs != 0 && !free)
 		{
 			if (move_inputs == 1) 
 			{
