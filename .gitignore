@@ -7,7 +7,7 @@
 *.sln
 godot-git-plugin/
 interpreter/parser.cpp
-intterpreter/from_chars.hpp
+interpreter/from_chars.hpp
 
 # Evan specific ignores
 .DS_Store
