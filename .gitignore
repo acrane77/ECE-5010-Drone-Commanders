@@ -1,14 +1,12 @@
 # vscode ignores
 .vscode
 
-
 # Godot 4+ specific ignores
 .godot/
 /android/
 .DS_Store
 addons/.DS_Store
 *.sln
-
-# interpreter ignores
-test.*
-test
+godot-git-plugin/
+interpreter/parser.cpp
+intterpreter/from_chars.hpp

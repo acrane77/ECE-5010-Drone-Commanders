@@ -1,7 +1,58 @@
 #include "lexer.hpp"
-#include <cctype>
-#include <unordered_set>
-#include <unordered_map>
+
+/* Valid keywords
+    "int",
+    "float",
+    "char",
+    "str",
+    "bool",
+    "void",
+    "if",
+    "else",
+    "for",
+    "while",
+    "break",
+    "continue",
+    "return",
+*/
+
+/* Valid operators
+    "*",
+    "/",
+    "+",
+    "-",
+    "%",
+    "=",
+    "<",
+    ">",
+    "!",
+    "==",
+    "<=",
+    ">=",
+    "!=",
+    "&&",
+    "||",
+    "++",
+    "--",
+    "**",
+    "+=",
+    "-=",
+    "*=",
+    "%=",
+    "/="
+*/
+
+/* Valid Delimiters
+    "(",
+    ")",
+    "{",
+    "}",
+    "[",
+    "]",
+    ",",
+    ".",
+    ";"
+*/
 
 // Maps string_view to TokenType
 static const std::unordered_map<std::string_view, TokenType> validToType = {
@@ -31,7 +82,6 @@ static const std::unordered_map<std::string_view, TokenType> validToType = {
     {"/", TokenType::SLASH},
     {"/=", TokenType::DIV_EQUALS},
     {"*", TokenType::STAR},
-    {"**", TokenType::POW},
     {"*=", TokenType::MUL_EQUALS},
     {"%", TokenType::PERCENT},
     {"%=", TokenType::MOD_EQUALS},
@@ -59,63 +109,6 @@ static const std::unordered_map<std::string_view, TokenType> validToType = {
     {"false", TokenType::FALSE},
 };
 
-// Valid keywords
-static const std::unordered_set<std::string_view> Keywords = {
-    "int",
-    "float",
-    "char",
-    "str",
-    "bool",
-    "void",
-    "if",
-    "else",
-    "for",
-    "while",
-    "break",
-    "continue",
-    "return",
-};
-
-// Valid operators
-static const std::unordered_set<std::string_view> Operators = {
-    "*",
-    "/",
-    "+",
-    "-",
-    "%",
-    "=",
-    "<",
-    ">",
-    "!",
-    "==",
-    "<=",
-    ">=",
-    "!=",
-    "&&",
-    "||",
-    "++",
-    "--",
-    "**",
-    "+=",
-    "-=",
-    "*=",
-    "%=",
-    "/="
-};
-
-// Valid delimiters
-static const std::unordered_set<std::string_view> Delimiters = {
-    "(",
-    ")",
-    "{",
-    "}",
-    "[",
-    "]",
-    ",",
-    ".",
-    ";"
-};
-
 // Constructor
 Lexer::Lexer(std::string source) : _source(std::move(source)) { 
     // Source now owned by Lexer obj
@@ -129,7 +122,7 @@ Lexer::Lexer(std::string source) : _source(std::move(source)) {
 // Scans the entire input and returns a vector of Token objects
 std::vector<Token> Lexer::tokenize() {
     std::vector<Token> buf; // Buffer containing tokens
-    buf.reserve(256); // Avoid reallocation for small files.
+    buf.reserve(_source.size()/5); // Avoid constant reallocation.
 
     while (!check_eof()) { // Lex until EOF char
 
@@ -277,18 +270,10 @@ Token Lexer::lexIdentifierKeyword() {
     const char* end = _cur;
     std::string_view text(start, (size_t)(end-start));
 
-    // Check for boolean values
-    if (text == "true") {
-        return createToken(TokenType::TRUE, start, end, startPos);
-    }
-    
-    else if (text == "false") { 
-        return createToken(TokenType::FALSE, start, end, startPos);
-    }
-
     // If its in Keywords, find its TokenType and emit.
-    else if (Keywords.contains(text)) {
-        return createToken(validToType.at(text), start, end, startPos);
+    auto it = validToType.find(text); 
+    if (it != validToType.end()) {
+        return createToken(it->second, start, end, startPos);
     }
 
     // Else it has to be an identifier
@@ -383,19 +368,21 @@ Token Lexer::lexOperatorDelimiter() {
     // Attempt 2-character operator/delimiter
     if (_cur + 1 < _end && !std::isalnum(static_cast<unsigned char>(*(_cur + 1))) && *(_cur + 1) != ' ') {
         std::string_view pair(_cur, 2);
-
-        if (Operators.contains(pair)) {
+        
+        auto it = validToType.find(pair);
+        if (it != validToType.end()) {
             advance(); advance(); // Consume both chars
-            return createToken(validToType.at(pair), start, _cur, startPos);
+            return createToken(it->second, start, _cur, startPos);
         }
     }
 
     // Fall back to 1-character operator/delimiter
     std::string_view ch(_cur, 1);
 
-    if (Operators.contains(ch) || Delimiters.contains(ch)) {
+    auto it = validToType.find(ch);
+    if (it != validToType.end()) {
         advance(); // Consume the single char
-        return createToken(validToType.at(ch), start, _cur, startPos);
+        return createToken(it->second, start, _cur, startPos);
     }
 
     // Unknown character 
