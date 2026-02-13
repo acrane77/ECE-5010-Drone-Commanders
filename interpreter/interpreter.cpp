@@ -1,13 +1,53 @@
 #include "interpreter.hpp"
 
-void Interpreter::interpret(const Expr& expr) {
+void Interpreter::interpret(std::vector<std::unique_ptr<Statement>>& statements)  {
     try {
-        CValue value = evaluate(expr);
-        std::cout << stringify(value) << "\n";
-    }
+        for (const auto& statement : statements) {
+            execute(*statement);
+        }
+    } 
     catch (const RuntimeError& e) {
         std::cerr << "[line " << e.token.pos.line << "] " << e.what() << "\n";
     }
+}
+
+void Interpreter::execute(Statement& stmt) {
+    stmt.accept(*this);
+}
+
+void Interpreter::executeBlock(std::vector<std::unique_ptr<Statement>>& statements, std::shared_ptr<Environment> env) {
+    std::shared_ptr<Environment> previous = this->environment;
+    
+    try {
+        this->environment = env;
+        for (auto& statement : statements) {
+            execute(*statement);
+        }
+        this->environment = previous;
+    } 
+    catch (...) {
+        this->environment = previous;
+        throw;
+    }
+}
+
+void Interpreter::visit(Expression& stmt) {
+    evaluate(stmt.expr);
+}
+
+void Interpreter::visit(Declaration& stmt) {
+    CValue value;
+
+    if (stmt.init.has_value()) {
+        value = evaluate(stmt.init.value());
+    }
+
+    environment->define(stmt.variableToken, value);
+}
+
+void Interpreter::visit(Block& stmt) {
+    auto blockEnv = std::make_shared<Environment>(environment.get());
+    executeBlock(stmt.statements, blockEnv);
 }
 
 CValue Interpreter::operator()(const Literal& expr) {
@@ -110,13 +150,66 @@ bool Interpreter::isTruthy(const CValue& val) {
 }
    
 CValue Interpreter::operator()(const std::unique_ptr<Assignment>& expr) { 
-    throw RuntimeError(expr->name, "Temp");
+    CValue value = evaluate(expr->value);
+    
+    try {
+        // Save it to the environment using expr->name
+        environment->assign(expr->name, value);
+    } catch (const std::runtime_error& e) {
+        throw RuntimeError(expr->name, e.what());
+    }
+    
+    return value;
 }
 
 CValue Interpreter::operator()(const std::unique_ptr<UnaryPostfix>& expr) { 
-    throw RuntimeError(expr->op, "Temp");
+    // Ensure the left side is actually a variable
+    // We use std::get_if to safely check the variant type
+    const Variable* var = std::get_if<Variable>(&expr->left);
+    if (!var) {
+        throw RuntimeError(expr->op, "Invalid assignment target. Postfix operator requires a variable.");
+    }
+
+    // Fetch the current value from the environment
+    CValue oldValue;
+    try {
+        oldValue = environment->get(var->name);
+    } catch (const std::runtime_error& e) {
+        throw RuntimeError(var->name, e.what());
+    }
+
+    // Calculate the new value
+    CValue newValue;
+    std::string_view opLexeme = source.substr(expr->op.start, expr->op.length);
+
+    if (std::holds_alternative<int>(oldValue)) {
+        int v = std::get<int>(oldValue);
+        newValue = (opLexeme == "++") ? (v + 1) : (v - 1);
+    } 
+    else if (std::holds_alternative<float>(oldValue)) {
+        float v = std::get<float>(oldValue);
+        newValue = (opLexeme == "++") ? (v + 1.0f) : (v - 1.0f);
+    } 
+    else {
+        throw RuntimeError(expr->op, "Postfix operator ++/-- requires a numeric variable.");
+    }
+
+    // Save the new value back to the environment
+    try {
+        environment->assign(var->name, newValue);
+    } catch (const std::runtime_error& e) {
+        throw RuntimeError(var->name, e.what());
+    }
+
+    // 5. Return the old value
+    return oldValue;
 }
 
 CValue Interpreter::operator()(const Variable& expr) { 
-    throw RuntimeError(expr.name, "Temp");    
+    try {
+        return environment->get(expr.name);
+    } 
+    catch (const std::runtime_error& e) {
+        throw RuntimeError(expr.name, e.what());
+    }
 }

@@ -17,7 +17,6 @@ endef
 
 # Default target: Run everything
 all: clean_results lexer parser interpreter
-	@# This block calculates the totals from the log file
 	@echo ""
 	@passed=$$(grep "__TEST_SUMMARY__" test_results.log | awk '{s+=$$2} END {print s}'); \
 	total=$$(grep "__TEST_SUMMARY__" test_results.log | awk '{s+=$$3} END {print s}'); \
@@ -36,14 +35,14 @@ clean_results:
 	@rm -f test_results.log
 	@touch test_results.log
 
-interpreter: interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp
+interpreter: interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../statement.cpp
 	$(call print_banner,Building Interpreter Tests)
-	@$(CXX) $(CXXFLAGS) -o run_interpreter interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp
+	@$(CXX) $(CXXFLAGS) -o run_interpreter interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../statement.cpp
 	@./run_interpreter
 
-parser: parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp
+parser: parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../statement.cpp
 	$(call print_banner,Building Parser Tests)
-	@$(CXX) $(CXXFLAGS) -o run_parser parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp
+	@$(CXX) $(CXXFLAGS) -o run_parser parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../statement.cpp
 	@./run_parser
 
 lexer: lexer-tests.cpp ../lexer.cpp

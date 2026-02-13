@@ -1,23 +1,27 @@
 #pragma once
 #include "visitor.hpp"
+#include "statement.hpp"
+#include "environment.hpp"
 #include <iostream>
 #include <variant>
 #include <string>
 #include <optional>
-#include <stdexcept>
 #include <iostream>
 
-class RuntimeError : public std::runtime_error {
-    public:
-    const Token& token;
+class Interpreter : public StatementVisitor {
+    bool isTruthy(const CValue& val);
+    std::shared_ptr<Environment> environment;
+    std::string_view source;
 
-    RuntimeError(const Token& token, std::string_view message) : std::runtime_error(message.data()), token(token) {}
-};
-
-class Interpreter {
     public:
+    void interpret(std::vector<std::unique_ptr<Statement>>& statements);
+    void execute(Statement& stmt);
+    void executeBlock(std::vector<std::unique_ptr<Statement>>& statements, std::shared_ptr<Environment> env);
     CValue evaluate(const Expr& expr);
-    void interpret(const Expr& expr);
+
+    void visit(Expression& stmt) override;
+    void visit(Declaration& stmt) override;
+    void visit(Block& stmt) override;
 
     CValue operator()(const Literal& expr);
     CValue operator()(const std::unique_ptr<Grouping>& expr);
@@ -27,6 +31,5 @@ class Interpreter {
     CValue operator()(const std::unique_ptr<UnaryPostfix>& expr);
     CValue operator()(const Variable& expr);
 
-    private:
-    bool isTruthy(const CValue& val);
+    Interpreter(std::string_view source) : environment(std::make_shared<Environment>(source)), source(source) {}
 };

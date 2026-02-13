@@ -1,15 +1,72 @@
 #include "parser.hpp"
 
 // Public entry point: Begin parsing tokens
-// Returns an optional Expr (value on success, std::nullopt on failure)
-std::optional<Expr> Parser::parse() {
-    try {
-        return expression();
+// Returns an optional vector of pointers to Statements on success, std::nullopt on failure (error)
+std::optional<std::vector<std::unique_ptr<Statement>>> Parser::parse() {
+    std::vector<std::unique_ptr<Statement>> statements;
+    bool err = false;
+
+    while (!isAtEnd()) {
+        try {
+            statements.push_back(declaration());
+        } 
+        catch (const ParseError& error) {
+            synchronize();
+            err = true;
+        }
     }
-    catch (const ParseError& error) {
-        // If a syntax error occurs, we catch it here and return a failure
-        return std::nullopt;
+
+    if (err) return std::nullopt;
+    return statements;
+}
+
+std::unique_ptr<Statement> Parser::declaration() {
+    if (match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL)) {
+        return varDeclaration();
     }
+
+    return statement();
+}
+
+std::unique_ptr<Statement> Parser::varDeclaration() {
+    Token type = previous();
+    Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
+
+    std::optional<Expr> initializer = std::nullopt;
+
+    if (match(TokenType::EQUAL)) {
+        initializer = expression();
+    }
+
+    consume(TokenType::SEMICOLON, "Expect ';' after variable declaration.");
+
+    return std::make_unique<Declaration>(type, name, std::move(initializer));
+}
+
+std::unique_ptr<Statement> Parser::statement() {
+    if (match(TokenType::OPEN_BRACE)) {
+        return block();
+    }
+
+    return expressionStatement();
+}
+
+std::unique_ptr<Statement> Parser::block() {
+    std::vector<std::unique_ptr<Statement>> statements;
+
+    while (!check(TokenType::CLOSE_BRACE) && !isAtEnd()) {
+        statements.push_back(declaration());
+    }
+
+    consume(TokenType::CLOSE_BRACE, "Expect '}' at end of block.");
+    return std::make_unique<Block>(std::move(statements));
+}
+
+std::unique_ptr<Statement> Parser::expressionStatement() {
+    Expr expr = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after expression.");
+
+    return std::make_unique<Expression>(std::move(expr));
 }
 
 Expr Parser::logicOR() {
@@ -263,8 +320,8 @@ void Parser::synchronize() {
             case TokenType::INT :
             case TokenType::FLOAT :
             case TokenType::BOOL :
-            case TokenType:: STRING :
-            case TokenType:: VOID :
+            case TokenType::STRING :
+            case TokenType::VOID :
                 return;
         }
 
