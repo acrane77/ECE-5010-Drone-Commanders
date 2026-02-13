@@ -11,6 +11,7 @@ public partial class Drone : CharacterBody2D
 	{
 		AddToGroup("drones");
 		Heal_Timer = GetNode<Timer>("Heal_Timer");
+		InputPickable = true;
 	}
 	
 	public void damage(int dmg)
@@ -39,5 +40,13 @@ public partial class Drone : CharacterBody2D
 		
 		Velocity = velocity;
 		MoveAndSlide();
+	}
+	
+	public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx) {
+		if (@event is InputEventMouseButton mouseEvent) {
+			if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed) {
+				GD.Print("Drone Clicked\n");
+			}
+		}
 	}
 }
