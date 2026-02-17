@@ -6,17 +6,24 @@ public partial class Drone : CharacterBody2D
 	public int max_health = 5;
 	public int health = 5;
 	private Timer Heal_Timer;
+	public Minimap minimap;
 	
 	public override void _Ready()
 	{
 		AddToGroup("drones");
 		Heal_Timer = GetNode<Timer>("Heal_Timer");
+		minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
+		if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
 	}
 	
 	public void damage(int dmg)
 	{
 		health -= dmg;
-		if (health <= 0) QueueFree();
+		if (health <= 0) 
+		{
+			if (minimap != null) minimap.Delete_Drone(this);
+			QueueFree();
+		};
 		Heal_Timer.Start();
 	}
 	

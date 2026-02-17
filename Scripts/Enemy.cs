@@ -17,6 +17,7 @@ public partial class Enemy : CharacterBody2D
 	public bool move = false;
 	private Timer Attack_Timer;
 	private Sprite2D Enemy_Sprite;
+	public Minimap minimap;
 	
 	public override void _Ready()
 	{
@@ -33,6 +34,9 @@ public partial class Enemy : CharacterBody2D
 		enemy_detection.BodyExited += on_body_exited;
 		enemy_inner.BodyEntered += on_inner_body_entered;
 		enemy_inner.BodyExited += on_inner_body_exited;
+		minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
+		if (minimap != null) minimap = minimap.Add_Body(this, false) as Minimap;
+	
 	}
 	
 	private void on_body_entered(Node2D body)
@@ -72,7 +76,11 @@ public partial class Enemy : CharacterBody2D
 	public void damage(int dmg)
 	{
 		health -= dmg;
-		if (health <= 0) QueueFree();
+		if (health <= 0) 
+		{
+			if (minimap != null) minimap.Delete_Drone(this);
+			QueueFree();
+		};
 	}
 	
 	public override void _PhysicsProcess(double delta)
@@ -124,6 +132,7 @@ public partial class Enemy : CharacterBody2D
 		if (!move)
 		{
 			Enemy_Sprite.Texture = Idle_Texture;
+			Particles.Emitting = false;
 			velocity = velocity.MoveToward(Vector2.Zero, Delta * 100);
 		}
 		

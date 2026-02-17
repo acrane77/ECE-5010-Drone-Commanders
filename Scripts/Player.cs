@@ -13,6 +13,7 @@ public partial class Player : CharacterBody2D
 	public int max_health = 5;
 	public int health = 5;
 	private bool free;
+	private bool minimap;
 	public Vector2 direction;
 	public Vector2 spawnpoint;
 	private Timer Attack_Timer;
@@ -28,6 +29,7 @@ public partial class Player : CharacterBody2D
 		Particles = GetNode<GpuParticles2D>("Particles");
 		Particles.Emitting = false;
 		free = false;
+		minimap = false;
 		Attack_Timer = GetNode<Timer>("Attack_Timer");
 		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
 		Heal_Timer = GetNode<Timer>("Heal_Timer");

@@ -8,6 +8,7 @@ public partial class Camera : Camera2D
 	private bool free;
 	private Vector2 zoom;
 	private Vector2 zoom_dif;
+	private float zoom_speed = 1.0f;
 	private float scroll;
 	
 	public override void _Ready()
@@ -27,6 +28,7 @@ public partial class Camera : Camera2D
 			{
 				this.Zoom = zoom;
 				scroll = 0;
+				zoom_speed = 1.0f;
 			}
 			free = !free;
 		}
@@ -34,11 +36,19 @@ public partial class Camera : Camera2D
 			
 		if (scroll != 0 )
 		{
-			if (scroll == 1 && this.Zoom.X < 4.2f) this.Zoom += zoom_dif;
-			else if (scroll == -1 && this.Zoom.X > 1.8f) this.Zoom -= zoom_dif;
+			if (scroll == 1 && this.Zoom.X < 5.5f) 
+			{
+				this.Zoom += zoom_dif;
+				zoom_speed /= 1.04f;
+			}
+			else if (scroll == -1 && this.Zoom.X > 1.0f) 
+			{
+				this.Zoom -= zoom_dif;
+				zoom_speed *= 1.04f;
+			}
 		}
 		
-		if (free) GlobalPosition += Input.GetVector("rotate_left", "rotate_right", "move_forwards", "move_backwards") * 6.5f;
+		if (free) GlobalPosition += Input.GetVector("rotate_left", "rotate_right", "move_forwards", "move_backwards") * 6.5f * zoom_speed;
 		else GlobalPosition = Player_Body.GlobalPosition;
 	}
 }
