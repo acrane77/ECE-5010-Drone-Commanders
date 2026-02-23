@@ -1,9 +1,10 @@
 #pragma once
 #include <vector>
 #include <optional>
-#include "expr.hpp"
 #include <charconv>
 #include <stdexcept>
+#include "expr.hpp"
+#include "statement.hpp"
 
 // Custom exception class for when the parser hits an error
 // Throw this to unwind the stack safely.
@@ -17,6 +18,12 @@ class Parser {
         std::vector<Token> tokens; // Vector of tokens provided by lexer
         std::string_view source; // Reference to original source code for error printing
         int current = 0; // Index of current token
+
+        std::unique_ptr<Statement> declaration();
+        std::unique_ptr<Statement> varDeclaration();
+        std::unique_ptr<Statement> statement();
+        std::unique_ptr<Statement> expressionStatement();
+        std::unique_ptr<Statement> block();
         
         // Each method handles a specific level of operator precedence
         Expr assignment(); // =, +=, -=
@@ -49,7 +56,7 @@ class Parser {
         Parser(std::string_view _source, std::vector<Token> _tokens) : tokens(std::move(_tokens)), source(_source) {}
 
         // Public entry point. Returns std::nullopt if parsing fails.
-        std::optional<Expr> parse();
+        std::optional<std::vector<std::unique_ptr<Statement>>> parse();
 };
 
 
