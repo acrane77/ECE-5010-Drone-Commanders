@@ -4,6 +4,14 @@
 #include <sstream>
 #include "expr.hpp"
 
+struct Expression;
+struct Declaration;
+struct Block;
+struct If;
+struct While;
+struct Break;
+struct Continue;
+
 // T = The implementation class (e.g., Interpreter, AstPrinter)
 // R = The return type (e.g., CValue, std::string)
 template <typename T, typename R = void>
@@ -28,6 +36,14 @@ struct ExprVisitor {
         return static_cast<T*>(this)->visitAssignment(expr);
     }
 
+    R operator()(const std::unique_ptr<Logical>& expr) {
+        return static_cast<T*>(this)->visitLogical(expr);
+    }
+
+    R operator()(const std::unique_ptr<Ternary>& expr) {
+        return static_cast<T*>(this)->visitTernary(expr);
+    }
+
     R operator()(const Variable& expr) {
         return static_cast<T*>(this)->visitVariable(expr);
     }
@@ -37,7 +53,18 @@ struct ExprVisitor {
     }
 };
 
-// A reusable visitor for converting CValue to string
+struct StatementVisitor {
+    virtual ~StatementVisitor() = default;
+    virtual void visit(Expression& stmt) = 0;
+    virtual void visit(Declaration& stmt) = 0;
+    virtual void visit(Block& stmt) = 0;
+    virtual void visit(If& stmt) = 0;
+    virtual void visit(While& stmt) = 0;
+    virtual void visit(Break& stmt) = 0;
+    virtual void visit(Continue& stmt) = 0;
+};
+
+// visitor for converting CValue to string
 struct CValueVisitor {
     // Strings
     std::string operator()(const std::string& s) const { 

@@ -3,7 +3,7 @@
 #include "parser.hpp"
 #include "interpreter.hpp"
 
-// Interpreter specific run helper (moved from common-tests)
+// Interpreter specific run helper 
 inline std::string eval(std::string source) {
     try {
         Lexer lex(source);
@@ -92,6 +92,49 @@ void testInterpreter() {
         assertEqual(eval("int a = 5; a;"), "5", "Variable Declaration");
         assertEqual(eval("int a = 5; a = a + 5; a;"), "10", "Variable Assignment");
         assertEqual(eval("int a = 5; { int a = 10; } a;"), "5", "Block Scoping");
+    }
+
+    // Test 7: Logical Operators & Short-Circuiting
+    {
+        assertEqual(eval("true && false;"), "false", "Logical AND");
+        assertEqual(eval("false || true;"), "true", "Logical OR");
+        
+        // If short-circuiting fails, the division by zero will throw an error
+        assertEqual(eval("false && (1 / 0 == 1);"), "false", "Short-Circuit AND");
+        assertEqual(eval("true || (1 / 0 == 1);"), "true", "Short-Circuit OR");
+    }
+
+    // Test 8: Ternary Operator
+    {
+        assertEqual(eval("true ? 10 : 20;"), "10", "Ternary True");
+        assertEqual(eval("false ? 10 : 20;"), "20", "Ternary False");
+        assertEqual(eval("int x = 5; x > 3 ? x * 2 : x / 2;"), "10", "Ternary Expression");
+    }
+
+    // Test 9: If / Else Branching
+    {
+        assertEqual(eval("int x = 0; if (true) { x = 1; } x;"), "1", "If Statement (True)");
+        assertEqual(eval("int x = 0; if (false) { x = 1; } x;"), "0", "If Statement (False)");
+        assertEqual(eval("int x = 0; if (false) { x = 1; } else { x = 2; } x;"), "2", "If/Else Statement");
+    }
+
+    // Test 10: While Loops
+    {
+        assertEqual(eval("int x = 0; while (x < 5) { x++; } x;"), "5", "While Loop");
+        assertEqual(eval("int x = 1; while (false) { x = 10; } x;"), "1", "While Loop (Never executes)");
+    }
+
+    // Test 11: Break and Continue
+    {
+        assertEqual(eval("int x = 0; while (x < 5) { if (x == 3) { break; } x++; } x;"), "3", "Loop Break");
+        assertEqual(eval("int sum = 0; int x = 0; while (x < 3) { x++; if (x == 2) { continue; } sum += x; } sum;"), "4", "Loop Continue");
+    }
+
+    // Test 12: For Loops
+    {
+        assertEqual(eval("int sum = 0; for (int i = 1; i <= 3; i++) { sum += i; } sum;"), "6", "For Loop Execution");
+        assertEqual(eval("for (int i = 0; i < 3; i++) {} i;"), "Undefined variable 'i'.", "For Loop Variable Scope");
+        assertEqual(eval("int sum = 0; for (int i = 1; i <= 3; i++) { if (i == 2) { continue; } sum += i; } sum;"), "4", "For Loop Continue");
     }
 }
 

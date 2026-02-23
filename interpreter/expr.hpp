@@ -14,6 +14,8 @@ template <class... T> overload(T...) -> overload<T...>;
 
 // Types of expressions
 class Binary;
+class Logical;
+class Ternary;
 class UnaryPrefix;
 class UnaryPostfix;
 class Grouping;
@@ -35,6 +37,8 @@ struct Literal {
 // unique_ptr so no manual management of pointers
 using Expr = std::variant<
     std::unique_ptr<Binary>,
+    std::unique_ptr<Logical>,
+    std::unique_ptr<Ternary>,
     std::unique_ptr<UnaryPrefix>,
     std::unique_ptr<UnaryPostfix>,
     std::unique_ptr<Grouping>,
@@ -50,6 +54,24 @@ struct Binary {
     Expr right;
 
     Binary(Expr _left, Token _op, Expr _right) : left(std::move(_left)), op(std::move(_op)), right(std::move(_right)) {}
+};
+
+// Logical operation: left || right, left && right
+struct Logical {
+    Expr left;
+    Token op;
+    Expr right;
+
+    Logical(Expr _left, Token _op, Expr _right) : left(std::move(_left)), op(std::move(_op)), right(std::move(_right)) {}
+};
+
+// Ternary logical operation
+struct Ternary {
+    Expr condition;
+    Expr thenExpr;
+    Expr elseExpr;
+
+    Ternary(Expr condition, Expr thenExpr, Expr elseExpr) : condition(std::move(condition)), thenExpr(std::move(thenExpr)), elseExpr(std::move(elseExpr)) {}
 };
 
 // Unary (prefix) operation: -val, !val, ++val

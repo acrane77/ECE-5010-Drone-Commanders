@@ -24,11 +24,17 @@ class Parser {
         std::unique_ptr<Statement> statement();
         std::unique_ptr<Statement> expressionStatement();
         std::unique_ptr<Statement> block();
+        std::unique_ptr<Statement> ifStatement();
+        std::unique_ptr<Statement> whileStatement();
+        std::unique_ptr<Statement> forStatement();
+        std::unique_ptr<Statement> breakStatement();
+        std::unique_ptr<Statement> continueStatement();
         
         // Each method handles a specific level of operator precedence
         Expr assignment(); // =, +=, -=
         Expr logicOR(); // ||
         Expr logicAND(); // &&
+        Expr ternary();
         Expr equality(); // ==, !=
         Expr comparison(); // <, >, <=, >=
         Expr term(); // +, -

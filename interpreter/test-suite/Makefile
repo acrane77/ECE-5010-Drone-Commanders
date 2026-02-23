@@ -35,16 +35,19 @@ clean_results:
 	@rm -f test_results.log
 	@touch test_results.log
 
-interpreter: interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../statement.cpp
+# Run interpreter tests
+interpreter: interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp 
 	$(call print_banner,Building Interpreter Tests)
-	@$(CXX) $(CXXFLAGS) -o run_interpreter interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../statement.cpp
+	@$(CXX) $(CXXFLAGS) -o run_interpreter interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp 
 	@./run_interpreter
 
-parser: parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../statement.cpp
+# Run parser tests
+parser: parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp 
 	$(call print_banner,Building Parser Tests)
-	@$(CXX) $(CXXFLAGS) -o run_parser parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../statement.cpp
+	@$(CXX) $(CXXFLAGS) -o run_parser parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp 
 	@./run_parser
 
+# Run lexer tests
 lexer: lexer-tests.cpp ../lexer.cpp
 	$(call print_banner,Building Lexer Tests)
 	@$(CXX) $(CXXFLAGS) -o run_lexer lexer-tests.cpp ../lexer.cpp

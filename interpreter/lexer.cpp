@@ -94,7 +94,9 @@ static const std::unordered_map<std::string_view, TokenType> validToType = {
     {"==", TokenType::EQUAL_EQUAL},
     {"!", TokenType::NOT},
     {"!=", TokenType::NOT_EQUAL},
-    
+    {"?", TokenType::QUESTION},
+    {":", TokenType::COLON},
+
     {"&&", TokenType::AND},
     {"||", TokenType::OR},
     {"if", TokenType::IF},

@@ -49,6 +49,8 @@ enum class TokenType {
     EQUAL_EQUAL,
     NOT,
     NOT_EQUAL,
+    QUESTION,
+    COLON,
 
     AND, // Control flow (&&, ||, for, while, etc)
     OR,  // Technically || and && are "Operators" in lexer.cpp

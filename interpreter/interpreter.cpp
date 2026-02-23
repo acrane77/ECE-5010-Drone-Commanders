@@ -22,6 +22,10 @@ void Interpreter::executeBlock(std::vector<std::unique_ptr<Statement>>& statemen
         this->environment = env;
         for (auto& statement : statements) {
             execute(*statement);
+
+            if (currentState != State::NORMAL) {
+                break;
+            }
         }
         this->environment = previous;
     } 
@@ -29,6 +33,8 @@ void Interpreter::executeBlock(std::vector<std::unique_ptr<Statement>>& statemen
         this->environment = previous;
         throw;
     }
+
+    this->environment = previous;
 }
 
 void Interpreter::visit(Expression& stmt) {
@@ -48,6 +54,44 @@ void Interpreter::visit(Declaration& stmt) {
 void Interpreter::visit(Block& stmt) {
     auto blockEnv = std::make_shared<Environment>(environment.get());
     executeBlock(stmt.statements, blockEnv);
+}
+
+void Interpreter::visit(If& stmt) {
+    CValue condition = evaluate(stmt.condition);
+
+    if (isTruthy(condition)) {
+        execute(*stmt.thenBranch);
+    }
+    else if (stmt.elseBranch != nullptr) {
+        execute(*stmt.elseBranch);
+    }
+}
+
+void Interpreter::visit(While& stmt) {
+    while (isTruthy(evaluate(stmt.condition))) {
+        execute(*stmt.body);
+
+        if (currentState == State::BREAK) {
+            currentState = State::NORMAL;
+            break;
+        }
+
+        if (currentState == State::CONTINUE) {
+            currentState = State::NORMAL;
+        }
+
+        if (stmt.increment != nullptr) {
+            execute(*stmt.increment);
+        }
+    }
+}
+
+void Interpreter::visit(Break& stmt) {
+    currentState = State::BREAK;
+}
+
+void Interpreter::visit(Continue& stmt) {
+    currentState = State::CONTINUE;
 }
 
 CValue Interpreter::operator()(const Literal& expr) {
@@ -136,6 +180,33 @@ CValue Interpreter::operator()(const std::unique_ptr<Binary>& expr) {
     throw RuntimeError(expr->op, "Unknown Token");
 }
 
+CValue Interpreter::operator()(const std::unique_ptr<Ternary>& expr) {
+    CValue condition = evaluate(expr->condition);
+
+    if (isTruthy(condition)) {
+        return evaluate(expr->thenExpr);
+    }
+    else {
+        return evaluate(expr->elseExpr);
+    }
+}
+
+CValue Interpreter::operator()(const std::unique_ptr<Logical>& expr) {
+    CValue left = evaluate(expr->left);
+
+    if (expr->op.type == TokenType::OR) {
+        // TokenType::OR => left is true, statement is true
+        if (isTruthy(left)) return left;
+    }
+    else {
+        // TokenType::AND => left is false, statment is false
+        if (!isTruthy(left)) return left;
+    }
+
+    // If left is false (or) or left is true (and) we must check right.
+    return evaluate(expr->right);
+}
+
 CValue Interpreter::evaluate(const Expr& expr) {
     return std::visit(*this, expr);
 }
@@ -180,15 +251,13 @@ CValue Interpreter::operator()(const std::unique_ptr<UnaryPostfix>& expr) {
 
     // Calculate the new value
     CValue newValue;
-    std::string_view opLexeme = source.substr(expr->op.start, expr->op.length);
-
     if (std::holds_alternative<int>(oldValue)) {
         int v = std::get<int>(oldValue);
-        newValue = (opLexeme == "++") ? (v + 1) : (v - 1);
+        newValue = (expr->op.type == TokenType::INCREMENT) ? (v + 1) : (v - 1);
     } 
     else if (std::holds_alternative<float>(oldValue)) {
         float v = std::get<float>(oldValue);
-        newValue = (opLexeme == "++") ? (v + 1.0f) : (v - 1.0f);
+        newValue = (expr->op.type == TokenType::INCREMENT) ? (v + 1.0f) : (v - 1.0f);
     } 
     else {
         throw RuntimeError(expr->op, "Postfix operator ++/-- requires a numeric variable.");
@@ -201,7 +270,7 @@ CValue Interpreter::operator()(const std::unique_ptr<UnaryPostfix>& expr) {
         throw RuntimeError(var->name, e.what());
     }
 
-    // 5. Return the old value
+    // Return the old value
     return oldValue;
 }
 

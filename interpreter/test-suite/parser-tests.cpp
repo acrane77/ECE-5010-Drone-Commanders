@@ -7,7 +7,7 @@
 #include "ast-visitor.hpp"
 #include "common-tests.hpp"
 
-// 1. Local stringifier (translates AST nodes to easy-to-read strings)
+// Local stringifier (translates AST nodes to strings)
 struct StmtStringifier : public StatementVisitor {
     AstPrinter exprPrinter;
     std::string_view source;
@@ -37,9 +37,51 @@ struct StmtStringifier : public StatementVisitor {
         blockStr += ")";
         result = blockStr;
     }
+    
+    void visit(If& stmt) override {
+        std::string cond = std::visit(exprPrinter, stmt.condition);
+
+        StmtStringifier thenString(source);
+        stmt.thenBranch->accept(thenString);
+
+        result = "(if " + cond + " " + thenString.result;
+
+        if (stmt.elseBranch != nullptr) {
+            StmtStringifier elseString(source);
+            stmt.elseBranch->accept(elseString);
+            result += " " + elseString.result;
+        }
+
+        result += ")";
+    }
+
+    void visit(While& stmt) override {
+        std::string cond = std::visit(exprPrinter, stmt.condition);
+
+        StmtStringifier bodyBlock(source);
+        stmt.body->accept(bodyBlock);
+
+        result = "(while " + cond + " " + bodyBlock.result;
+
+        if (stmt.increment != nullptr) {
+            StmtStringifier incrementStmt(source);
+            stmt.increment->accept(incrementStmt);
+            result += " " + incrementStmt.result;
+        }
+
+        result += ")";
+    }
+
+    void visit(Break& stmt) override {
+        result = "(break)";
+    }
+
+    void visit(Continue& stmt) override {
+        result = "(continue)";
+    }
 };
 
-// 2. Parser specific run helper
+// Parser specific run helper
 std::string parseToString(std::string source) {
     Lexer lexer(source);
     std::vector<Token> tokens = lexer.tokenize();
@@ -58,7 +100,7 @@ std::string parseToString(std::string source) {
     return finalOutput;
 }
 
-// 3. The Tests
+// The Tests
 void testParser() {
     std::cout << "\n--- Running Parser Tests ---\n";
 
@@ -111,6 +153,57 @@ void testParser() {
     {
         assertEqual(parseToString("{ int a = 1; a = 2; }"), std::string("(block (decl int a 1) (assign a 2))"), "Parser: Block parsing");
         assertEqual(parseToString("x = 1; y = 2;"), std::string("(assign x 1) (assign y 2)"), "Parser: Multiple statements");
+    }
+
+    // Test 10: If and Else
+    {
+        assertEqual(parseToString("if (x > 5) { y = 1; } else { y = 2; }"), std::string("(if (> x 5) (block (assign y 1)) (block (assign y 2)))"), "Parser: If/Else Statement");
+    }
+
+    // Test 11: Logical and Ternary Operators
+    {
+        assertEqual(parseToString("true && false || true;"), std::string("(|| (&& true false) true)"), "Parser: Logical Operators");
+        assertEqual(parseToString("x ? 1 : 2;"), std::string("(? x 1 2)"), "Parser: Ternary Operator");
+    }
+
+    // Test 12: While loops with Break and Continue
+    {
+        assertEqual(parseToString("while (i < 10) { break; continue; }"), std::string("(while (< i 10) (block (break) (continue)))"), "Parser: While Loop with Break/Continue");
+    }
+
+    // Test 13: Standard For-Loop desugaring to While loop
+    {
+        assertEqual(parseToString("for (int i = 0; i < 10; i++) { x = 1; }"), std::string("(block (decl int i 0) (while (< i 10) (block (assign x 1)) (postfix ++ i)))"), "Parser: For-Loop Desugaring");
+    }
+
+    // Test 14: Logical Precedence (&& should bind tighter than ||)
+    {
+        assertEqual(parseToString("true || false && true;"), std::string("(|| true (&& false true))"), "Parser: Logical AND over OR Precedence");
+    }
+
+    // Test 15: Ternary Precedence & Right-Associativity
+    {
+        // Ternary below Logicals: (true || false) ? 1 : 0
+        assertEqual(parseToString("true || false ? 1 : 0;"), std::string("(? (|| true false) 1 0)"), "Parser: Ternary below Logical Precedence");
+
+        // Right-Associativity: a ? 1 : (b ? 2 : 3)
+        assertEqual(parseToString("a ? 1 : b ? 2 : 3;"), std::string("(? a 1 (? b 2 3))"), "Parser: Chained Ternary (Right-Associative)");
+    }
+
+    // Test 16: Nested Control Flow
+    {
+        assertEqual(parseToString("if (x) { if (y) { a = 1; } else { a = 2; } }"), std::string("(if x (block (if y (block (assign a 1)) (block (assign a 2)))))"), "Parser: Nested If/Else Blocks");
+    }
+
+    // Test 17: Infinite For-Loop
+    // "for (;;)" should desugar into a simple "while (true)"
+    {
+        assertEqual(parseToString("for (;;) { break; }"), std::string("(while true (block (break)))"), "Parser: For-Loop Desugaring (Empty Clauses)");
+    }
+
+    // Test 18: For-Loop Edge Cases (Missing Init & Increment)
+    {
+        assertEqual(parseToString("for (; i < 5;) { i++; }"), std::string("(while (< i 5) (block (postfix ++ i)))"), "Parser: For-Loop Desugaring (Condition Only)");
     }
 }
 

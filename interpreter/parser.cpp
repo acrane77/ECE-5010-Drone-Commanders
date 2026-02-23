@@ -44,8 +44,23 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
 }
 
 std::unique_ptr<Statement> Parser::statement() {
+    if (match(TokenType::IF)) {
+        return ifStatement();
+    }
+    if (match(TokenType::WHILE)) {
+        return whileStatement();
+    }
+    if (match(TokenType::FOR)) {
+        return forStatement();
+    }
     if (match(TokenType::OPEN_BRACE)) {
         return block();
+    }
+    if (match(TokenType::BREAK)) {
+        return breakStatement();
+    }
+    if (match(TokenType::CONTINUE)) {
+        return continueStatement();
     }
 
     return expressionStatement();
@@ -69,6 +84,95 @@ std::unique_ptr<Statement> Parser::expressionStatement() {
     return std::make_unique<Expression>(std::move(expr));
 }
 
+std::unique_ptr<Statement> Parser::ifStatement() {
+    consume(TokenType::OPEN_PAREN, "Expect '(' after 'if'");
+    Expr condition = expression();
+    consume(TokenType::CLOSE_PAREN, "Expect ')' after condition");
+
+    std::unique_ptr<Statement> thenBranch = statement();
+    std::unique_ptr<Statement> elseBranch = nullptr;
+
+    if (match(TokenType::ELSE)) {
+        elseBranch = statement();
+    }
+
+    return std::make_unique<If>(std::move(condition), std::move(thenBranch), std::move(elseBranch));
+}
+
+std::unique_ptr<Statement> Parser::whileStatement() {
+    consume(TokenType::OPEN_PAREN, "Expect '(' after 'while'");
+    Expr condition = expression();
+    consume(TokenType::CLOSE_PAREN, "Expect ')' after condition.");
+
+    std::unique_ptr<Statement> body = statement();
+
+    return std::make_unique<While>(std::move(condition), std::move(body));
+}
+
+std::unique_ptr<Statement> Parser::forStatement() {
+    consume(TokenType::OPEN_PAREN, "Expect '(' after 'for'");
+
+    // Initializer
+    std::unique_ptr<Statement> initializer;
+    if (match(TokenType::SEMICOLON)) {
+        initializer = nullptr;
+    }
+    else if (match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::BOOL) || match(TokenType::CHAR) || match(TokenType::STRING)) {
+        initializer = varDeclaration(); 
+    }
+    else {
+        initializer = expressionStatement();
+    }
+
+    // Condition
+    std::optional<Expr> condition = std::nullopt;
+    if (!check(TokenType::SEMICOLON)) {
+        condition = expression();
+    }
+    consume(TokenType::SEMICOLON, "Expect ';' after loop condition");
+
+    // Increment
+    std::optional<Expr> increment = std::nullopt;
+    if (!check(TokenType::CLOSE_PAREN)) {
+        increment = expression();
+    }
+    consume(TokenType::CLOSE_PAREN, "Expect ')' after for clause");
+
+    std::unique_ptr<Statement> body = statement();
+
+    // Desugar for loop to turn into a while loop
+    std::unique_ptr<Statement> incrementStmt = nullptr;
+    if (increment.has_value()) {
+        incrementStmt = std::make_unique<Expression>(std::move(increment.value()));
+    }
+
+    // Wrap the body in a While loop, passing the increment directly to the While node
+    Expr whileCondition = condition.has_value() ? std::move(condition.value()) : Literal{true};
+    body = std::make_unique<While>(std::move(whileCondition), std::move(body), std::move(incrementStmt));
+
+    // Prepend the initializer by wrapping everything in one final Block
+    if (initializer != nullptr) {
+        std::vector<std::unique_ptr<Statement>> forStmts;
+        forStmts.push_back(std::move(initializer));
+        forStmts.push_back(std::move(body));
+        body = std::make_unique<Block>(std::move(forStmts));
+    }
+
+    return body;
+}
+
+std::unique_ptr<Statement> Parser::breakStatement() {
+    Token keyword = previous();
+    consume(TokenType::SEMICOLON, "Expect ';' after 'break'");
+    return std::make_unique<Break>(std::move(keyword));
+}
+
+std::unique_ptr<Statement> Parser::continueStatement() {
+    Token keyword = previous();
+    consume(TokenType::SEMICOLON, "Expect ';' after 'continue'");
+    return std::make_unique<Continue>(std::move(keyword));
+}
+
 Expr Parser::logicOR() {
     Expr expr = logicAND(); // Higher precedence
 
@@ -77,7 +181,7 @@ Expr Parser::logicOR() {
         Token op = previous();
         Expr right = logicAND();
 
-        expr = Expr(std::make_unique<Binary>(std::move(expr), op, std::move(right)));
+        expr = Expr(std::make_unique<Logical>(std::move(expr), op, std::move(right)));
     }
 
     return expr;
@@ -90,14 +194,28 @@ Expr Parser::logicAND() {
     while(match(TokenType::AND)) {
         Token op = previous();
         Expr right = equality();
-        expr = Expr(std::make_unique<Binary>(std::move(expr), op, std::move(right)));
+        expr = Expr(std::make_unique<Logical>(std::move(expr), op, std::move(right)));
+    }
+
+    return expr;
+}
+
+Expr Parser::ternary() {
+    Expr expr = logicOR();
+
+    if (match(TokenType::QUESTION)) {
+        Expr thenBranch = expression();
+        consume(TokenType::COLON, "Expect ':' after else if branch of ternary operator");
+        Expr elseBranch = ternary();
+
+        expr = std::make_unique<Ternary>(std::move(expr), std::move(thenBranch), std::move(elseBranch));
     }
 
     return expr;
 }
 
 Expr Parser::assignment() {
-    Expr expr = logicOR(); // Parse LHS (usually variable)
+    Expr expr = ternary(); // Parse LHS (usually variable)
 
     // Assignment operator '='
     if (match(TokenType::EQUAL)) {
@@ -380,3 +498,4 @@ Token Parser::previous() const {
 Token Parser::peek() const {
     return tokens[current];
 }
+

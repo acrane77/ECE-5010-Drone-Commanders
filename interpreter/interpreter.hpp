@@ -8,7 +8,11 @@
 #include <optional>
 #include <iostream>
 
+enum class State { NORMAL, BREAK, CONTINUE, RETURN }; 
+
 class Interpreter : public StatementVisitor {
+    State currentState = State::NORMAL;
+
     bool isTruthy(const CValue& val);
     std::shared_ptr<Environment> environment;
     std::string_view source;
@@ -22,11 +26,17 @@ class Interpreter : public StatementVisitor {
     void visit(Expression& stmt) override;
     void visit(Declaration& stmt) override;
     void visit(Block& stmt) override;
+    void visit(If& stmt) override;
+    void visit(While& stmt) override;
+    void visit(Break& stmt) override;
+    void visit(Continue& stmt) override;
 
     CValue operator()(const Literal& expr);
     CValue operator()(const std::unique_ptr<Grouping>& expr);
     CValue operator()(const std::unique_ptr<UnaryPrefix>& expr);
     CValue operator()(const std::unique_ptr<Binary>& expr);
+    CValue operator()(const std::unique_ptr<Logical>& expr);
+    CValue operator()(const std::unique_ptr<Ternary>& expr);
     CValue operator()(const std::unique_ptr<Assignment>& expr);
     CValue operator()(const std::unique_ptr<UnaryPostfix>& expr);
     CValue operator()(const Variable& expr);

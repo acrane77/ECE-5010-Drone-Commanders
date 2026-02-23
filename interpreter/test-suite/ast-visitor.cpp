@@ -20,6 +20,14 @@ std::string AstPrinter::visitAssignment(const std::unique_ptr<Assignment>& a) {
     return "(assign " + getLexeme(a->name) + " " + std::visit(*this, a->value) + ")";
 }
 
+std::string AstPrinter::visitLogical(const std::unique_ptr<Logical>& l) {
+    return "(" + getLexeme(l->op) + " " + std::visit(*this, l->left) + " " + std::visit(*this, l->right) + ")";
+}
+
+std::string AstPrinter::visitTernary(const std::unique_ptr<Ternary>& t) {
+    return "(? " + std::visit(*this, t->condition) + " " + std::visit(*this, t->thenExpr) + " " + std::visit(*this, t->elseExpr) + ")";
+}
+
 std::string AstPrinter::visitVariable(const Variable& v) {
     return std::string(getLexeme(v.name));
 }
