@@ -136,6 +136,36 @@ void testInterpreter() {
         assertEqual(eval("for (int i = 0; i < 3; i++) {} i;"), "Undefined variable 'i'.", "For Loop Variable Scope");
         assertEqual(eval("int sum = 0; for (int i = 1; i <= 3; i++) { if (i == 2) { continue; } sum += i; } sum;"), "4", "For Loop Continue");
     }
+
+    // Test 13: Array Declarations & Initialization
+    {
+        assertEqual(eval("int arr[3] = {10, 20, 30}; arr[0];"), "10", "Array Get: First Element");
+        assertEqual(eval("int arr[3] = {10, 20, 30}; arr[2];"), "30", "Array Get: Last Element");
+        assertEqual(eval("int arr[3] = {10, 20, 30}; int i = 1; arr[i + 1];"), "30", "Array Get: Expression as Index");
+        assertEqual(eval("int arr[3]; arr[0] = 5; arr[0];"), "5", "Array Set: Basic Assignment");
+    }
+
+    // Test 14: Array Compound Assignment (Desugaring Execution)
+    {
+        assertEqual(eval("int arr[2] = {5, 10}; arr[1] += 5; arr[1];"), "15", "Array Set: Compound (+=)");
+        assertEqual(eval("int arr[2] = {5, 10}; arr[0] *= 2; arr[0];"), "10", "Array Set: Compound (*=)");
+    }
+
+    // Test 15: Array Bounds Checking (Runtime Errors)
+    {
+        assertEqual(eval("int arr[2] = {1, 2}; arr[2];"), "Array index out of bounds.", "Error: Array Get Out of Bounds (Over)");
+        assertEqual(eval("int arr[2] = {1, 2}; arr[-1];"), "Array index out of bounds.", "Error: Array Get Out of Bounds (Under)");
+        assertEqual(eval("int arr[2] = {1, 2}; arr[2] = 5;"), "Array index out of bounds.", "Error: Array Set Out of Bounds");
+        assertEqual(eval("int arr[-1];"), "Array size must be positive.", "Error: Negative Array Size");
+    }
+
+    // Test 16: Sizeof Operator
+    {
+        assertEqual(eval("int arr[5]; sizeof arr;"), "5", "Sizeof: Array");
+        assertEqual(eval("int arr[3] = {1, 2, 3}; sizeof(arr);"), "3", "Sizeof: Array with Parens");
+        assertEqual(eval("sizeof \"hello\";"), "5", "Sizeof: String");
+        assertEqual(eval("sizeof 100;"), "1", "Sizeof: Integer");
+    }
 }
 
 int main() {

@@ -39,6 +39,9 @@ class Interpreter : public StatementVisitor {
     CValue operator()(const std::unique_ptr<Ternary>& expr);
     CValue operator()(const std::unique_ptr<Assignment>& expr);
     CValue operator()(const std::unique_ptr<UnaryPostfix>& expr);
+    CValue operator()(const std::unique_ptr<ArrayLiteral>& expr);
+    CValue operator()(const std::unique_ptr<ArrayGet>& expr);
+    CValue operator()(const std::unique_ptr<ArraySet>& expr);
     CValue operator()(const Variable& expr);
 
     Interpreter(std::string_view source) : environment(std::make_shared<Environment>(source)), source(source) {}

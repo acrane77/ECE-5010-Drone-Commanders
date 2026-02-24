@@ -44,8 +44,60 @@ void Interpreter::visit(Expression& stmt) {
 void Interpreter::visit(Declaration& stmt) {
     CValue value;
 
-    if (stmt.init.has_value()) {
-        value = evaluate(stmt.init.value());
+    if (stmt.isArray) {
+        int size = -1;
+
+        if (stmt.arraySize) {
+            CValue sizeValue = evaluate(*stmt.arraySize);
+
+            if (!std::holds_alternative<int>(sizeValue)) {
+                throw RuntimeError(stmt.variableToken, "Array size must be an integer.");
+            }
+            size = std::get<int>(sizeValue);
+
+            if (size <= 0) {
+                throw RuntimeError(stmt.variableToken, "Array size must be positive.");
+            }
+        }
+
+        std::vector<CValue> elements;
+
+        if (stmt.init) {
+            CValue initValue = evaluate(*stmt.init);
+            if (!std::holds_alternative<std::shared_ptr<CArray>>(initValue)) {
+                throw RuntimeError(stmt.variableToken, "Array must be initialized with an array literal { }.");
+            }
+            elements = std::get<std::shared_ptr<CArray>>(initValue)->elements;
+        }
+
+        if (size != -1) {
+            if (elements.size() > size) {
+                throw RuntimeError(stmt.variableToken, "Too many elements for array size.");
+            }
+
+            // Pad array with default values based on type
+            while (elements.size() < size) {
+                if (stmt.typeToken.type == TokenType::FLOAT) elements.push_back(0.0f);
+                else if (stmt.typeToken.type == TokenType::BOOL) elements.push_back(false);
+                else elements.push_back(0); 
+            }
+        } else {
+            if (!stmt.init) {
+                throw RuntimeError(stmt.variableToken, "Array size is missing or uninitialized.");
+            }
+        }
+
+        value = std::make_shared<CArray>(std::move(elements));
+    }
+    else {
+        if (stmt.init) {
+            value = evaluate(*stmt.init);
+        }
+        else {
+            if (stmt.typeToken.type == TokenType::FLOAT) value = 0.0f;
+            else if (stmt.typeToken.type == TokenType::BOOL) value = false;
+            else value = 0;
+        }
     }
 
     environment->define(stmt.variableToken, value);
@@ -111,6 +163,19 @@ CValue Interpreter::operator()(const std::unique_ptr<UnaryPrefix>& expr) {
             if (std::holds_alternative<int>(right)) return -std::get<int>(right);
             if (std::holds_alternative<float>(right)) return -std::get<float>(right);
             throw RuntimeError(expr->op, "Invalid type");
+
+        case TokenType::SIZEOF: {
+            if (std::holds_alternative<std::shared_ptr<CArray>>(right)) {
+                auto arrPtr = std::get<std::shared_ptr<CArray>>(right);
+                return static_cast<int>(arrPtr->elements.size());
+            }
+
+            else if (std::holds_alternative<std::string>(right)) {
+                return static_cast<int>(std::get<std::string>(right).length());
+            }
+            
+            return 1;
+        }
     }
     throw RuntimeError(expr->op, "Unknown unary operation");
 }
@@ -272,6 +337,62 @@ CValue Interpreter::operator()(const std::unique_ptr<UnaryPostfix>& expr) {
 
     // Return the old value
     return oldValue;
+}
+
+CValue Interpreter::operator()(const std::unique_ptr<ArrayLiteral>& expr) {
+    std::vector<CValue> elements;
+    for (const auto& element : expr->elements) {
+        elements.push_back(evaluate(element));
+    }
+
+    return std::make_shared<CArray>(std::move(elements));
+}
+
+CValue Interpreter::operator()(const std::unique_ptr<ArrayGet>& expr) {
+    CValue left = evaluate(expr->left);
+    CValue index = evaluate(expr->index);
+
+    if (!std::holds_alternative<std::shared_ptr<CArray>>(left)) {
+        throw RuntimeError(expr->bracket, "Only arrays can be subscripted.");
+    }
+
+    if (!std::holds_alternative<int>(index)) {
+        throw RuntimeError(expr->bracket, "Array index must be an integer.");
+    }
+
+    auto arrayPtr = std::get<std::shared_ptr<CArray>>(left);
+    int i = std::get<int>(index);
+
+    if (i < 0 || i >= arrayPtr->elements.size()) {
+        throw RuntimeError(expr->bracket, "Array index out of bounds.");
+    }
+
+    return arrayPtr->elements[i];
+}
+
+CValue Interpreter::operator()(const std::unique_ptr<ArraySet>& expr) {
+    CValue left = evaluate(expr->left);
+    CValue index = evaluate(expr->index);
+
+    if (!std::holds_alternative<std::shared_ptr<CArray>>(left)) {
+        throw RuntimeError(expr->bracket, "Only arrays can be subscripted.");
+    }
+
+    if (!std::holds_alternative<int>(index)) {
+        throw RuntimeError(expr->bracket, "Array index must be an integer.");
+    }
+
+    auto arrayPtr = std::get<std::shared_ptr<CArray>>(left);
+    int i = std::get<int>(index);
+
+    if (i < 0 || i >= arrayPtr->elements.size()) {
+        throw RuntimeError(expr->bracket, "Array index out of bounds.");
+    }
+
+    CValue value = evaluate(expr->value);
+    arrayPtr->elements[i] = value;
+
+    return value;
 }
 
 CValue Interpreter::operator()(const Variable& expr) { 

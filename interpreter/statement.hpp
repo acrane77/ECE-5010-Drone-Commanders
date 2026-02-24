@@ -23,11 +23,19 @@ struct Declaration : public Statement {
     Token typeToken;
     Token variableToken;
     std::optional<Expr> init;
+    
+    bool isArray = false;
+    std::optional<Expr> arraySize = std::nullopt;
 
     void accept(StatementVisitor& visitor) override {
         visitor.visit(*this);
     }
+
+    // Standard variable constructor
     Declaration(Token type, Token name, std::optional<Expr> initializer) : typeToken(std::move(type)), variableToken(std::move(name)), init(std::move(initializer)) {}
+
+    // Array variable constructor
+    Declaration(Token type, Token name, std::optional<Expr> initializer, bool isArray, std::optional<Expr> arraySize) : typeToken(std::move(type)), variableToken(std::move(name)), init(std::move(initializer)), isArray(isArray), arraySize(std::move(arraySize)) {}
 };
 
 struct Block : public Statement {

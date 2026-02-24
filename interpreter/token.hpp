@@ -64,6 +64,8 @@ enum class TokenType {
 
     TRUE, // Boolean values (true, false)
     FALSE,
+
+    SIZEOF, // Custom functionality like sizeof()
     
     END_OF_FILE, // End of File/Error/Empty Tokens
     ERR,

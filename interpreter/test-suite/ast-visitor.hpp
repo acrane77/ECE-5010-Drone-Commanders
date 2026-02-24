@@ -18,6 +18,9 @@ struct AstPrinter : public ExprVisitor<AstPrinter, std::string> {
     std::string visitTernary(const std::unique_ptr<Ternary>& t);
     std::string visitVariable(const Variable& v);
     std::string visitLiteral(const Literal& l);
+    std::string visitArrayLiteral(const std::unique_ptr<ArrayLiteral>& arr);
+    std::string visitArrayGet(const std::unique_ptr<ArrayGet>& ag);
+    std::string visitArraySet(const std::unique_ptr<ArraySet>& as);
 
     std::string getLexeme(const Token& t);
 };

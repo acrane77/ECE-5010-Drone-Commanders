@@ -24,7 +24,14 @@ struct StmtStringifier : public StatementVisitor {
         std::string nameStr(source.substr(stmt.variableToken.start, stmt.variableToken.length));
         std::string initStr = stmt.init.has_value() ? std::visit(exprPrinter, stmt.init.value()) : "nil";
         
-        result = "(decl " + typeStr + " " + nameStr + " " + initStr + ")";
+        // format (decl-array type name[size] init)
+        if (stmt.isArray) {
+            std::string sizeStr = stmt.arraySize.has_value() ? std::visit(exprPrinter, stmt.arraySize.value()) : "nil";
+            result = "(decl-array " + typeStr + " " + nameStr + "[" + sizeStr + "] " + initStr + ")";
+        } else {
+            // Standard variable
+            result = "(decl " + typeStr + " " + nameStr + " " + initStr + ")";
+        }
     }
 
     void visit(Block& stmt) override {
@@ -204,6 +211,36 @@ void testParser() {
     // Test 18: For-Loop Edge Cases (Missing Init & Increment)
     {
         assertEqual(parseToString("for (; i < 5;) { i++; }"), std::string("(while (< i 5) (block (postfix ++ i)))"), "Parser: For-Loop Desugaring (Condition Only)");
+    }
+
+    // Test 19: Array Declarations
+    {
+        assertEqual(parseToString("int arr[5];"), std::string("(decl-array int arr[5] nil)"), "Parser: Array Declaration (Size Only)");
+        assertEqual(parseToString("int arr[] = {1, 2};"), std::string("(decl-array int arr[nil] {1, 2})"), "Parser: Array Declaration (Init Only)");
+        assertEqual(parseToString("int arr[3] = {1, 2, 3};"), std::string("(decl-array int arr[3] {1, 2, 3})"), "Parser: Array Declaration (Size and Init)");
+        
+        // Test expressions inside the size bracket!
+        assertEqual(parseToString("int arr[x * 2];"), std::string("(decl-array int arr[(* x 2)] nil)"), "Parser: Array Declaration (Expression as Size)");
+    }
+
+    // Test 20: Array Index Get & Set
+    {
+        assertEqual(parseToString("arr[0];"), std::string("arr[0]"), "Parser: Array Get");
+        assertEqual(parseToString("arr[1 + 1] = 5;"), std::string("arr[(+ 1 1)] = 5"), "Parser: Array Set");
+        
+        // Ensure standard assignment desugaring works on arrays too
+        assertEqual(parseToString("arr[0] += 10;"), std::string("arr[0] = (+ arr[0] 10)"), "Parser: Array Set Desugaring (+=");
+    }
+
+    // Test 21: Arrays in Complex Expressions
+    {
+        assertEqual(parseToString("arr[0] + arr[1];"), std::string("(+ arr[0] arr[1])"), "Parser: Array Get in Binary Expression");
+    }
+    
+    // Test 22: Multi-dimensional array get (if supported)
+    // Left-associativity should make this parse as: (matrix[0])[1]
+    {
+        assertEqual(parseToString("matrix[0][1];"), std::string("matrix[0][1]"), "Parser: Multi-Dimensional Array Get");
     }
 }
 

@@ -36,6 +36,24 @@ std::string AstPrinter::visitLiteral(const Literal& l) {
     return stringify(l.value);
 }
 
+std::string AstPrinter::visitArrayLiteral(const std::unique_ptr<ArrayLiteral>& arr) {
+    std::string s = "{";
+    for (size_t i = 0; i < arr->elements.size(); ++i) {
+        s += std::visit(*this, arr->elements[i]);
+        if (i < arr->elements.size() - 1) s += ", ";
+    }
+    s += "}";
+    return s;
+}
+
+std::string AstPrinter::visitArrayGet(const std::unique_ptr<ArrayGet>& ag) {
+    return std::visit(*this, ag->left) + "[" + std::visit(*this, ag->index) + "]";
+}
+
+std::string AstPrinter::visitArraySet(const std::unique_ptr<ArraySet>& as) {
+    return std::visit(*this, as->left) + "[" + std::visit(*this, as->index) + "] = " + std::visit(*this, as->value);
+}
+
 std::string AstPrinter::getLexeme(const Token& t) {
     return std::string(source.substr(t.start, t.length));
 }

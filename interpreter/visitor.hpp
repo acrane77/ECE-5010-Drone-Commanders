@@ -44,6 +44,18 @@ struct ExprVisitor {
         return static_cast<T*>(this)->visitTernary(expr);
     }
 
+    R operator()(const std::unique_ptr<ArrayLiteral>& expr) {
+        return static_cast<T*>(this)->visitArrayLiteral(expr);
+    }
+
+    R operator()(const std::unique_ptr<ArrayGet>& expr) {
+        return static_cast<T*>(this)->visitArrayGet(expr);
+    }
+
+    R operator()(const std::unique_ptr<ArraySet>& expr) {
+        return static_cast<T*>(this)->visitArraySet(expr);
+    }
+
     R operator()(const Variable& expr) {
         return static_cast<T*>(this)->visitVariable(expr);
     }
@@ -92,7 +104,12 @@ struct CValueVisitor {
         text.erase(text.find_last_not_of('0') + 1, std::string::npos);
         if (text.back() == '.') text.pop_back();
         return text;
-    }    
+    }   
+    
+    // Array
+    std::string operator()(const std::shared_ptr<CArray>& arr) const {
+        return "[Array]";
+    }
 };
 
 inline std::string stringify(const CValue& value) {

@@ -32,15 +32,26 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
     Token type = previous();
     Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
 
-    std::optional<Expr> initializer = std::nullopt;
+    bool isArray = false;
+    std::optional<Expr> arraySize = std::nullopt;
 
-    if (match(TokenType::EQUAL)) {
+    if (match({TokenType::OPEN_SQ_BRACE})) {
+        isArray = true;
+        
+        if (!check(TokenType::CLOSE_SQ_BRACE)) {
+            arraySize = expression(); 
+        }
+        consume(TokenType::CLOSE_SQ_BRACE, "Expect ']' after array size.");
+    }
+
+    std::optional<Expr> initializer = std::nullopt;
+    if (match({TokenType::EQUAL})) {
         initializer = expression();
     }
 
     consume(TokenType::SEMICOLON, "Expect ';' after variable declaration.");
-
-    return std::make_unique<Declaration>(type, name, std::move(initializer));
+    
+    return std::make_unique<Declaration>(type, name, std::move(initializer), isArray, std::move(arraySize));
 }
 
 std::unique_ptr<Statement> Parser::statement() {
@@ -222,56 +233,62 @@ Expr Parser::assignment() {
         Token equals = previous();
         Expr value = assignment();
 
+        // Variable assignment
         if (std::holds_alternative<Variable>(expr)) {
             Token name = std::get<Variable>(expr).name;
             return Expr(std::make_unique<Assignment>(std::move(value), name));
         }
 
+        // Array assignment
+        else if (std::holds_alternative<std::unique_ptr<ArrayGet>>(expr)) {
+            auto& get = std::get<std::unique_ptr<ArrayGet>>(expr);
+            return std::make_unique<ArraySet>(std::move(get->left), get->bracket, std::move(get->index), std::move(value));
+        }
         throw error(equals, "Invalid assignment target.");
     }
 
-    // Compound assignment operators (+=, -=, etc)
     TokenType type = peek().type;
     if (type == TokenType::PLUS_EQUALS || type == TokenType::MINUS_EQUALS || type == TokenType::MUL_EQUALS || type == TokenType::DIV_EQUALS || type == TokenType::MOD_EQUALS) {
         Token op = advance();
         Expr value = assignment();
 
+        // Change operator (+= -> +)
+        switch(op.type) {
+            case TokenType::PLUS_EQUALS: op.type = TokenType::PLUS; op.length = 1; break;
+            case TokenType::MINUS_EQUALS: op.type = TokenType::MINUS; op.length = 1; break;
+            case TokenType::MUL_EQUALS: op.type = TokenType::STAR; op.length = 1; break;
+            case TokenType::DIV_EQUALS: op.type = TokenType::SLASH; op.length = 1; break;
+            case TokenType::MOD_EQUALS: op.type = TokenType::PERCENT; op.length = 1; break;
+        }
+
+        // Variable compound assignment (a += 1)
         if (std::holds_alternative<Variable>(expr)) {
             Token name = std::get<Variable>(expr).name;
-
-            // Desugar (convert A += B to A = A + B)
-
-            // Change operator (+= -> +)
-            // Change length to grab correct operator from lexeme
-            switch(op.type) {
-                case TokenType::PLUS_EQUALS: 
-                    op.type = TokenType::PLUS; 
-                    op.length = 1; 
-                    break;
-                case TokenType::MINUS_EQUALS: 
-                    op.type = TokenType::MINUS; 
-                    op.length = 1; 
-                    break;
-                case TokenType::MUL_EQUALS: 
-                    op.type = TokenType::STAR; 
-                    op.length = 1; 
-                    break;
-                case TokenType::DIV_EQUALS: 
-                    op.type = TokenType::SLASH; 
-                    op.length = 1; 
-                    break;
-                case TokenType::MOD_EQUALS: 
-                    op.type = TokenType::PERCENT; 
-                    op.length = 1; 
-                    break;
-            }
-
-            // Create binary operation (a + b)
             Expr var = Variable{name};
             auto binary = std::make_unique<Binary>(std::move(var), op, std::move(value));
-
-            // Create assignment (a = result)
             return Expr(std::make_unique<Assignment>(Expr(std::move(binary)), name));
+        }
+        // Array compound assignment (arr[0] += 1)
+        else if (std::holds_alternative<std::unique_ptr<ArrayGet>>(expr)) {
+            auto& get = std::get<std::unique_ptr<ArrayGet>>(expr);
+
+            // Mini AST cloner to copy Variables (arr) and Literals (0). 
+            auto cloneExpr = [](const Expr& e) -> Expr {
+                if (std::holds_alternative<Variable>(e)) return Variable{std::get<Variable>(e).name};
+                if (std::holds_alternative<Literal>(e)) return Literal{std::get<Literal>(e).value};
+                throw std::runtime_error("not fully implemented yet");
+            }; 
+
+            // Create a clone of the "arr[0]" access for the right side of the equation
+            Expr leftClone = cloneExpr(get->left);
+            Expr indexClone = cloneExpr(get->index);
+            Expr getClone = std::make_unique<ArrayGet>(std::move(leftClone), get->bracket, std::move(indexClone));
+
+            // Create binary operation: (arr[0] + value)
+            Expr binary = std::make_unique<Binary>(std::move(getClone), op, std::move(value));
+
+            // Create assignment: arr[0] = (arr[0] + value)
+            return Expr(std::make_unique<ArraySet>(std::move(get->left), get->bracket, std::move(get->index), std::move(binary)));
         }
 
         throw error(op, "Invalid assignment target.");
@@ -343,10 +360,19 @@ Expr Parser::postfix() {
     Expr expr = primary();
 
     // Loops to handle repeated postfix ops (i++)
-    while (match(TokenType::INCREMENT) || match(TokenType::DECREMENT)) {
-        Token op = previous();
+    while (true) {
+        if (match(TokenType::OPEN_SQ_BRACE)) {
+            Token bracket = previous();
+            Expr index = expression();
+            consume(TokenType::CLOSE_SQ_BRACE, "Expect ']' after array index.");
 
-        expr = Expr(std::make_unique<UnaryPostfix>(std::move(expr), op));
+            expr = std::make_unique<ArrayGet>(std::move(expr), std::move(bracket), std::move(index));
+        }
+        else if (match(TokenType::INCREMENT) || match(TokenType::DECREMENT)) {
+            Token op = previous();
+            expr = std::make_unique<UnaryPostfix>(std::move(expr), std::move(op));
+        }
+        else break;
     }
 
     return expr;
@@ -354,7 +380,7 @@ Expr Parser::postfix() {
 
 Expr Parser::unary() {
     // Recursively check for prefix operators (++i, !!true)
-    if (match(TokenType::NOT) || match(TokenType::MINUS) || match(TokenType::INCREMENT) || match(TokenType::DECREMENT)) {
+    if (match(TokenType::NOT) || match(TokenType::MINUS) || match(TokenType::INCREMENT) || match(TokenType::DECREMENT) || match(TokenType::SIZEOF)) {
         Token op = previous();
         Expr right = unary();
         return Expr(std::make_unique<UnaryPrefix>(op, std::move(right)));
@@ -410,6 +436,21 @@ Expr Parser::primary() {
         Expr expr = expression();
         consume(TokenType::CLOSE_PAREN, "Expect ')' after expression");
         return Expr(std::make_unique<Grouping>(std::move(expr)));
+    }
+
+    // C-Array
+    if (match(TokenType::OPEN_BRACE)) {
+        std::vector<Expr> elements;
+
+        if (!check(TokenType::CLOSE_BRACE)) {
+            elements.push_back(expression());
+
+            while (match(TokenType::COMMA)) {
+                elements.push_back(expression());
+            }
+        }
+        consume(TokenType::CLOSE_BRACE, "Expect '}' after array of elements.");
+        return std::make_unique<ArrayLiteral>(std::move(elements));
     }
 
     // Variables

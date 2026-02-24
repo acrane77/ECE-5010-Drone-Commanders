@@ -3,10 +3,13 @@
 #include <any>
 #include <string>
 #include <variant>
+#include <vector>
 #include "token.hpp"
 
-// CValue holds a raw runtime variable (int/float/char/bool/str)
-using CValue = std::variant<int, float, char, bool, std::string>;
+
+// CValue holds a raw runtime variable (int/float/char/bool/str/array)
+struct CArray;
+using CValue = std::variant<int, float, char, bool, std::string, std::shared_ptr<CArray>>;
 
 // Helper for visiting variants
 template<class... T> struct overload : T... { using T::operator()...; };
@@ -20,6 +23,9 @@ class UnaryPrefix;
 class UnaryPostfix;
 class Grouping;
 class Assignment;
+class ArrayLiteral;
+class ArrayGet;
+class ArraySet;
 
 // Variable access: 'x', 'result'
 struct Variable {
@@ -43,6 +49,9 @@ using Expr = std::variant<
     std::unique_ptr<UnaryPostfix>,
     std::unique_ptr<Grouping>,
     std::unique_ptr<Assignment>,
+    std::unique_ptr<ArrayLiteral>,
+    std::unique_ptr<ArrayGet>,
+    std::unique_ptr<ArraySet>,
     Variable,
     Literal
 >;
@@ -103,4 +112,33 @@ struct Assignment {
     Expr value;
 
     Assignment(Expr _value, Token _name) : name(std::move(_name)), value(std::move(_value)) {}
+};
+
+struct CArray {
+    std::vector<CValue> elements;
+    
+    CArray(std::vector<CValue> elements) : elements(std::move(elements)) {}
+};
+
+struct ArrayLiteral {
+    std::vector<Expr> elements;
+
+    ArrayLiteral(std::vector<Expr> elements) : elements(std::move(elements)) {}
+};
+
+struct ArrayGet {
+    Expr left;
+    Token bracket;
+    Expr index;
+
+    ArrayGet(Expr left, Token bracket, Expr index) : left(std::move(left)), bracket(std::move(bracket)), index(std::move(index)) {}
+};
+
+struct ArraySet {
+    Expr left;
+    Token bracket;
+    Expr index;
+    Expr value;
+
+    ArraySet(Expr left, Token bracket, Expr index, Expr value) : left(std::move(left)), bracket(std::move(bracket)), index(std::move(index)), value(std::move(value)) {}
 };
