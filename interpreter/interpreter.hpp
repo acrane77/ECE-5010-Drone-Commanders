@@ -40,6 +40,7 @@ class Interpreter : public StatementVisitor {
     void visit(Continue& stmt) override;
     void visit(Return& stmt) override;
     void visit(Function& stmt) override;
+    void visit(Struct& stmt) override;
 
     // Visitor operators for evaluating expressions
     CValue operator()(const Literal& expr);
@@ -54,6 +55,8 @@ class Interpreter : public StatementVisitor {
     CValue operator()(const std::unique_ptr<ArrayGet>& expr);
     CValue operator()(const std::unique_ptr<ArraySet>& expr);
     CValue operator()(const std::unique_ptr<Call>& expr);
+    CValue operator()(const std::unique_ptr<StructGet>& expr);
+    CValue operator()(const std::unique_ptr<StructSet>& expr);
     CValue operator()(const Variable& expr);
 
     Interpreter(std::string_view source) : environment(std::make_shared<Environment>(source)), source(source) {}

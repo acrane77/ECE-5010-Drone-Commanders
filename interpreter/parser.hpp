@@ -32,9 +32,10 @@ class Parser {
         std::unique_ptr<Statement> breakStatement();
         std::unique_ptr<Statement> continueStatement();
         std::unique_ptr<Statement> function();
+        std::unique_ptr<Statement> structDeclaration();
         
         // Each method handles a specific level of operator precedence
-        Expr assignment(); // =, +=, -=
+        Expr assignment(); // Entry point
         Expr logicOR(); // ||
         Expr logicAND(); // &&
         Expr ternary();
@@ -45,8 +46,7 @@ class Parser {
         Expr unary(); // (prefix) !, -, ++i
         Expr postfix(); // (postfix) ++, --
         Expr primary(); // Literals, Variables, Grouping
-        Expr expression(); // Entry point
-        Expr call(Expr callee);
+        Expr call(); // Function call
 
         bool match(TokenType type); // Consumes current token if it matches type
         Token consume(TokenType type, std::string_view message); // Consumes current token if it matches type, throws error if not

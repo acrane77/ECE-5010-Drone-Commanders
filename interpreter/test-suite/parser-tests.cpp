@@ -120,6 +120,19 @@ struct StmtStringifier : public StatementVisitor {
             result = "(return)";
         }
     }
+
+    void visit(Struct& stmt) override {
+        std::string name(source.substr(stmt.name.start, stmt.name.length));
+        std::string values = "";
+
+        for (auto& value : stmt.data) {
+            StmtStringifier inner(source);
+            value->accept(inner);
+            values += " " + inner.result;
+        }
+
+        result = "(struct " + name + values + ")";
+    }
 };
 
 // Parser specific run helper
@@ -288,6 +301,12 @@ void testParser() {
     {
         // Nested functions (illegal in C)
         assertEqual(parseToString("int add(int x, int y) { int sub(int a, int b) { return a - b; } return x + y; }"), "PARSE_ERROR", "Parser: Nested Functions");
+    }
+
+    // Test 26: Struct Declarations and Access
+    {
+        assertEqual(parseToString("struct Point { int x; int y; };"), "(struct Point (decl int x nil) (decl int y nil))", "Parser: Struct Declaration");       
+        assertEqual(parseToString("p.x = p.y + 1;"), "p.x = (+ p.y 1)", "Parser: Struct Property Get and Set");
     }
 }
 

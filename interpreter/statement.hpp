@@ -1,7 +1,6 @@
 #pragma once
 #include <optional>
 #include <vector>
-#include "expr.hpp"
 #include "token.hpp"
 #include "visitor.hpp"
 
@@ -125,4 +124,15 @@ struct Return : public Statement {
     }
 
     Return(Token keyword, std::optional<Expr> value) : keyword(std::move(keyword)), value(std::move(value)) {}
+};
+
+struct Struct : public Statement {
+    Token name;
+    std::vector<std::unique_ptr<Statement>> data;
+
+    void accept(StatementVisitor& visitor) override {
+        visitor.visit(*this);
+    }
+
+    Struct(Token name, std::vector<std::unique_ptr<Statement>> data) : name(std::move(name)), data(std::move(data)) {}
 };

@@ -38,6 +38,10 @@ struct AstPrinter : public ExprVisitor<AstPrinter, std::string> {
     // Visit Call node
     std::string visitCall(const std::unique_ptr<Call>& c);
 
+    std::string visitStructGet(const std::unique_ptr<StructGet>& sg);
+
+    std::string visitStructSet(const std::unique_ptr<StructSet>& ss);
+
     // Helper to get Token's lexeme
     std::string getLexeme(const Token& t);
 };

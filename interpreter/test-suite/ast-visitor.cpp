@@ -78,6 +78,14 @@ std::string AstPrinter::visitCall(const std::unique_ptr<Call>& c) {
     return s;
 }
 
+std::string AstPrinter::visitStructGet(const std::unique_ptr<StructGet>& sg) {
+    return std::visit(*this, sg->object) + "." + getLexeme(sg->name);
+}
+
+std::string AstPrinter::visitStructSet(const std::unique_ptr<StructSet>& ss) {
+    return std::visit(*this, ss->object) + "." + getLexeme(ss->name) + " = " + std::visit(*this, ss->value);
+}
+
 // Get Token's lexeme
 std::string AstPrinter::getLexeme(const Token& t) {
     return std::string(source.substr(t.start, t.length));

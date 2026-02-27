@@ -25,3 +25,50 @@ CValue CFunction::call(Interpreter& interpreter, const std::vector<CValue>& argu
 
     return returnValue;
 }
+
+int CStruct::arity() {
+    return declaration->data.size();
+}
+
+CValue CStruct::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    auto instance = std::make_shared<CInstance>(shared_from_this(), source);
+
+    for (size_t i = 0; i < declaration->data.size(); i++) {
+        Declaration* decl = static_cast<Declaration*>(declaration->data[i].get());
+
+        Token t = decl->variableToken;
+        instance->define(t, args[i]);
+    }
+
+    return instance;
+}
+
+CValue CInstance::get(Token name) {
+    std::string_view lexeme = getLexeme(name);
+
+    if (values.count(lexeme)) {
+        return values.at(lexeme);
+    }
+
+    throw RuntimeError(name, "Undefined property '" + std::string(lexeme) + "' on struct instance.");
+}
+
+void CInstance::set(Token name, CValue value) {
+    std::string_view lexeme = getLexeme(name);
+
+    if (values.count(lexeme)) values[lexeme] = value;
+    else throw RuntimeError(name, "Undefined property '" + std::string(lexeme) + "' on struct instance.");
+}
+
+void CInstance::define(Token name, CValue value) {
+    std::string_view lexeme = getLexeme(name);
+    values[lexeme] = value;
+}
+
+std::string CStruct::toString() {
+    return std::string(name);
+}
+
+std::string_view CInstance::getLexeme(Token token) const {
+    return source.substr(token.start, token.length);
+}

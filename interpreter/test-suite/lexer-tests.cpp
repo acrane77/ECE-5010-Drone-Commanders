@@ -108,6 +108,19 @@ void testLexer() {
         assertEqual((int)tokens[5].type, (int)TokenType::COMMA, "Lexer: ',' comma separator");
         assertEqual((int)tokens[10].type, (int)TokenType::RETURN, "Lexer: 'return' keyword");
     }
+
+    // Test 12: Structs and Properties
+    {
+        Lexer lex("struct Point { int x; }; p.x = 5;");
+        auto tokens = lex.tokenize();
+        
+        assertEqual((int)tokens.size(), 15, "Lexer: Struct declaration and access token count");
+        assertEqual((int)tokens[0].type, (int)TokenType::STRUCT, "Lexer: 'struct' keyword");
+        assertEqual((int)tokens[1].type, (int)TokenType::IDENTIFIER, "Lexer: Struct name identifier");
+        assertEqual((int)tokens[8].type, (int)TokenType::IDENTIFIER, "Lexer: Instance identifier");
+        assertEqual((int)tokens[9].type, (int)TokenType::DOT, "Lexer: '.' operator");
+        assertEqual((int)tokens[10].type, (int)TokenType::IDENTIFIER, "Lexer: Property identifier");
+    }
 }
 
 int main() {

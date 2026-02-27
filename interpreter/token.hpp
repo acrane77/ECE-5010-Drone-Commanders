@@ -66,6 +66,7 @@ enum class TokenType {
     FALSE,
 
     SIZEOF, // Custom functionality like sizeof()
+    STRUCT,
     
     END_OF_FILE, // End of File/Error/Empty Tokens
     ERR,

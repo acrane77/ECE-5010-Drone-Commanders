@@ -200,6 +200,13 @@ void Interpreter::visit(Function& stmt) {
     environment->define(stmt.name, function);
 }
 
+void Interpreter::visit(Struct& stmt) {
+    std::string_view identifier = source.substr(stmt.name.start, stmt.name.length);
+    std::shared_ptr<Callable> st = std::make_shared<CStruct>(identifier, &stmt, source);
+
+    environment->define(stmt.name, st);
+}
+
 CValue Interpreter::operator()(const Literal& expr) {
     // Just return the value of the expression
     return expr.value;
@@ -346,9 +353,9 @@ CValue Interpreter::evaluate(const Expr& expr) {
 
 bool Interpreter::isTruthy(const CValue& val) {
     // C-style truthiness false, 0, 0.0, '\0' is false-y.
-    if (std::holds_alternative<bool>(val)) return std::get<bool>(val);
-    if (std::holds_alternative<int>(val)) return std::get<int>(val) != 0;
-    if (std::holds_alternative<float>(val)) return std::get<float>(val) != 0.0f;
+    if (std::holds_alternative<bool>(val)) return std::get<bool>(val); 
+    if (std::holds_alternative<int>(val)) return std::get<int>(val) != 0; 
+    if (std::holds_alternative<float>(val)) return std::get<float>(val) != 0.0f; 
     if (std::holds_alternative<char>(val)) return std::get<char>(val) != '\0';
     
     return true;
@@ -499,6 +506,32 @@ CValue Interpreter::operator()(const std::unique_ptr<Call>& expr) {
     // Delegate to CFunction
     return function->call(*this, arguments);
 }   
+
+CValue Interpreter::operator()(const std::unique_ptr<StructGet>& expr) {
+    CValue object = evaluate(expr->object);
+
+    if (std::holds_alternative<std::shared_ptr<CInstance>>(object)) {
+        auto instance = std::get<std::shared_ptr<CInstance>>(object);
+
+        return instance->get(expr->name);
+    }
+
+    throw RuntimeError(expr->name, "Only struct instances have properties.");
+}
+
+CValue Interpreter::operator()(const std::unique_ptr<StructSet>& expr) {
+    CValue object = evaluate(expr->object);
+
+    if (!std::holds_alternative<std::shared_ptr<CInstance>>(object)) {
+        throw RuntimeError(expr->name, "Only struct instances have fields.");
+    }
+
+    auto instance = std::get<std::shared_ptr<CInstance>>(object);
+    CValue value = evaluate(expr->value);
+
+    instance->set(expr->name, value);
+    return value;
+}
 
 CValue Interpreter::operator()(const Variable& expr) { 
     // Try to find the variable in the current scope

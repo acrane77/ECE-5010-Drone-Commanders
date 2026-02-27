@@ -7,10 +7,20 @@
 #include "token.hpp"
 
 struct CArray;
+struct CInstance;
 class Callable;
 
 // CValue holds a raw runtime variable (int/float/char/bool/str/array)
-using CValue = std::variant<int, float, char, bool, std::string, std::shared_ptr<CArray>, std::shared_ptr<Callable>>;
+using CValue = std::variant<
+    int, 
+    float, 
+    char, 
+    bool, 
+    std::string, 
+    std::shared_ptr<CArray>, 
+    std::shared_ptr<Callable>,
+    std::shared_ptr<CInstance>
+>;
 
 // Helper for visiting variants
 template<class... T> struct overload : T... { using T::operator()...; };
@@ -28,6 +38,8 @@ class ArrayLiteral;
 class ArrayGet;
 class ArraySet;
 struct Call;
+struct StructGet;
+struct StructSet;
 
 // Variable access: 'x', 'result'
 struct Variable {
@@ -54,6 +66,8 @@ using Expr = std::variant<
     std::unique_ptr<ArrayLiteral>,
     std::unique_ptr<ArrayGet>,
     std::unique_ptr<ArraySet>,
+    std::unique_ptr<StructGet>,
+    std::unique_ptr<StructSet>,
     std::unique_ptr<Call>,
     Variable,
     Literal
@@ -152,4 +166,19 @@ struct Call {
     std::vector<Expr> arguments;
 
     Call(Expr callee, Token paren, std::vector<Expr> arguments) : callee(std::move(callee)), paren(std::move(paren)), arguments(std::move(arguments)) {}
+};
+
+struct StructGet {
+    Expr object;
+    Token name;
+
+    StructGet(Expr object, Token name) : object(std::move(object)), name(std::move(name)) {}
+};
+
+struct StructSet {
+    Expr object;
+    Token name;
+    Expr value;
+
+    StructSet(Expr object, Token name, Expr value) : object(std::move(object)), name(std::move(name)), value(std::move(value)) {}
 };

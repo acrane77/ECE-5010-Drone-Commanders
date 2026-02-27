@@ -202,6 +202,34 @@ void testInterpreter() {
         assertEqual(eval("int x = 5; x();"), "Only functions are callable.", "Functions: Calling a non-function");
 
     }
+
+    // Test 22: Struct Declarations and Initialization
+    {
+        assertEqual(eval("struct Point { int x; int y; }; Point p = Point(10, 20); p.x;"), "10", "Structs: Property Get (First Field)");
+        assertEqual(eval("struct Point { int x; int y; }; Point p = Point(10, 20); p.y;"), "20", "Structs: Property Get (Second Field)");
+    }
+
+    // Test 23: Struct Property Assignment
+    {
+        assertEqual(eval("struct Player { int hp; }; Player p = Player(100); p.hp = 50; p.hp;"), "50", "Structs: Property Set");
+        assertEqual(eval("struct Player { int hp; }; Player p = Player(100); p.hp += 25; p.hp;"), "125", "Structs: Compound Property Set (+=)");
+        assertEqual(eval("struct Node { int val; }; Node a = Node(1); Node b = Node(2); a.val = b.val = 99; a.val;"), "99", "Structs: Chained Property Set");
+    }
+
+    // Test 24: Structs and Functions
+    {
+        assertEqual(eval("struct Vec { int x; int y; }; int getArea(Vec v) { return v.x * v.y; } getArea(Vec(5, 4));"), "20", "Structs: Passed as Function Argument");
+        assertEqual(eval("struct Box { int size; }; Box makeBox(int s) { return Box(s); } makeBox(42).size;"), "42", "Structs: Returned from Function and Chained");
+    }
+
+    // Test 25: Struct Error Handling
+    {
+        assertEqual(eval("struct Point { int x; }; Point p = Point(1, 2);"), "Expected 1 arguments but got 2.", "Structs: Error on Arity Mismatch");
+        assertEqual(eval("struct Point { int x; }; Point p = Point(1); p.z;"), "Undefined property 'z' on struct instance.", "Structs: Error on Undefined Property Get");
+        assertEqual(eval("struct Point { int x; }; Point p = Point(1); p.z = 5;"), "Undefined property 'z' on struct instance.", "Structs: Error on Undefined Property Set"); // Assuming 'set' also checks bounds, if it dynamically adds fields, this test will fail (which is valid for dynamically typed languages, but usually not C-style!)
+        assertEqual(eval("int x = 5; x.y;"), "Only struct instances have properties.", "Structs: Error Get on Primitive");
+        assertEqual(eval("int x = 5; x.y = 10;"), "Only struct instances have fields.", "Structs: Error Set on Primitive");
+    }
 }
 
 int main() {

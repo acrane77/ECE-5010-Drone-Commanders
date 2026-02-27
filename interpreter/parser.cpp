@@ -21,8 +21,17 @@ std::optional<std::vector<std::unique_ptr<Statement>>> Parser::parse() {
 }
 
 std::unique_ptr<Statement> Parser::declaration() {
-    // If the current Token is a type
-    if (match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL) || match(TokenType::VOID)) {
+    if (match(TokenType::STRUCT)) {
+        return structDeclaration(); // Struct declaration
+    }
+
+    // Built-in primitive types
+    bool isPrimitive = match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL) || match(TokenType::VOID);
+                     
+    // Custom struct types 
+    bool isCustom = !isPrimitive && check(TokenType::IDENTIFIER) && current + 1 < tokens.size() && tokens[current + 1].type == TokenType::IDENTIFIER;
+
+    if (isPrimitive || (isCustom && match(TokenType::IDENTIFIER))) {
         
         // Check if the current Token refers to a function
         if (current + 1 < tokens.size() && tokens[current + 1].type == TokenType::OPEN_PAREN) {
@@ -34,7 +43,7 @@ std::unique_ptr<Statement> Parser::declaration() {
         return varDeclaration();
     }
 
-    // Otherwise its a variable or array declaration
+    // Otherwise its a standard statement
     return statement();
 }
 
@@ -50,7 +59,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
         isArray = true;
         
         if (!check(TokenType::CLOSE_SQ_BRACE)) {
-            arraySize = expression(); 
+            arraySize = assignment(); 
         }
         consume(TokenType::CLOSE_SQ_BRACE, "Expect ']' after array size.");
     }
@@ -58,7 +67,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
     // Check for initializer 
     std::optional<Expr> initializer = std::nullopt;
     if (match({TokenType::EQUAL})) {
-        initializer = expression();
+        initializer = assignment();
     }
 
     consume(TokenType::SEMICOLON, "Expect ';' after variable declaration.");
@@ -93,7 +102,7 @@ std::unique_ptr<Statement> Parser::statement() {
 
         // return can be void or have an expression
         if (!check(TokenType::SEMICOLON)) {
-            value = expression();
+            value = assignment();
         }
 
         consume(TokenType::SEMICOLON, "Expect ';' after return value.");
@@ -121,7 +130,7 @@ std::unique_ptr<Statement> Parser::block() {
 
 std::unique_ptr<Statement> Parser::expressionStatement() {
     // Standard expressions
-    Expr expr = expression();
+    Expr expr = assignment();
     consume(TokenType::SEMICOLON, "Expect ';' after expression.");
 
     return std::make_unique<Expression>(std::move(expr));
@@ -129,7 +138,7 @@ std::unique_ptr<Statement> Parser::expressionStatement() {
 
 std::unique_ptr<Statement> Parser::ifStatement() {
     consume(TokenType::OPEN_PAREN, "Expect '(' after 'if'");
-    Expr condition = expression();
+    Expr condition = assignment();
     consume(TokenType::CLOSE_PAREN, "Expect ')' after condition");
 
     // Parse the 'then' branch
@@ -146,7 +155,7 @@ std::unique_ptr<Statement> Parser::ifStatement() {
 
 std::unique_ptr<Statement> Parser::whileStatement() {
     consume(TokenType::OPEN_PAREN, "Expect '(' after 'while'");
-    Expr condition = expression();
+    Expr condition = assignment();
     consume(TokenType::CLOSE_PAREN, "Expect ')' after condition.");
 
     std::unique_ptr<Statement> body = statement();
@@ -172,14 +181,14 @@ std::unique_ptr<Statement> Parser::forStatement() {
     // Condition (default=true)
     std::optional<Expr> condition = std::nullopt;
     if (!check(TokenType::SEMICOLON)) {
-        condition = expression();
+        condition = assignment();
     }
     consume(TokenType::SEMICOLON, "Expect ';' after loop condition");
 
     // Increment
     std::optional<Expr> increment = std::nullopt;
     if (!check(TokenType::CLOSE_PAREN)) {
-        increment = expression();
+        increment = assignment();
     }
     consume(TokenType::CLOSE_PAREN, "Expect ')' after for clause");
 
@@ -233,7 +242,7 @@ std::unique_ptr<Statement> Parser::function() {
             }
 
             // Look for type before identifier
-            if (!match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL)) {
+            if (!(match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL) || match(TokenType::IDENTIFIER))) {
                 throw error(peek(), "Expect parameter type.");
             }
             Token paramType = previous();
@@ -253,6 +262,27 @@ std::unique_ptr<Statement> Parser::function() {
     std::vector<std::unique_ptr<Statement>> body = std::move(bodyBlock->statements);
 
     return std::make_unique<Function>(type, name, std::move(params), std::move(body));
+}
+
+std::unique_ptr<Statement> Parser::structDeclaration() {
+    Token name = consume(TokenType::IDENTIFIER, "Expect struct identifier");
+    consume(TokenType::OPEN_BRACE, "Expect '{' before struct body.");
+
+    std::vector<std::unique_ptr<Statement>> values;
+
+    while (!check(TokenType::CLOSE_BRACE) && !isAtEnd()) {
+        if (match(TokenType::IDENTIFIER) || match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL)) {
+            values.push_back(varDeclaration());
+        }
+        else {
+            throw error(peek(), "Expect value type in struct.");
+        }
+    }
+
+    consume(TokenType::CLOSE_BRACE, "Expect '}' after struct body.");
+    consume(TokenType::SEMICOLON, "Expect ';' after struct declaration.");
+
+    return std::make_unique<Struct>(name, std::move(values));
 }
 
 Expr Parser::logicOR() {
@@ -286,7 +316,7 @@ Expr Parser::ternary() {
     Expr expr = logicOR(); // Higher precendence
 
     if (match(TokenType::QUESTION)) {
-        Expr thenBranch = expression(); 
+        Expr thenBranch = assignment(); 
         consume(TokenType::COLON, "Expect ':' after else if branch of ternary operator");
         Expr elseBranch = ternary(); // Allows Ternary nesting
 
@@ -314,6 +344,12 @@ Expr Parser::assignment() {
         else if (std::holds_alternative<std::unique_ptr<ArrayGet>>(expr)) {
             auto& get = std::get<std::unique_ptr<ArrayGet>>(expr);
             return std::make_unique<ArraySet>(std::move(get->left), get->bracket, std::move(get->index), std::move(value));
+        }
+
+        else if (std::holds_alternative<std::unique_ptr<StructGet>>(expr)) {
+            auto& get = std::get<std::unique_ptr<StructGet>>(expr);
+
+            return std::make_unique<StructSet>(std::move(get->object), get->name, std::move(value));
         }
         throw error(equals, "Invalid assignment target.");
     }
@@ -361,16 +397,27 @@ Expr Parser::assignment() {
             // Create assignment: arr[0] = (arr[0] + value)
             return Expr(std::make_unique<ArraySet>(std::move(get->left), get->bracket, std::move(get->index), std::move(binary)));
         }
-
-        throw error(op, "Invalid assignment target.");
+        
+        else if (std::holds_alternative<std::unique_ptr<StructGet>>(expr)) {
+            auto& structGet = std::get<std::unique_ptr<StructGet>>(expr);
+            
+            // Workaround to avoid complex deep copying of AST nodes
+            if (std::holds_alternative<Variable>(structGet->object)) {
+                Token objName = std::get<Variable>(structGet->object).name;
+                Token propName = structGet->name;
+                
+                Expr leftRead = Variable{objName};
+                Expr getExpr = std::make_unique<StructGet>(std::move(leftRead), propName);
+                Expr mathExpr = std::make_unique<Binary>(std::move(getExpr), op, std::move(value));
+                
+                return std::make_unique<StructSet>(Variable{objName}, propName, std::move(mathExpr));
+            }
+            else throw error(op, "not fully implemented yet");
+        }
+        else throw error(op, "Invalid assignment target.");
     }
 
     return expr;
-}
-
-Expr Parser::expression() {
-    // Temp: just return assignment
-    return assignment();
 }
 
 Expr Parser::equality() {
@@ -432,11 +479,29 @@ Expr Parser::postfix() {
 
     // Loops to handle repeated postfix ops (i++)
     while (true) {
-        if (match(TokenType::OPEN_SQ_BRACE)) {
-            Token bracket = previous();
-            Expr index = expression();
-            consume(TokenType::CLOSE_SQ_BRACE, "Expect ']' after array index.");
+        if (match(TokenType::OPEN_PAREN)) {
+            std::vector<Expr> args;
+            if (!check(TokenType::CLOSE_PAREN)) {
+                while (true) {
+                    if (args.size() >= 255) throw error(peek(), "Functions must have less than 256 arguments");
+                    
+                    args.push_back(assignment());
+                    if (!match(TokenType::COMMA)) break;
+                }
+            }
+            Token paren = consume(TokenType::CLOSE_PAREN, "Expect ')' after arguments.");
+            expr = std::make_unique<Call>(std::move(expr), paren, std::move(args));
+        }
 
+        else if (match(TokenType::DOT)) {
+            Token name = consume(TokenType::IDENTIFIER, "Expect property name after accessor.");
+            expr = std::make_unique<StructGet>(std::move(expr), name);
+        }
+
+        else if (match(TokenType::OPEN_SQ_BRACE)) {
+            Token bracket = previous();
+            Expr index = assignment();
+            consume(TokenType::CLOSE_SQ_BRACE, "Expect ']' after array index.");
             expr = std::make_unique<ArrayGet>(std::move(expr), std::move(bracket), std::move(index));
         }
 
@@ -444,11 +509,9 @@ Expr Parser::postfix() {
             Token op = previous();
             expr = std::make_unique<UnaryPostfix>(std::move(expr), std::move(op));
         }
-        
-        else if (match(TokenType::OPEN_PAREN)) {
-            expr = call(std::move(expr));
-        }
+
         else break;
+
     }
 
     return expr;
@@ -509,7 +572,7 @@ Expr Parser::primary() {
     
     // Grouping
     if (match(TokenType::OPEN_PAREN)) {
-        Expr expr = expression();
+        Expr expr = assignment();
         consume(TokenType::CLOSE_PAREN, "Expect ')' after expression");
         return Expr(std::make_unique<Grouping>(std::move(expr)));
     }
@@ -519,10 +582,10 @@ Expr Parser::primary() {
         std::vector<Expr> elements;
 
         if (!check(TokenType::CLOSE_BRACE)) {
-            elements.push_back(expression());
+            elements.push_back(assignment());
 
             while (match(TokenType::COMMA)) {
-                elements.push_back(expression());
+                elements.push_back(assignment());
             }
         }
         consume(TokenType::CLOSE_BRACE, "Expect '}' after array of elements.");
@@ -537,25 +600,38 @@ Expr Parser::primary() {
     throw error(peek(), "Expect expression.");
 }
 
-Expr Parser::call(Expr callee) {
-    // args passed to function
-    std::vector<Expr> arguments;
+Expr Parser::call() {
+    Expr callee = primary();
 
-    if (!check(TokenType::CLOSE_PAREN)) {
-        while(true) {
-            if (arguments.size() >= 255) { // C limits to 255 args
-                throw error(peek(), "Can't have more than 255 arguments.");
+    // Handle chained calls
+    while (true) {
+        if (match(TokenType::OPEN_PAREN)) {
+            std::vector<Expr> args;
+
+            if (!check(TokenType::CLOSE_PAREN)) {
+                while (true) {
+                    if (args.size() >= 255) {
+                        throw error(peek(), "Must have less than 256 arguments.");
+                    }
+
+                    args.push_back(assignment());
+
+                    if (!match(TokenType::COMMA)) break;
+                }
             }
 
-            arguments.push_back(expression()); // Push back all args
-
-            if (!match(TokenType::COMMA)) break;
+            Token paren = consume(TokenType::CLOSE_PAREN, "Expect ')' after arguments");
+            callee = std::make_unique<Call>(std::move(callee), paren, std::move(args));
         }
+        else if (match(TokenType::DOT)) {
+            Token name = consume(TokenType::IDENTIFIER, "Expect property name after accessor");
+
+            callee = std::make_unique<StructGet>(std::move(callee), name);
+        }
+        else break;
     }
 
-    // Return a Call ptr
-    Token paren = consume(TokenType::CLOSE_PAREN, "Expect ')' after arguments");
-    return std::make_unique<Call>(std::move(callee), paren, std::move(arguments));
+    return callee;
 }
 
 // Recover from panic mode, when an error occurs we skip

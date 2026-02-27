@@ -13,6 +13,7 @@ struct Break;
 struct Continue;
 struct Function;
 struct Return;
+struct Struct;
 
 // Visitor pattern for Expr
 // T = The implementation class (e.g., Interpreter, AstPrinter)
@@ -63,6 +64,14 @@ struct ExprVisitor {
         return static_cast<T*>(this)->visitCall(expr);
     }
 
+    R operator()(const std::unique_ptr<StructGet>& expr) {
+        return static_cast<T*>(this)->visitStructGet(expr);
+    }
+
+    R operator()(const std::unique_ptr<StructSet>& expr) {
+        return static_cast<T*>(this)->visitStructSet(expr);
+    }
+
     R operator()(const Variable& expr) {
         return static_cast<T*>(this)->visitVariable(expr);
     }
@@ -84,6 +93,7 @@ struct StatementVisitor {
     virtual void visit(Continue& stmt) = 0;
     virtual void visit(Function& stmt) = 0;
     virtual void visit(Return& stmt) = 0;
+    virtual void visit(Struct& stmt) = 0;
 };
 
 // Visitor pattern for CValue
@@ -118,16 +128,20 @@ struct CValueVisitor {
     
     // Array
     std::string operator()(const std::shared_ptr<CArray>& arr) const {
-        return "[Array]";
+        return "[array]";
     }
 
     // Functions
     std::string operator()(const std::shared_ptr<Callable>& c) const {
         return "<fn>";
     }
+
+    std::string operator()(const std::shared_ptr<CInstance>& i) const {
+        return "{struct}";
+    }
 };
 
 // Helper to stringify CValue
-std::string stringify(const CValue& value) {
+inline std::string stringify(const CValue& value) {
     return std::visit(CValueVisitor{}, value);
 }

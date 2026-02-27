@@ -27,3 +27,31 @@ class CFunction : public Callable {
     // Constructor
     CFunction(Function* declaration, std::shared_ptr<Environment> enclosure) : declaration(declaration), enclosure(std::move(enclosure)) {}
 };
+
+class CStruct : public Callable, public std::enable_shared_from_this<CStruct> {
+    std::string_view name;
+    Struct* declaration;
+    std::string_view source;
+
+    public:
+    std::string toString();
+    int arity() override;
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+
+    CStruct(std::string_view name, Struct* declaration, std::string_view source) : name(name), declaration(declaration), source(source) {}
+};
+
+class CInstance {
+    std::shared_ptr<CStruct> st;
+    std::string_view source;
+    std::unordered_map<std::string_view, CValue> values;
+
+    std::string_view getLexeme(Token token) const;
+
+    public:
+    CValue get(Token name);
+    void set(Token name, CValue value);
+    void define(Token name, CValue value);
+
+    CInstance(std::shared_ptr<CStruct> st, std::string_view source) : st(std::move(st)), source(source) {}
+};
