@@ -15,7 +15,7 @@ endef
 
 .PHONY: all parser lexer interpreter clean
 
-# Default target: Run everything
+# Run everything
 all: clean_results lexer parser interpreter
 	@echo ""
 	@passed=$$(grep "__TEST_SUMMARY__" test_results.log | awk '{s+=$$2} END {print s}'); \
@@ -36,15 +36,15 @@ clean_results:
 	@touch test_results.log
 
 # Run interpreter tests
-interpreter: interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp 
+interpreter: interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp
 	$(call print_banner,Building Interpreter Tests)
-	@$(CXX) $(CXXFLAGS) -o run_interpreter interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp 
+	@$(CXX) $(CXXFLAGS) -o run_interpreter interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp
 	@./run_interpreter
 
 # Run parser tests
-parser: parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp 
+parser: parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp
 	$(call print_banner,Building Parser Tests)
-	@$(CXX) $(CXXFLAGS) -o run_parser parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp 
+	@$(CXX) $(CXXFLAGS) -o run_parser parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp
 	@./run_parser
 
 # Run lexer tests

@@ -11,7 +11,10 @@ struct If;
 struct While;
 struct Break;
 struct Continue;
+struct Function;
+struct Return;
 
+// Visitor pattern for Expr
 // T = The implementation class (e.g., Interpreter, AstPrinter)
 // R = The return type (e.g., CValue, std::string)
 template <typename T, typename R = void>
@@ -56,6 +59,10 @@ struct ExprVisitor {
         return static_cast<T*>(this)->visitArraySet(expr);
     }
 
+    R operator()(const std::unique_ptr<Call>& expr) {
+        return static_cast<T*>(this)->visitCall(expr);
+    }
+
     R operator()(const Variable& expr) {
         return static_cast<T*>(this)->visitVariable(expr);
     }
@@ -65,6 +72,7 @@ struct ExprVisitor {
     }
 };
 
+// Visitor pattern for Statement
 struct StatementVisitor {
     virtual ~StatementVisitor() = default;
     virtual void visit(Expression& stmt) = 0;
@@ -74,9 +82,11 @@ struct StatementVisitor {
     virtual void visit(While& stmt) = 0;
     virtual void visit(Break& stmt) = 0;
     virtual void visit(Continue& stmt) = 0;
+    virtual void visit(Function& stmt) = 0;
+    virtual void visit(Return& stmt) = 0;
 };
 
-// visitor for converting CValue to string
+// Visitor pattern for CValue
 struct CValueVisitor {
     // Strings
     std::string operator()(const std::string& s) const { 
@@ -110,8 +120,14 @@ struct CValueVisitor {
     std::string operator()(const std::shared_ptr<CArray>& arr) const {
         return "[Array]";
     }
+
+    // Functions
+    std::string operator()(const std::shared_ptr<Callable>& c) const {
+        return "<fn>";
+    }
 };
 
-inline std::string stringify(const CValue& value) {
+// Helper to stringify CValue
+std::string stringify(const CValue& value) {
     return std::visit(CValueVisitor{}, value);
 }

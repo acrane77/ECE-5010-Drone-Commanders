@@ -6,10 +6,11 @@
 #include <vector>
 #include "token.hpp"
 
+struct CArray;
+class Callable;
 
 // CValue holds a raw runtime variable (int/float/char/bool/str/array)
-struct CArray;
-using CValue = std::variant<int, float, char, bool, std::string, std::shared_ptr<CArray>>;
+using CValue = std::variant<int, float, char, bool, std::string, std::shared_ptr<CArray>, std::shared_ptr<Callable>>;
 
 // Helper for visiting variants
 template<class... T> struct overload : T... { using T::operator()...; };
@@ -26,6 +27,7 @@ class Assignment;
 class ArrayLiteral;
 class ArrayGet;
 class ArraySet;
+struct Call;
 
 // Variable access: 'x', 'result'
 struct Variable {
@@ -52,6 +54,7 @@ using Expr = std::variant<
     std::unique_ptr<ArrayLiteral>,
     std::unique_ptr<ArrayGet>,
     std::unique_ptr<ArraySet>,
+    std::unique_ptr<Call>,
     Variable,
     Literal
 >;
@@ -141,4 +144,12 @@ struct ArraySet {
     Expr value;
 
     ArraySet(Expr left, Token bracket, Expr index, Expr value) : left(std::move(left)), bracket(std::move(bracket)), index(std::move(index)), value(std::move(value)) {}
+};
+
+struct Call {
+    Expr callee;
+    Token paren;
+    std::vector<Expr> arguments;
+
+    Call(Expr callee, Token paren, std::vector<Expr> arguments) : callee(std::move(callee)), paren(std::move(paren)), arguments(std::move(arguments)) {}
 };

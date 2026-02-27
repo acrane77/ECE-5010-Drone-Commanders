@@ -18,7 +18,9 @@ class Parser {
         std::vector<Token> tokens; // Vector of tokens provided by lexer
         std::string_view source; // Reference to original source code for error printing
         int current = 0; // Index of current token
+        int depth = 0;
 
+        // Each method handles the parsing of different statements
         std::unique_ptr<Statement> declaration();
         std::unique_ptr<Statement> varDeclaration();
         std::unique_ptr<Statement> statement();
@@ -29,6 +31,7 @@ class Parser {
         std::unique_ptr<Statement> forStatement();
         std::unique_ptr<Statement> breakStatement();
         std::unique_ptr<Statement> continueStatement();
+        std::unique_ptr<Statement> function();
         
         // Each method handles a specific level of operator precedence
         Expr assignment(); // =, +=, -=
@@ -43,6 +46,7 @@ class Parser {
         Expr postfix(); // (postfix) ++, --
         Expr primary(); // Literals, Variables, Grouping
         Expr expression(); // Entry point
+        Expr call(Expr callee);
 
         bool match(TokenType type); // Consumes current token if it matches type
         Token consume(TokenType type, std::string_view message); // Consumes current token if it matches type, throws error if not

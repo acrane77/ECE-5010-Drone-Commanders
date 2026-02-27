@@ -4,8 +4,6 @@
 #include "common-tests.hpp" 
 
 void testLexer() {
-    std::cout << "\n--- Running Lexer Tests ---\n";
-
     // Test 1: Basic Keywords & Identifiers
     {
         Lexer lex("int x = 10;");
@@ -96,6 +94,19 @@ void testLexer() {
         assertEqual((int)tokens[6].type, (int)TokenType::OPEN_BRACE, "Lexer: '{'");
         assertEqual((int)tokens[8].type, (int)TokenType::COMMA, "Lexer: ','");
         assertEqual((int)tokens[10].type, (int)TokenType::CLOSE_BRACE, "Lexer: '}'");
+    }
+
+    // Test 11: Function Keywords and Punctuation
+    {
+        Lexer lex("void func(int a, float b) { return; }");
+        auto tokens = lex.tokenize();
+        
+        // Expected tokens: void, func, (, int, a, ,, float, b, ), {, return, ;, }, EOF
+        assertEqual((int)tokens.size(), 14, "Lexer: Function tokens count");
+        assertEqual((int)tokens[0].type, (int)TokenType::VOID, "Lexer: 'void' keyword");
+        assertEqual((int)tokens[2].type, (int)TokenType::OPEN_PAREN, "Lexer: '(' opening parameter list");
+        assertEqual((int)tokens[5].type, (int)TokenType::COMMA, "Lexer: ',' comma separator");
+        assertEqual((int)tokens[10].type, (int)TokenType::RETURN, "Lexer: 'return' keyword");
     }
 }
 

@@ -21,20 +21,31 @@ std::optional<std::vector<std::unique_ptr<Statement>>> Parser::parse() {
 }
 
 std::unique_ptr<Statement> Parser::declaration() {
-    if (match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL)) {
+    // If the current Token is a type
+    if (match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL) || match(TokenType::VOID)) {
+        
+        // Check if the current Token refers to a function
+        if (current + 1 < tokens.size() && tokens[current + 1].type == TokenType::OPEN_PAREN) {
+            if (depth > 0) throw error(previous(), "Nested function not allowed.");
+            
+            return function();
+        }
+        // Otherwise its variable declaration
         return varDeclaration();
     }
 
+    // Otherwise its a variable or array declaration
     return statement();
 }
 
 std::unique_ptr<Statement> Parser::varDeclaration() {
-    Token type = previous();
+    Token type = previous(); // Type of token in declaration()
     Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
 
     bool isArray = false;
     std::optional<Expr> arraySize = std::nullopt;
 
+    // Check if the varDec is an array
     if (match({TokenType::OPEN_SQ_BRACE})) {
         isArray = true;
         
@@ -44,6 +55,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
         consume(TokenType::CLOSE_SQ_BRACE, "Expect ']' after array size.");
     }
 
+    // Check for initializer 
     std::optional<Expr> initializer = std::nullopt;
     if (match({TokenType::EQUAL})) {
         initializer = expression();
@@ -55,6 +67,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
 }
 
 std::unique_ptr<Statement> Parser::statement() {
+    // Dispatch to correct statement method based on TokenType
     if (match(TokenType::IF)) {
         return ifStatement();
     }
@@ -74,21 +87,40 @@ std::unique_ptr<Statement> Parser::statement() {
         return continueStatement();
     }
 
+    if (match(TokenType::RETURN)) {
+        Token keyword = previous();
+        std::optional<Expr> value = std::nullopt;
+
+        // return can be void or have an expression
+        if (!check(TokenType::SEMICOLON)) {
+            value = expression();
+        }
+
+        consume(TokenType::SEMICOLON, "Expect ';' after return value.");
+        return std::make_unique<Return>(keyword, std::move(value));
+    }
+    
+    // Likely an expression
     return expressionStatement();
 }
 
 std::unique_ptr<Statement> Parser::block() {
     std::vector<std::unique_ptr<Statement>> statements;
+    depth++; // Prevent nested functions
 
+    // Keep parsing declarations until we exit the block or hit EOF
     while (!check(TokenType::CLOSE_BRACE) && !isAtEnd()) {
         statements.push_back(declaration());
     }
 
     consume(TokenType::CLOSE_BRACE, "Expect '}' at end of block.");
+    depth--;
+
     return std::make_unique<Block>(std::move(statements));
 }
 
 std::unique_ptr<Statement> Parser::expressionStatement() {
+    // Standard expressions
     Expr expr = expression();
     consume(TokenType::SEMICOLON, "Expect ';' after expression.");
 
@@ -100,9 +132,11 @@ std::unique_ptr<Statement> Parser::ifStatement() {
     Expr condition = expression();
     consume(TokenType::CLOSE_PAREN, "Expect ')' after condition");
 
+    // Parse the 'then' branch
     std::unique_ptr<Statement> thenBranch = statement();
     std::unique_ptr<Statement> elseBranch = nullptr;
 
+    // Parse 'else' branch if it exists
     if (match(TokenType::ELSE)) {
         elseBranch = statement();
     }
@@ -123,7 +157,7 @@ std::unique_ptr<Statement> Parser::whileStatement() {
 std::unique_ptr<Statement> Parser::forStatement() {
     consume(TokenType::OPEN_PAREN, "Expect '(' after 'for'");
 
-    // Initializer
+    // Initializer can be empty or contain a new variable/expression
     std::unique_ptr<Statement> initializer;
     if (match(TokenType::SEMICOLON)) {
         initializer = nullptr;
@@ -135,7 +169,7 @@ std::unique_ptr<Statement> Parser::forStatement() {
         initializer = expressionStatement();
     }
 
-    // Condition
+    // Condition (default=true)
     std::optional<Expr> condition = std::nullopt;
     if (!check(TokenType::SEMICOLON)) {
         condition = expression();
@@ -173,15 +207,52 @@ std::unique_ptr<Statement> Parser::forStatement() {
 }
 
 std::unique_ptr<Statement> Parser::breakStatement() {
+    // Change current state to break
     Token keyword = previous();
     consume(TokenType::SEMICOLON, "Expect ';' after 'break'");
     return std::make_unique<Break>(std::move(keyword));
 }
 
 std::unique_ptr<Statement> Parser::continueStatement() {
+    // Change current state to continue
     Token keyword = previous();
     consume(TokenType::SEMICOLON, "Expect ';' after 'continue'");
     return std::make_unique<Continue>(std::move(keyword));
+}
+
+std::unique_ptr<Statement> Parser::function() {
+    Token type = previous(); // Return type
+    Token name = consume(TokenType::IDENTIFIER, "Expect function identifier.");
+    consume(TokenType::OPEN_PAREN, "Expect '(' after function identifier.");
+
+    std::vector<Parameter> params;
+    if (!check(TokenType::CLOSE_PAREN)) {
+        while (true) {
+            if (params.size() >= 255) { // C limits to 255 params
+                error(peek(), "Can't have more than 255 parameters.");
+            }
+
+            // Look for type before identifier
+            if (!match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL)) {
+                throw error(peek(), "Expect parameter type.");
+            }
+            Token paramType = previous();
+            Token paramName = consume(TokenType::IDENTIFIER, "Expect parameter identifier after type.");
+            params.push_back(Parameter{paramName, paramType});
+
+            if (!match(TokenType::COMMA)) break;
+        }
+    }
+
+    consume(TokenType::CLOSE_PAREN, "Expect ')' after parameters.");
+    consume(TokenType::OPEN_BRACE, "Expect '{' before function body.");
+    
+    // Parse the body as a block and extract the statements
+    std::unique_ptr<Statement> bodyStmt = block();
+    Block* bodyBlock = static_cast<Block*>(bodyStmt.get());
+    std::vector<std::unique_ptr<Statement>> body = std::move(bodyBlock->statements);
+
+    return std::make_unique<Function>(type, name, std::move(params), std::move(body));
 }
 
 Expr Parser::logicOR() {
@@ -212,12 +283,12 @@ Expr Parser::logicAND() {
 }
 
 Expr Parser::ternary() {
-    Expr expr = logicOR();
+    Expr expr = logicOR(); // Higher precendence
 
     if (match(TokenType::QUESTION)) {
-        Expr thenBranch = expression();
+        Expr thenBranch = expression(); 
         consume(TokenType::COLON, "Expect ':' after else if branch of ternary operator");
-        Expr elseBranch = ternary();
+        Expr elseBranch = ternary(); // Allows Ternary nesting
 
         expr = std::make_unique<Ternary>(std::move(expr), std::move(thenBranch), std::move(elseBranch));
     }
@@ -368,9 +439,14 @@ Expr Parser::postfix() {
 
             expr = std::make_unique<ArrayGet>(std::move(expr), std::move(bracket), std::move(index));
         }
+
         else if (match(TokenType::INCREMENT) || match(TokenType::DECREMENT)) {
             Token op = previous();
             expr = std::make_unique<UnaryPostfix>(std::move(expr), std::move(op));
+        }
+        
+        else if (match(TokenType::OPEN_PAREN)) {
+            expr = call(std::move(expr));
         }
         else break;
     }
@@ -461,6 +537,27 @@ Expr Parser::primary() {
     throw error(peek(), "Expect expression.");
 }
 
+Expr Parser::call(Expr callee) {
+    // args passed to function
+    std::vector<Expr> arguments;
+
+    if (!check(TokenType::CLOSE_PAREN)) {
+        while(true) {
+            if (arguments.size() >= 255) { // C limits to 255 args
+                throw error(peek(), "Can't have more than 255 arguments.");
+            }
+
+            arguments.push_back(expression()); // Push back all args
+
+            if (!match(TokenType::COMMA)) break;
+        }
+    }
+
+    // Return a Call ptr
+    Token paren = consume(TokenType::CLOSE_PAREN, "Expect ')' after arguments");
+    return std::make_unique<Call>(std::move(callee), paren, std::move(arguments));
+}
+
 // Recover from panic mode, when an error occurs we skip
 // until we find a sync point to stop cascading errors.
 void Parser::synchronize() {
@@ -488,6 +585,7 @@ void Parser::synchronize() {
     }
 }
 
+// Check Token equivalence, advance, and fail if false
 bool Parser::match(TokenType type) {
     if (check(type)) {
         advance();
@@ -497,21 +595,25 @@ bool Parser::match(TokenType type) {
     return false;
 }
 
+// Check Token equivalence, advance, and error if false
 Token Parser::consume(TokenType type, std::string_view message) {
     if (check(type)) return advance();
 
     throw error(peek(), message);
 }
 
+// Get Token lexeme
 std::string_view Parser::getLexeme(const Token& t) const {
     return source.substr(t.start, t.length);
 }
 
+// Check Token equivalence without advancing and fail if false
 bool Parser::check(TokenType type) const {
     if (isAtEnd()) return false;
     return peek().type == type;
 }
 
+// Throw a Parser error
 ParseError Parser::error(Token token, std::string_view message) {
     if (token.type == TokenType::END_OF_FILE) {
         fprintf(stderr, "[line %d] Error at end: %*s\n", token.pos.line, (int)message.size(), message.data());
@@ -523,19 +625,23 @@ ParseError Parser::error(Token token, std::string_view message) {
     return ParseError();
 }
 
+// Step forward to the next Token
 Token Parser::advance() {
     if (!isAtEnd()) current++;
     return previous();
 }
 
+// Check if we are at the end of the Token buffer
 bool Parser::isAtEnd() const {
     return peek().type == TokenType::END_OF_FILE;
 }
 
+// Return previous Token
 Token Parser::previous() const {
     return tokens[(current - 1)];
 }
 
+// Peek at current Token
 Token Parser::peek() const {
     return tokens[current];
 }

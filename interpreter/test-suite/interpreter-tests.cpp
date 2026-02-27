@@ -4,7 +4,7 @@
 #include "interpreter.hpp"
 
 // Interpreter specific run helper 
-inline std::string eval(std::string source) {
+std::string eval(std::string source) {
     try {
         Lexer lex(source);
         std::vector<Token> tokens = lex.tokenize();
@@ -16,7 +16,7 @@ inline std::string eval(std::string source) {
         Interpreter interpreter(source);
         std::string finalOutput = "Success"; 
 
-        for (size_t i = 0; i < ast->size(); ++i) {
+        for (size_t i = 0; i < ast->size(); i++) {
             const auto& stmt = (*ast)[i];
             if (i == ast->size() - 1) {
                 if (auto exprStmt = dynamic_cast<Expression*>(stmt.get())) {
@@ -39,8 +39,6 @@ inline std::string eval(std::string source) {
 }
 
 void testInterpreter() {
-    std::cout << "\n--- Running Interpreter Tests ---\n";
-
     // Test 1: Integer Arithmetic
     {
         assertEqual(eval("1 + 2;"), "3", "Int Add");
@@ -165,6 +163,44 @@ void testInterpreter() {
         assertEqual(eval("int arr[3] = {1, 2, 3}; sizeof(arr);"), "3", "Sizeof: Array with Parens");
         assertEqual(eval("sizeof \"hello\";"), "5", "Sizeof: String");
         assertEqual(eval("sizeof 100;"), "1", "Sizeof: Integer");
+    }
+    // Test 17: Basic Function Calls & Returns
+    {
+        assertEqual(eval("int add(int a, int b) { return a + b; } add(5, 7);"), "12", "Functions: Basic Call");
+        assertEqual(eval("int getAnswer() { return 42; } getAnswer();"), "42", "Functions: No Parameters");
+        assertEqual(eval("int test(int x) { if (x == 0) return 100; return 200; } test(0);"), "100", "Functions: Early Return");
+        assertEqual(eval("int test(int x) { if (x == 0) return 100; return 200; } test(1);"), "200", "Functions: Late Return");
+    }
+
+    // Test 18: Recursion
+    {
+        assertEqual(eval("int factorial(int n) { if (n <= 1) return 1; return n * factorial(n - 1); } factorial(5);"), "120", "Functions: Recursion (Factorial)");
+        assertEqual(eval("int fib(int n) { if (n <= 1) return n; return fib(n - 2) + fib(n - 1); } fib(6);"), "8", "Functions: Recursion (Fibonacci)");
+    }
+
+    // Test 19: Standard C Functionality
+    {
+        // 1. Function calls inside expressions
+        assertEqual(eval("int square(int x) { return x * x; } square(3) + square(4);"), "25", "Functions: In Binary Expressions");
+        
+        // 2. Passing function calls as arguments to other functions
+        assertEqual(eval("int doubleIt(int x) { return x * 2; } doubleIt(doubleIt(doubleIt(2)));"), "16", "Functions: Call as Argument");
+        
+        // 3. Modifying an array passed indirectly (or globally)
+        assertEqual(eval("int arr[3] = {1, 2, 3}; void mutate() { arr[0] = 99; return; } mutate(); arr[0];"), "99", "Functions: Global Array Mutation");
+    }
+
+    // Test 20: Lexical Scoping / Shadowing
+    {
+        assertEqual(eval("int x = 10; int getX() { return x; } int main() { int x = 20; return getX(); } main();"), "10", "Functions: Lexical Scoping");
+    }
+
+    // Test 21: Error Handling 
+    {
+        assertEqual(eval("int add(int a, int b) { return a + b; } add(1);"), "Expected 2 arguments but got 1.", "Functions: Arity Mismatch (Under)");
+        assertEqual(eval("int add(int a, int b) { return a + b; } add(1, 2, 3);"), "Expected 2 arguments but got 3.", "Functions: Arity Mismatch (Over)");
+        assertEqual(eval("int x = 5; x();"), "Only functions are callable.", "Functions: Calling a non-function");
+
     }
 }
 

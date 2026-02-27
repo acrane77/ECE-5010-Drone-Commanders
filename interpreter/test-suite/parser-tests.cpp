@@ -86,6 +86,40 @@ struct StmtStringifier : public StatementVisitor {
     void visit(Continue& stmt) override {
         result = "(continue)";
     }
+
+    void visit(Function& stmt) override {
+        std::string name(source.substr(stmt.name.start, stmt.name.length));
+        std::string type(source.substr(stmt.type.start, stmt.type.length));
+
+        std::string param = "(";
+        for (size_t i = 0; i < stmt.params.size(); i++) {
+            std::string ptype(source.substr(stmt.params[i].type.start, stmt.params[i].type.length));
+            std::string pname(source.substr(stmt.params[i].name.start, stmt.params[i].name.length));
+            param += ptype + " " + pname;
+            if (i < stmt.params.size() - 1) param += ", ";
+        }
+        param += ")";
+
+        std::string body = "(block";
+        for (auto& s:stmt.body) {
+            StmtStringifier inner(source);
+            s->accept(inner);
+            body += " " + inner.result;
+        }
+        body += ")";
+
+        result = "(func " + type + " " + name + " " + param + " " + body + ")";
+    }
+
+    void visit(Return& stmt) override {
+        if (stmt.value.has_value()) {
+            std::string val = std::visit(exprPrinter, stmt.value.value());
+            result = "(return " + val + ")";
+        }
+        else {
+            result = "(return)";
+        }
+    }
 };
 
 // Parser specific run helper
@@ -109,8 +143,6 @@ std::string parseToString(std::string source) {
 
 // The Tests
 void testParser() {
-    std::cout << "\n--- Running Parser Tests ---\n";
-
     // Test 1: Basic Math
     {
         assertEqual(parseToString("1 + 2;"), std::string("(+ 1 2)"), "Parser: Basic Addition");
@@ -227,8 +259,6 @@ void testParser() {
     {
         assertEqual(parseToString("arr[0];"), std::string("arr[0]"), "Parser: Array Get");
         assertEqual(parseToString("arr[1 + 1] = 5;"), std::string("arr[(+ 1 1)] = 5"), "Parser: Array Set");
-        
-        // Ensure standard assignment desugaring works on arrays too
         assertEqual(parseToString("arr[0] += 10;"), std::string("arr[0] = (+ arr[0] 10)"), "Parser: Array Set Desugaring (+=");
     }
 
@@ -237,10 +267,27 @@ void testParser() {
         assertEqual(parseToString("arr[0] + arr[1];"), std::string("(+ arr[0] arr[1])"), "Parser: Array Get in Binary Expression");
     }
     
-    // Test 22: Multi-dimensional array get (if supported)
-    // Left-associativity should make this parse as: (matrix[0])[1]
+    // Test 22: Multi-dimensional array get 
     {
         assertEqual(parseToString("matrix[0][1];"), std::string("matrix[0][1]"), "Parser: Multi-Dimensional Array Get");
+    }
+
+    // Test 23: Function Declarations
+    {
+        assertEqual(parseToString("void ping() {}"), "(func void ping () (block))", "Parser: Empty Function");
+        assertEqual(parseToString("int add(int x, int y) { return x + y; }"), "(func int add (int x, int y) (block (return (+ x y))))", "Parser: Function with Params");
+    }
+
+    // Test 24: Return Statements
+    {
+        assertEqual(parseToString("return 42;"), "(return 42)", "Parser: Return Statement with Value");
+        assertEqual(parseToString("return;"), "(return)", "Parser: Empty Return Statement");
+    }
+
+    // Test 25: Function Errors
+    {
+        // Nested functions (illegal in C)
+        assertEqual(parseToString("int add(int x, int y) { int sub(int a, int b) { return a - b; } return x + y; }"), "PARSE_ERROR", "Parser: Nested Functions");
     }
 }
 
