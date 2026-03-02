@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="2_16nmn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_16nmn"]
-size = Vector2(200, 200)
+size = Vector2(300, 300)
 
 [node name="Spawn_Area" type="Area2D"]
 collision_layer = 0

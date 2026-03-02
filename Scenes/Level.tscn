@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://bxpakruh22wlp"]
+[gd_scene load_steps=9 format=3 uid="uid://bxpakruh22wlp"]
 
 [ext_resource type="Script" uid="uid://bc0aoa8kfwkee" path="res://Scripts/Node2d.cs" id="1_fuudy"]
 [ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="2_8rbpu"]
@@ -7,11 +7,13 @@
 [ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Spawn_Area.tscn" id="4_fuudy"]
 [ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="5_ienac"]
 [ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="7_ienac"]
+[ext_resource type="PackedScene" uid="uid://bffnkgoy22q1x" path="res://Scenes/Planets.tscn" id="8_5rrr5"]
 
-[node name="Node2D" type="Node2D"]
+[node name="Node2D2" type="Node2D"]
 script = ExtResource("1_fuudy")
 
 [node name="CanvasModulate" type="CanvasModulate" parent="."]
+visible = false
 color = Color(0, 0, 0, 1)
 
 [node name="Free_Cam" type="Camera2D" parent="." node_paths=PackedStringArray("Player_Body")]
@@ -29,10 +31,14 @@ position = Vector2(550, 300)
 texture = ExtResource("2_fuudy")
 
 [node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
+position = Vector2(-600, 0)
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]
-position = Vector2(250, 0)
+position = Vector2(600, 0)
 
 [node name="Spawn_Area" parent="." instance=ExtResource("4_fuudy")]
+position = Vector2(0, 600)
 
 [node name="Minimap_Layer" parent="." instance=ExtResource("7_ienac")]
+
+[node name="Sun" parent="." instance=ExtResource("8_5rrr5")]

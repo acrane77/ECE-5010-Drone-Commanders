@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://bffnkgoy22q1x"]
+
+[ext_resource type="Script" uid="uid://dit7eecwdjy8g" path="res://Scripts/Sun.cs" id="1_hngqr"]
+[ext_resource type="Script" uid="uid://brdmbiswfx0th" path="res://Scripts/PlanetOrbit.cs" id="2_ct36o"]
+[ext_resource type="Texture2D" uid="uid://b32pubm1kk5l2" path="res://Sprites/Planet_1.png" id="3_a044r"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0isnd"]
+radius = 300.0
+
+[node name="Node2D" type="Node2D"]
+
+[node name="Sun" type="Area2D" parent="."]
+script = ExtResource("1_hngqr")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Sun"]
+scale = Vector2(17, 17)
+speed_scale = 0.2
+
+[node name="Sun_Collision" type="CollisionShape2D" parent="Sun"]
+shape = SubResource("CircleShape2D_0isnd")
+
+[node name="Planet_Orbit" type="Node2D" parent="."]
+script = ExtResource("2_ct36o")
+
+[node name="Planet_Sprite" type="Sprite2D" parent="Planet_Orbit"]
+position = Vector2(-10000, 0)
+texture = ExtResource("3_a044r")
