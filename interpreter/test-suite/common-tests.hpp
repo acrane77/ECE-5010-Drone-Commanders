@@ -12,7 +12,8 @@ const std::string RESET = "\033[0m";
 static int totalTests = 0;
 static int passedTests = 0;
 
-inline void assertEqual(const std::string& actual, const std::string& expected, const std::string& testName) {
+// Assert actual == expected
+void assertEqual(const std::string& actual, const std::string& expected, const std::string& testName) {
     totalTests++;
     if (actual == expected) {
         std::cout << GREEN << "[PASS] " << RESET << testName << "\n";
@@ -24,6 +25,7 @@ inline void assertEqual(const std::string& actual, const std::string& expected, 
     }
 }
 
+// Assert actual == expected
 template <typename T>
 void assertEqual(const T& actual, const T& expected, const std::string& testName) {
     totalTests++;
@@ -37,7 +39,8 @@ void assertEqual(const T& actual, const T& expected, const std::string& testName
     }
 }
 
-inline void printSummary() {
+// Print summary of tests
+void printSummary() {
     if (passedTests == totalTests && totalTests > 0) {
         std::cout << GREEN << "ALL TESTS PASSED (" << passedTests << "/" << totalTests << ")" << RESET << "\n";
     } else {

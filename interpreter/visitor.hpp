@@ -4,6 +4,18 @@
 #include <sstream>
 #include "expr.hpp"
 
+struct Expression;
+struct Declaration;
+struct Block;
+struct If;
+struct While;
+struct Break;
+struct Continue;
+struct Function;
+struct Return;
+struct Struct;
+
+// Visitor pattern for Expr
 // T = The implementation class (e.g., Interpreter, AstPrinter)
 // R = The return type (e.g., CValue, std::string)
 template <typename T, typename R = void>
@@ -28,6 +40,38 @@ struct ExprVisitor {
         return static_cast<T*>(this)->visitAssignment(expr);
     }
 
+    R operator()(const std::unique_ptr<Logical>& expr) {
+        return static_cast<T*>(this)->visitLogical(expr);
+    }
+
+    R operator()(const std::unique_ptr<Ternary>& expr) {
+        return static_cast<T*>(this)->visitTernary(expr);
+    }
+
+    R operator()(const std::unique_ptr<ArrayLiteral>& expr) {
+        return static_cast<T*>(this)->visitArrayLiteral(expr);
+    }
+
+    R operator()(const std::unique_ptr<ArrayGet>& expr) {
+        return static_cast<T*>(this)->visitArrayGet(expr);
+    }
+
+    R operator()(const std::unique_ptr<ArraySet>& expr) {
+        return static_cast<T*>(this)->visitArraySet(expr);
+    }
+
+    R operator()(const std::unique_ptr<Call>& expr) {
+        return static_cast<T*>(this)->visitCall(expr);
+    }
+
+    R operator()(const std::unique_ptr<StructGet>& expr) {
+        return static_cast<T*>(this)->visitStructGet(expr);
+    }
+
+    R operator()(const std::unique_ptr<StructSet>& expr) {
+        return static_cast<T*>(this)->visitStructSet(expr);
+    }
+
     R operator()(const Variable& expr) {
         return static_cast<T*>(this)->visitVariable(expr);
     }
@@ -37,7 +81,22 @@ struct ExprVisitor {
     }
 };
 
-// A reusable visitor for converting CValue to string
+// Visitor pattern for Statement
+struct StatementVisitor {
+    virtual ~StatementVisitor() = default;
+    virtual void visit(Expression& stmt) = 0;
+    virtual void visit(Declaration& stmt) = 0;
+    virtual void visit(Block& stmt) = 0;
+    virtual void visit(If& stmt) = 0;
+    virtual void visit(While& stmt) = 0;
+    virtual void visit(Break& stmt) = 0;
+    virtual void visit(Continue& stmt) = 0;
+    virtual void visit(Function& stmt) = 0;
+    virtual void visit(Return& stmt) = 0;
+    virtual void visit(Struct& stmt) = 0;
+};
+
+// Visitor pattern for CValue
 struct CValueVisitor {
     // Strings
     std::string operator()(const std::string& s) const { 
@@ -65,9 +124,24 @@ struct CValueVisitor {
         text.erase(text.find_last_not_of('0') + 1, std::string::npos);
         if (text.back() == '.') text.pop_back();
         return text;
-    }    
+    }   
+    
+    // Array
+    std::string operator()(const std::shared_ptr<CArray>& arr) const {
+        return "[array]";
+    }
+
+    // Functions
+    std::string operator()(const std::shared_ptr<Callable>& c) const {
+        return "<fn>";
+    }
+
+    std::string operator()(const std::shared_ptr<CInstance>& i) const {
+        return "{struct}";
+    }
 };
 
+// Helper to stringify CValue
 inline std::string stringify(const CValue& value) {
     return std::visit(CValueVisitor{}, value);
 }

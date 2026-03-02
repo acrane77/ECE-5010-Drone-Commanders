@@ -3,8 +3,8 @@
 #include "parser.hpp"
 #include "interpreter.hpp"
 
-// Interpreter specific run helper (moved from common-tests)
-inline std::string eval(std::string source) {
+// Interpreter specific run helper 
+std::string eval(std::string source) {
     try {
         Lexer lex(source);
         std::vector<Token> tokens = lex.tokenize();
@@ -16,7 +16,7 @@ inline std::string eval(std::string source) {
         Interpreter interpreter(source);
         std::string finalOutput = "Success"; 
 
-        for (size_t i = 0; i < ast->size(); ++i) {
+        for (size_t i = 0; i < ast->size(); i++) {
             const auto& stmt = (*ast)[i];
             if (i == ast->size() - 1) {
                 if (auto exprStmt = dynamic_cast<Expression*>(stmt.get())) {
@@ -39,8 +39,6 @@ inline std::string eval(std::string source) {
 }
 
 void testInterpreter() {
-    std::cout << "\n--- Running Interpreter Tests ---\n";
-
     // Test 1: Integer Arithmetic
     {
         assertEqual(eval("1 + 2;"), "3", "Int Add");
@@ -92,6 +90,145 @@ void testInterpreter() {
         assertEqual(eval("int a = 5; a;"), "5", "Variable Declaration");
         assertEqual(eval("int a = 5; a = a + 5; a;"), "10", "Variable Assignment");
         assertEqual(eval("int a = 5; { int a = 10; } a;"), "5", "Block Scoping");
+    }
+
+    // Test 7: Logical Operators & Short-Circuiting
+    {
+        assertEqual(eval("true && false;"), "false", "Logical AND");
+        assertEqual(eval("false || true;"), "true", "Logical OR");
+        
+        // If short-circuiting fails, the division by zero will throw an error
+        assertEqual(eval("false && (1 / 0 == 1);"), "false", "Short-Circuit AND");
+        assertEqual(eval("true || (1 / 0 == 1);"), "true", "Short-Circuit OR");
+    }
+
+    // Test 8: Ternary Operator
+    {
+        assertEqual(eval("true ? 10 : 20;"), "10", "Ternary True");
+        assertEqual(eval("false ? 10 : 20;"), "20", "Ternary False");
+        assertEqual(eval("int x = 5; x > 3 ? x * 2 : x / 2;"), "10", "Ternary Expression");
+    }
+
+    // Test 9: If / Else Branching
+    {
+        assertEqual(eval("int x = 0; if (true) { x = 1; } x;"), "1", "If Statement (True)");
+        assertEqual(eval("int x = 0; if (false) { x = 1; } x;"), "0", "If Statement (False)");
+        assertEqual(eval("int x = 0; if (false) { x = 1; } else { x = 2; } x;"), "2", "If/Else Statement");
+    }
+
+    // Test 10: While Loops
+    {
+        assertEqual(eval("int x = 0; while (x < 5) { x++; } x;"), "5", "While Loop");
+        assertEqual(eval("int x = 1; while (false) { x = 10; } x;"), "1", "While Loop (Never executes)");
+    }
+
+    // Test 11: Break and Continue
+    {
+        assertEqual(eval("int x = 0; while (x < 5) { if (x == 3) { break; } x++; } x;"), "3", "Loop Break");
+        assertEqual(eval("int sum = 0; int x = 0; while (x < 3) { x++; if (x == 2) { continue; } sum += x; } sum;"), "4", "Loop Continue");
+    }
+
+    // Test 12: For Loops
+    {
+        assertEqual(eval("int sum = 0; for (int i = 1; i <= 3; i++) { sum += i; } sum;"), "6", "For Loop Execution");
+        assertEqual(eval("for (int i = 0; i < 3; i++) {} i;"), "Undefined variable 'i'.", "For Loop Variable Scope");
+        assertEqual(eval("int sum = 0; for (int i = 1; i <= 3; i++) { if (i == 2) { continue; } sum += i; } sum;"), "4", "For Loop Continue");
+    }
+
+    // Test 13: Array Declarations & Initialization
+    {
+        assertEqual(eval("int arr[3] = {10, 20, 30}; arr[0];"), "10", "Array Get: First Element");
+        assertEqual(eval("int arr[3] = {10, 20, 30}; arr[2];"), "30", "Array Get: Last Element");
+        assertEqual(eval("int arr[3] = {10, 20, 30}; int i = 1; arr[i + 1];"), "30", "Array Get: Expression as Index");
+        assertEqual(eval("int arr[3]; arr[0] = 5; arr[0];"), "5", "Array Set: Basic Assignment");
+    }
+
+    // Test 14: Array Compound Assignment (Desugaring Execution)
+    {
+        assertEqual(eval("int arr[2] = {5, 10}; arr[1] += 5; arr[1];"), "15", "Array Set: Compound (+=)");
+        assertEqual(eval("int arr[2] = {5, 10}; arr[0] *= 2; arr[0];"), "10", "Array Set: Compound (*=)");
+    }
+
+    // Test 15: Array Bounds Checking (Runtime Errors)
+    {
+        assertEqual(eval("int arr[2] = {1, 2}; arr[2];"), "Array index out of bounds.", "Error: Array Get Out of Bounds (Over)");
+        assertEqual(eval("int arr[2] = {1, 2}; arr[-1];"), "Array index out of bounds.", "Error: Array Get Out of Bounds (Under)");
+        assertEqual(eval("int arr[2] = {1, 2}; arr[2] = 5;"), "Array index out of bounds.", "Error: Array Set Out of Bounds");
+        assertEqual(eval("int arr[-1];"), "Array size must be positive.", "Error: Negative Array Size");
+    }
+
+    // Test 16: Sizeof Operator
+    {
+        assertEqual(eval("int arr[5]; sizeof arr;"), "5", "Sizeof: Array");
+        assertEqual(eval("int arr[3] = {1, 2, 3}; sizeof(arr);"), "3", "Sizeof: Array with Parens");
+        assertEqual(eval("sizeof \"hello\";"), "5", "Sizeof: String");
+        assertEqual(eval("sizeof 100;"), "1", "Sizeof: Integer");
+    }
+    // Test 17: Basic Function Calls & Returns
+    {
+        assertEqual(eval("int add(int a, int b) { return a + b; } add(5, 7);"), "12", "Functions: Basic Call");
+        assertEqual(eval("int getAnswer() { return 42; } getAnswer();"), "42", "Functions: No Parameters");
+        assertEqual(eval("int test(int x) { if (x == 0) return 100; return 200; } test(0);"), "100", "Functions: Early Return");
+        assertEqual(eval("int test(int x) { if (x == 0) return 100; return 200; } test(1);"), "200", "Functions: Late Return");
+    }
+
+    // Test 18: Recursion
+    {
+        assertEqual(eval("int factorial(int n) { if (n <= 1) return 1; return n * factorial(n - 1); } factorial(5);"), "120", "Functions: Recursion (Factorial)");
+        assertEqual(eval("int fib(int n) { if (n <= 1) return n; return fib(n - 2) + fib(n - 1); } fib(6);"), "8", "Functions: Recursion (Fibonacci)");
+    }
+
+    // Test 19: Standard C Functionality
+    {
+        // 1. Function calls inside expressions
+        assertEqual(eval("int square(int x) { return x * x; } square(3) + square(4);"), "25", "Functions: In Binary Expressions");
+        
+        // 2. Passing function calls as arguments to other functions
+        assertEqual(eval("int doubleIt(int x) { return x * 2; } doubleIt(doubleIt(doubleIt(2)));"), "16", "Functions: Call as Argument");
+        
+        // 3. Modifying an array passed indirectly (or globally)
+        assertEqual(eval("int arr[3] = {1, 2, 3}; void mutate() { arr[0] = 99; return; } mutate(); arr[0];"), "99", "Functions: Global Array Mutation");
+    }
+
+    // Test 20: Lexical Scoping / Shadowing
+    {
+        assertEqual(eval("int x = 10; int getX() { return x; } int main() { int x = 20; return getX(); } main();"), "10", "Functions: Lexical Scoping");
+    }
+
+    // Test 21: Error Handling 
+    {
+        assertEqual(eval("int add(int a, int b) { return a + b; } add(1);"), "Expected 2 arguments but got 1.", "Functions: Arity Mismatch (Under)");
+        assertEqual(eval("int add(int a, int b) { return a + b; } add(1, 2, 3);"), "Expected 2 arguments but got 3.", "Functions: Arity Mismatch (Over)");
+        assertEqual(eval("int x = 5; x();"), "Only functions are callable.", "Functions: Calling a non-function");
+
+    }
+
+    // Test 22: Struct Declarations and Initialization
+    {
+        assertEqual(eval("struct Point { int x; int y; }; Point p = Point(10, 20); p.x;"), "10", "Structs: Property Get (First Field)");
+        assertEqual(eval("struct Point { int x; int y; }; Point p = Point(10, 20); p.y;"), "20", "Structs: Property Get (Second Field)");
+    }
+
+    // Test 23: Struct Property Assignment
+    {
+        assertEqual(eval("struct Player { int hp; }; Player p = Player(100); p.hp = 50; p.hp;"), "50", "Structs: Property Set");
+        assertEqual(eval("struct Player { int hp; }; Player p = Player(100); p.hp += 25; p.hp;"), "125", "Structs: Compound Property Set (+=)");
+        assertEqual(eval("struct Node { int val; }; Node a = Node(1); Node b = Node(2); a.val = b.val = 99; a.val;"), "99", "Structs: Chained Property Set");
+    }
+
+    // Test 24: Structs and Functions
+    {
+        assertEqual(eval("struct Vec { int x; int y; }; int getArea(Vec v) { return v.x * v.y; } getArea(Vec(5, 4));"), "20", "Structs: Passed as Function Argument");
+        assertEqual(eval("struct Box { int size; }; Box makeBox(int s) { return Box(s); } makeBox(42).size;"), "42", "Structs: Returned from Function and Chained");
+    }
+
+    // Test 25: Struct Error Handling
+    {
+        assertEqual(eval("struct Point { int x; }; Point p = Point(1, 2);"), "Expected 1 arguments but got 2.", "Structs: Error on Arity Mismatch");
+        assertEqual(eval("struct Point { int x; }; Point p = Point(1); p.z;"), "Undefined property 'z' on struct instance.", "Structs: Error on Undefined Property Get");
+        assertEqual(eval("struct Point { int x; }; Point p = Point(1); p.z = 5;"), "Undefined property 'z' on struct instance.", "Structs: Error on Undefined Property Set"); // Assuming 'set' also checks bounds, if it dynamically adds fields, this test will fail (which is valid for dynamically typed languages, but usually not C-style!)
+        assertEqual(eval("int x = 5; x.y;"), "Only struct instances have properties.", "Structs: Error Get on Primitive");
+        assertEqual(eval("int x = 5; x.y = 10;"), "Only struct instances have fields.", "Structs: Error Set on Primitive");
     }
 }
 
