@@ -1,8 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://tyeeoj5ckhmp"]
+[gd_scene load_steps=4 format=3 uid="uid://tyeeoj5ckhmp"]
 
 [ext_resource type="Script" uid="uid://bb22wu4pjg1cf" path="res://Scripts/Drone.cs" id="1_3gpqj"]
 [ext_resource type="Texture2D" uid="uid://8xx7aouudoo5" path="res://Sprites/Drone-Ship.png" id="2_p6pso"]
-[ext_resource type="Script" uid="uid://cjw7k0jnaemi1" path="res://Scenes/DroneCollision.cs" id="3_lfikv"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2vxc2"]
 size = Vector2(32, 32)
@@ -18,7 +17,6 @@ texture = ExtResource("2_p6pso")
 
 [node name="Drone_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_2vxc2")
-script = ExtResource("3_lfikv")
 
 [node name="Heal_Timer" type="Timer" parent="."]
 wait_time = 3.0
