@@ -45,7 +45,7 @@ public partial class Drone : CharacterBody2D
 	public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx) {
 		if (@event is InputEventMouseButton mouseEvent) {
 			if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed) {
-				GD.Print("Drone Clicked\n");
+				GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneClicked);
 			}
 		}
 	}

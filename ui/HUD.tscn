@@ -10,7 +10,7 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jd13s"]
 
-[node name="Node" type="Node"]
+[node name="HUD" type="Node"]
 
 [node name="UI" type="CanvasLayer" parent="."]
 script = ExtResource("1_jd13s")
@@ -22,6 +22,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("2_wxbmk")
 
 [node name="PauseMenuButton" type="Button" parent="UI/MainHUD"]
