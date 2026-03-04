@@ -3,6 +3,8 @@
 #include <unordered_map>
 #include <stdexcept>
 #include "expr.hpp"
+#include "memory.hpp"
+#include "native.hpp"
 
 // Custom exception thrown when an error occurs 
 class RuntimeError : public std::runtime_error {
@@ -15,8 +17,9 @@ class RuntimeError : public std::runtime_error {
 // Manages variable bindings and scopes during execution
 class Environment {
     Environment* enclosing; // Pointer to parent scope
+    Memory& memory;
     std::string_view source;
-    std::unordered_map<std::string_view, CValue> values; // Variable storage
+    std::unordered_map<std::string_view, int> addresses; // Variable storage
 
     // Helper method to get the lexeme of a Token
     std::string_view getLexeme(Token token) const;
@@ -34,9 +37,16 @@ class Environment {
         // Retrieve a variable's value
         CValue get(Token name);
 
+        // Retrieve a variable's value (by address)
+        int getAddress(Token name);
+
         // Global environment constructor (unenclosed)
-        explicit Environment(std::string_view source) : enclosing(nullptr), source(source) {}
+        explicit Environment(Memory& memory, std::string_view source) : enclosing(nullptr), memory(memory), source(source) {
+            // WASM native function definitions in global environment
+            define("mine", std::make_shared<NativeMineFunction>());
+            define("scan", std::make_shared<NativeScanFunction>());
+        }
 
         // Local environment constructor (enclosed by parent `enclosing`)
-        explicit Environment(Environment* enclosing) : enclosing(enclosing), source(enclosing->source) {}
+        explicit Environment(Environment* enclosing) : enclosing(enclosing), memory(enclosing->memory), source(enclosing->source) {}
 };

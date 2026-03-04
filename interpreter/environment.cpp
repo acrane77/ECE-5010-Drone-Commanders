@@ -1,26 +1,28 @@
 #include "environment.hpp"
 
 void Environment::define(std::string_view name, CValue value) {
-    values[name] = value;
+    int address = memory.allocate(value);
+    addresses[name] = address;
 }
 
 void Environment::define(Token name, CValue value) {
     std::string_view lexeme = getLexeme(name);
 
     // C doesn't allow re-defining variables in the same scope
-    if (values.count(lexeme)) {
+    if (addresses.count(lexeme)) {
         throw RuntimeError(name, "Redefinition of variable '" + std::string(lexeme) + "'.");
     }
 
-    values[lexeme] = value;
+    int address = memory.allocate(value);
+    addresses[lexeme] = address;
 }
 
 void Environment::assign(Token name, CValue value) {
     std::string_view lexeme = getLexeme(name);
 
     // Check if the variable exists in the current scope
-    if (values.count(lexeme)) {
-        values[lexeme] = value;
+    if (addresses.count(lexeme)) {
+        memory.write(addresses[lexeme], value);
         return;
     }
     
@@ -38,8 +40,8 @@ CValue Environment::get(Token name) {
     std::string_view lexeme = getLexeme(name);
 
     // Look for variable in current scope
-    if (values.count(lexeme)) {
-        return values.at(lexeme);
+    if (addresses.count(lexeme)) {
+        return memory.read(addresses[lexeme]);
     }
 
     // Recursively check for variable in outer scopes
@@ -48,6 +50,23 @@ CValue Environment::get(Token name) {
     }
 
     // Variable wasn't found in this scope
+    throw RuntimeError(name, "Undefined variable '" + std::string(lexeme) + "'.");
+}
+
+int Environment::getAddress(Token name) {
+    std::string_view lexeme = getLexeme(name);
+
+    // Look for variable in current scope
+    if (addresses.count(lexeme)) {
+        return addresses[lexeme];
+    }
+
+    // Recursively check for variable in outer scopes
+    if (enclosing != nullptr) {
+        return enclosing->getAddress(name);
+    }
+
+    // Variable wasn't found
     throw RuntimeError(name, "Undefined variable '" + std::string(lexeme) + "'.");
 }
 

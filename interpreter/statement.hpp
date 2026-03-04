@@ -126,9 +126,10 @@ struct Return : public Statement {
     Return(Token keyword, std::optional<Expr> value) : keyword(std::move(keyword)), value(std::move(value)) {}
 };
 
+// Struct statement
 struct Struct : public Statement {
-    Token name;
-    std::vector<std::unique_ptr<Statement>> data;
+    Token name; // Identifier
+    std::vector<std::unique_ptr<Statement>> data; // Struct data fields
 
     void accept(StatementVisitor& visitor) override {
         visitor.visit(*this);

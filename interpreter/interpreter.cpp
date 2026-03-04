@@ -207,6 +207,19 @@ void Interpreter::visit(Struct& stmt) {
     environment->define(stmt.name, st);
 }
 
+void Interpreter::visit(Reference& stmt) {
+    CValue value = evaluate(stmt.pointer); // Evaluate the pointer
+
+    if (!std::holds_alternative<CPointer>(value)) { // Ensure it holds a CPointer
+        throw std::runtime_error("Invalid assignment target: cannot dereference a non-pointer.");
+    }
+
+    CValue assignmentVal = evaluate(stmt.value);
+
+    int address = std::get<CPointer>(value).address;
+    memory.write(address, assignmentVal); // Write to memory
+}
+
 CValue Interpreter::operator()(const Literal& expr) {
     // Just return the value of the expression
     return expr.value;
@@ -223,11 +236,11 @@ CValue Interpreter::operator()(const std::unique_ptr<UnaryPrefix>& expr) {
 
     switch (expr->op.type) {
         case TokenType::NOT: return !isTruthy(right); // Logical negation (!val)
-        case TokenType::MINUS: // Arithmetic negation (-val)
+        case TokenType::MINUS: { // Arithmetic negation (-val)
             if (std::holds_alternative<int>(right)) return -std::get<int>(right);
             if (std::holds_alternative<float>(right)) return -std::get<float>(right);
             throw RuntimeError(expr->op, "Invalid type");
-
+        }
         case TokenType::SIZEOF: { // sizeof() helper for C-arrays
             if (std::holds_alternative<std::shared_ptr<CArray>>(right)) { // Arrays returns element count
                 auto arrPtr = std::get<std::shared_ptr<CArray>>(right);
@@ -240,6 +253,21 @@ CValue Interpreter::operator()(const std::unique_ptr<UnaryPrefix>& expr) {
             
             return 1; // Anything else is 1 (char, float, int, etc)
         }
+        case TokenType::AMPERSAND: { // Reference
+            if (std::holds_alternative<Variable>(expr->right)) { // Check for Variable 
+                Token name = std::get<Variable>(expr->right).name;
+                return CPointer{environment->getAddress(name)}; // Return a CPointer pointing to the Variable
+            }
+            throw RuntimeError(expr->op, "Can only take the address of a variable.");
+        }
+        case TokenType::STAR: { // Dereference
+            if (std::holds_alternative<CPointer>(right)) {
+                int address = std::get<CPointer>(right).address;
+                return memory.read(address); // Read the memory at the address
+            }
+            throw RuntimeError(expr->op, "Cannot dereference a non-pointer.");
+        }
+
     }
     throw RuntimeError(expr->op, "Unknown unary operation");
 }
@@ -508,7 +536,7 @@ CValue Interpreter::operator()(const std::unique_ptr<Call>& expr) {
 }   
 
 CValue Interpreter::operator()(const std::unique_ptr<StructGet>& expr) {
-    CValue object = evaluate(expr->object);
+    CValue object = evaluate(expr->object); 
 
     if (std::holds_alternative<std::shared_ptr<CInstance>>(object)) {
         auto instance = std::get<std::shared_ptr<CInstance>>(object);
@@ -531,6 +559,56 @@ CValue Interpreter::operator()(const std::unique_ptr<StructSet>& expr) {
 
     instance->set(expr->name, value);
     return value;
+}
+
+CValue Interpreter::operator()(const std::unique_ptr<Reference>& expr) {
+    CValue value = evaluate(expr->pointer);
+
+    if (!std::holds_alternative<CPointer>(value)) {
+        throw std::runtime_error("Invalid assignment target: cannot dereference a non-pointer.");
+    }
+
+    CValue assignmentVal = evaluate(expr->value);
+    int address = std::get<CPointer>(value).address;
+    memory.write(address, assignmentVal); // write to address
+
+    return assignmentVal; // Returns assigned value
+}
+
+CValue Interpreter::operator()(const std::unique_ptr<Cast>& expr) {
+    CValue value = evaluate(expr->value);
+    TokenType target = expr->type.type;
+
+    // Pointer casts (int*)
+    if (expr->ptr) {
+        if (std::holds_alternative<int>(value)) {
+            return CPointer{std::get<int>(value)};
+        }
+
+        if (std::holds_alternative<CPointer>(value)) {
+            return value;
+        }
+        throw RuntimeError(expr->type, "Cannot cast this value to a pointer.");
+    }
+
+    // Lambda helper for float conversion
+    auto toFloat = [&](const CValue& v) {
+        if (std::holds_alternative<float>(v)) return std::get<float>(v);
+        if (std::holds_alternative<int>(v)) return static_cast<float>(std::get<int>(v));
+        if (std::holds_alternative<char>(v)) return static_cast<float>(std::get<char>(v));
+        if (std::holds_alternative<bool>(v)) return static_cast<float>(std::get<bool>(v));
+        if (std::holds_alternative<CPointer>(v)) return static_cast<float>(std::get<CPointer>(v).address);
+        throw RuntimeError(expr->type, "Cannot cast this value to a number.");
+    };
+
+    // Primitive casts
+    switch (target) {
+        case TokenType::FLOAT : return toFloat(value);
+        case TokenType::INT : return static_cast<int>(toFloat(value));
+        case TokenType::CHAR : return static_cast<char>(static_cast<int>(toFloat(value)));
+        case TokenType::BOOL : return isTruthy(value);
+        default : throw RuntimeError(expr->type, "Unsupported type cast.");
+    }
 }
 
 CValue Interpreter::operator()(const Variable& expr) { 

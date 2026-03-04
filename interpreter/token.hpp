@@ -40,6 +40,7 @@ enum class TokenType {
     MUL_EQUALS,
     PERCENT,
     MOD_EQUALS,
+    AMPERSAND,
 
     GREATER_THAN, // Comparison operators (>, <, <=, >=, etc)
     GREATER_EQUAL,
@@ -53,8 +54,8 @@ enum class TokenType {
     COLON,
 
     AND, // Control flow (&&, ||, for, while, etc)
-    OR,  // Technically || and && are "Operators" in lexer.cpp
-    IF,  // to avoid creating a control flow set with just these strings inside
+    OR,  
+    IF,  
     ELSE,
     FOR,
     WHILE,
