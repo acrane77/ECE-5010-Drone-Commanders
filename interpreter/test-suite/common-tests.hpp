@@ -18,7 +18,8 @@ void assertEqual(const std::string& actual, const std::string& expected, const s
     if (actual == expected) {
         std::cout << GREEN << "[PASS] " << RESET << testName << "\n";
         passedTests++;
-    } else {
+    } 
+    else {
         std::cout << RED << "[FAIL] " << RESET << testName << "\n";
         std::cout << "  Expected: " << expected << "\n";
         std::cout << "  Actual:   " << actual << "\n";
@@ -32,7 +33,8 @@ void assertEqual(const T& actual, const T& expected, const std::string& testName
     if (actual == expected) {
         std::cout << GREEN << "[PASS] " << RESET << testName << "\n";
         passedTests++;
-    } else {
+    } 
+    else {
         std::cout << RED << "[FAIL] " << RESET << testName << "\n";
         std::cout << "  Expected: " << expected << "\n";
         std::cout << "  Actual:   " << actual << "\n";
@@ -43,7 +45,8 @@ void assertEqual(const T& actual, const T& expected, const std::string& testName
 void printSummary() {
     if (passedTests == totalTests && totalTests > 0) {
         std::cout << GREEN << "ALL TESTS PASSED (" << passedTests << "/" << totalTests << ")" << RESET << "\n";
-    } else {
+    } 
+    else {
         std::cout << RED << "SOME TESTS FAILED (" << (totalTests - passedTests) << " failures)" << RESET << "\n";
     }
 

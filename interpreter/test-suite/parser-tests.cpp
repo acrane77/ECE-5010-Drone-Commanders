@@ -15,6 +15,7 @@ struct StmtStringifier : public StatementVisitor {
 
     StmtStringifier(std::string_view src) : exprPrinter(src), source(src) {}
 
+    // Must implement visit() functions for all valid Expr
     void visit(Expression& stmt) override {
         result = std::visit(exprPrinter, stmt.expr);
     }
@@ -133,6 +134,13 @@ struct StmtStringifier : public StatementVisitor {
 
         result = "(struct " + name + values + ")";
     }
+
+    void visit(Reference& stmt) override {
+        std::string ptrStr = std::visit(exprPrinter, stmt.pointer);
+        std::string valStr = std::visit(exprPrinter, stmt.value);
+        
+        result = "(deref-assign " + ptrStr + " " + valStr + ")";
+    }
 };
 
 // Parser specific run helper
@@ -235,10 +243,7 @@ void testParser() {
 
     // Test 15: Ternary Precedence & Right-Associativity
     {
-        // Ternary below Logicals: (true || false) ? 1 : 0
         assertEqual(parseToString("true || false ? 1 : 0;"), std::string("(? (|| true false) 1 0)"), "Parser: Ternary below Logical Precedence");
-
-        // Right-Associativity: a ? 1 : (b ? 2 : 3)
         assertEqual(parseToString("a ? 1 : b ? 2 : 3;"), std::string("(? a 1 (? b 2 3))"), "Parser: Chained Ternary (Right-Associative)");
     }
 
@@ -248,7 +253,6 @@ void testParser() {
     }
 
     // Test 17: Infinite For-Loop
-    // "for (;;)" should desugar into a simple "while (true)"
     {
         assertEqual(parseToString("for (;;) { break; }"), std::string("(while true (block (break)))"), "Parser: For-Loop Desugaring (Empty Clauses)");
     }
@@ -263,8 +267,6 @@ void testParser() {
         assertEqual(parseToString("int arr[5];"), std::string("(decl-array int arr[5] nil)"), "Parser: Array Declaration (Size Only)");
         assertEqual(parseToString("int arr[] = {1, 2};"), std::string("(decl-array int arr[nil] {1, 2})"), "Parser: Array Declaration (Init Only)");
         assertEqual(parseToString("int arr[3] = {1, 2, 3};"), std::string("(decl-array int arr[3] {1, 2, 3})"), "Parser: Array Declaration (Size and Init)");
-        
-        // Test expressions inside the size bracket!
         assertEqual(parseToString("int arr[x * 2];"), std::string("(decl-array int arr[(* x 2)] nil)"), "Parser: Array Declaration (Expression as Size)");
     }
 
@@ -308,6 +310,22 @@ void testParser() {
         assertEqual(parseToString("struct Point { int x; int y; };"), "(struct Point (decl int x nil) (decl int y nil))", "Parser: Struct Declaration");       
         assertEqual(parseToString("p.x = p.y + 1;"), "p.x = (+ p.y 1)", "Parser: Struct Property Get and Set");
     }
+
+    // Test 27: Pointers and Memory
+    {
+        assertEqual(parseToString("&x;"), "(& x)", "Parser: Address-Of Operator");
+        assertEqual(parseToString("*p;"), "(* p)", "Parser: Dereference Operator");
+        assertEqual(parseToString("*p = 10;"), "(deref-assign p 10)", "Parser: Dereference Assignment");
+        assertEqual(parseToString("*p += 5;"), "(deref-assign p (+ (* p) 5))", "Parser: Dereference Compound Assignment");
+    }
+
+    // Test 28: Type Casting
+    {
+        assertEqual(parseToString("(float)a;"), "(cast float a)", "Parser: Standard Cast");
+        assertEqual(parseToString("(int*)4096;"), "(cast int* 4096)", "Parser: Pointer Cast");
+        assertEqual(parseToString("(char*)p;"), "(cast char* p)", "Parser: Char Pointer Cast");
+    }
+    
 }
 
 int main() {

@@ -72,6 +72,14 @@ struct ExprVisitor {
         return static_cast<T*>(this)->visitStructSet(expr);
     }
 
+    R operator()(const std::unique_ptr<Reference>& expr) {
+        return static_cast<T*>(this)->visitReference(expr);
+    }
+
+    R operator()(const std::unique_ptr<Cast>& expr) {
+        return static_cast<T*>(this)->visitCast(expr);
+    }
+
     R operator()(const Variable& expr) {
         return static_cast<T*>(this)->visitVariable(expr);
     }
@@ -94,16 +102,18 @@ struct StatementVisitor {
     virtual void visit(Function& stmt) = 0;
     virtual void visit(Return& stmt) = 0;
     virtual void visit(Struct& stmt) = 0;
+    virtual void visit(Reference& stmt) = 0;
 };
 
 // Visitor pattern for CValue
+// Feel free to update for better testing
 struct CValueVisitor {
     // Strings
     std::string operator()(const std::string& s) const { 
         return s; 
     }
 
-    // Bools: "true"/"false"
+    // Bools
     std::string operator()(bool b) const { 
         return b ? "true" : "false"; 
     }
@@ -136,8 +146,14 @@ struct CValueVisitor {
         return "<fn>";
     }
 
+    // Structs
     std::string operator()(const std::shared_ptr<CInstance>& i) const {
         return "{struct}";
+    }
+
+    // Pointers
+    std::string operator()(const CPointer& p) const {
+        return "(ptr)";
     }
 };
 

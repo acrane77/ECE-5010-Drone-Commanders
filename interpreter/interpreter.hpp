@@ -2,6 +2,7 @@
 #include "visitor.hpp"
 #include "statement.hpp"
 #include "environment.hpp"
+#include "memory.hpp"
 #include <iostream>
 #include <variant>
 #include <string>
@@ -12,6 +13,7 @@
 enum class State { NORMAL, BREAK, CONTINUE, RETURN }; 
 
 class Interpreter : public StatementVisitor {
+    Memory memory;
     std::shared_ptr<Environment> environment; // Active scope
     std::string_view source; // Source code as a string
 
@@ -41,9 +43,9 @@ class Interpreter : public StatementVisitor {
     void visit(Return& stmt) override;
     void visit(Function& stmt) override;
     void visit(Struct& stmt) override;
+    void visit(Reference& stmt) override;
 
     // Visitor operators for evaluating expressions
-    CValue operator()(const Literal& expr);
     CValue operator()(const std::unique_ptr<Grouping>& expr);
     CValue operator()(const std::unique_ptr<UnaryPrefix>& expr);
     CValue operator()(const std::unique_ptr<Binary>& expr);
@@ -57,9 +59,12 @@ class Interpreter : public StatementVisitor {
     CValue operator()(const std::unique_ptr<Call>& expr);
     CValue operator()(const std::unique_ptr<StructGet>& expr);
     CValue operator()(const std::unique_ptr<StructSet>& expr);
+    CValue operator()(const std::unique_ptr<Reference>& expr);
+    CValue operator()(const std::unique_ptr<Cast>& expr);
     CValue operator()(const Variable& expr);
+    CValue operator()(const Literal& expr);
 
-    Interpreter(std::string_view source) : environment(std::make_shared<Environment>(source)), source(source) {}
+    Interpreter(std::string_view source) : memory(), environment(std::make_shared<Environment>(memory, source)), source(source) {}
 
     public:
     State currentState = State::NORMAL; // Current interpreter state

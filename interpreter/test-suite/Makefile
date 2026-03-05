@@ -36,15 +36,15 @@ clean_results:
 	@touch test_results.log
 
 # Run interpreter tests
-interpreter: interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp
+interpreter: interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp ../memory.cpp
 	$(call print_banner,Building Interpreter Tests)
-	@$(CXX) $(CXXFLAGS) -o run_interpreter interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp
+	@$(CXX) $(CXXFLAGS) -o run_interpreter interpreter-tests.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp ../memory.cpp
 	@./run_interpreter
 
 # Run parser tests
-parser: parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp
+parser: parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp ../memory.cpp
 	$(call print_banner,Building Parser Tests)
-	@$(CXX) $(CXXFLAGS) -o run_parser parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp
+	@$(CXX) $(CXXFLAGS) -o run_parser parser-tests.cpp ast-visitor.cpp ../parser.cpp ../lexer.cpp ../interpreter.cpp ../environment.cpp ../callable.cpp ../memory.cpp
 	@./run_parser
 
 # Run lexer tests
