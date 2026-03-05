@@ -3,7 +3,7 @@
 #include "parser.hpp"
 #include "interpreter.hpp"
 
-// Interpreter specific run helper 
+// Interpreter specific evaluate helper 
 std::string eval(std::string source) {
     try {
         Lexer lex(source);
@@ -96,8 +96,6 @@ void testInterpreter() {
     {
         assertEqual(eval("true && false;"), "false", "Logical AND");
         assertEqual(eval("false || true;"), "true", "Logical OR");
-        
-        // If short-circuiting fails, the division by zero will throw an error
         assertEqual(eval("false && (1 / 0 == 1);"), "false", "Short-Circuit AND");
         assertEqual(eval("true || (1 / 0 == 1);"), "true", "Short-Circuit OR");
     }
@@ -164,6 +162,7 @@ void testInterpreter() {
         assertEqual(eval("sizeof \"hello\";"), "5", "Sizeof: String");
         assertEqual(eval("sizeof 100;"), "1", "Sizeof: Integer");
     }
+
     // Test 17: Basic Function Calls & Returns
     {
         assertEqual(eval("int add(int a, int b) { return a + b; } add(5, 7);"), "12", "Functions: Basic Call");
@@ -180,13 +179,8 @@ void testInterpreter() {
 
     // Test 19: Standard C Functionality
     {
-        // 1. Function calls inside expressions
         assertEqual(eval("int square(int x) { return x * x; } square(3) + square(4);"), "25", "Functions: In Binary Expressions");
-        
-        // 2. Passing function calls as arguments to other functions
         assertEqual(eval("int doubleIt(int x) { return x * 2; } doubleIt(doubleIt(doubleIt(2)));"), "16", "Functions: Call as Argument");
-        
-        // 3. Modifying an array passed indirectly (or globally)
         assertEqual(eval("int arr[3] = {1, 2, 3}; void mutate() { arr[0] = 99; return; } mutate(); arr[0];"), "99", "Functions: Global Array Mutation");
     }
 
@@ -229,6 +223,30 @@ void testInterpreter() {
         assertEqual(eval("struct Point { int x; }; Point p = Point(1); p.z = 5;"), "Undefined property 'z' on struct instance.", "Structs: Error on Undefined Property Set"); // Assuming 'set' also checks bounds, if it dynamically adds fields, this test will fail (which is valid for dynamically typed languages, but usually not C-style!)
         assertEqual(eval("int x = 5; x.y;"), "Only struct instances have properties.", "Structs: Error Get on Primitive");
         assertEqual(eval("int x = 5; x.y = 10;"), "Only struct instances have fields.", "Structs: Error Set on Primitive");
+    }
+
+    // Test 26: Pointers and Memory
+    {
+        assertEqual(eval("int a = 5; int p = &a; *p;"), "5", "Pointers: Read Dereference");
+        assertEqual(eval("int a = 5; int p = &a; *p = 10; a;"), "10", "Pointers: Write Dereference");
+        assertEqual(eval("int a = 5; int p = &a; *p += 15; a;"), "20", "Pointers: Compound Assignment");
+        assertEqual(eval("int a = 5; int p = &a; int q = p; *q = 99; a;"), "99", "Pointers: Pointer Copying");
+    }
+
+    // Test 27: Pointer Errors
+    {
+        assertEqual(eval("int a = 5; *a = 10;"), "Invalid assignment target: cannot dereference a non-pointer.", "Pointers: Dereference assignment non-pointer error");
+        assertEqual(eval("int a = 5; *a;"), "Cannot dereference a non-pointer.", "Pointers: Error on deref non-pointer read");
+        assertEqual(eval("&5;"), "Can only take the address of a variable.", "Pointers: Address of literal error");
+    }
+
+    // Test 28: Type Casting 
+    {
+        assertEqual(eval("int a = 5; float y = (float)a; y;"), "5", "Type Casting: Int to Float");
+        assertEqual(eval("float f = 3.14; int i = (int)f; i;"), "3", "Type Casting: Float to Int");
+        assertEqual(eval("int p = (int*)4096; (int)p;"), "4096", "Type Casting: Pointer to Int");
+        assertEqual(eval("int a = 42; int rawAddress = (int)&a; int ptr = (int*)rawAddress; *ptr;"), "42", "Type Casting: Int to Pointer Dereference");
+        assertEqual(eval("int a = 10; int ptr = (int*)(int)&a; *ptr = 99; a;"), "99", "Type Casting: Memory Write via Casted Pointer");
     }
 }
 
