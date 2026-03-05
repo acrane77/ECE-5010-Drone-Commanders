@@ -18,6 +18,11 @@ public partial class DroneHud : Control
 		_drone_code_window.Hide();
 	}
 	
+	private void _OnCloseMenuButtonPressed() {
+		_drone_options_script.Hide();
+		_drone_code_window.Hide();
+	}
+	
 	private void _OnDroneClicked() {
 		_drone_options_script.Show();
 	}
@@ -30,6 +35,7 @@ public partial class DroneHud : Control
 		// Get DroneOptionsContaine script and route signals
 		_drone_options_script = GetNode<DroneOptionsContainer>("DroneOptionsContainer");
 		_drone_options_script.OpenScriptButtonPressed += _OnOpenScriptButtonPressed;
+		_drone_options_script.CloseMenuButtonPressed += _OnCloseMenuButtonPressed;
 		_drone_code_window.CloseRequested += _OnWindowXPressed;
 		
 		// Route DroneClicked Signal from Drone object
