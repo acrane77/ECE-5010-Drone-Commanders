@@ -1,0 +1,109 @@
+@startuml
+
+' --- Interfaces & Base Classes ---
+
+interface StatementVisitor {
+    + ~StatementVisitor()
+
+    + {abstract} visit(stmt: Expression&) : void
+    + {abstract} visit(stmt: Declaration&) : void
+    + {abstract} visit(stmt: Block&) : void
+    + {abstract} visit(stmt: If&) : void
+    + {abstract} visit(stmt: While&) : void
+    + {abstract} visit(stmt: Break&) : void
+    + {abstract} visit(stmt: Continue&) : void
+    + {abstract} visit(stmt: Function&) : void
+    + {abstract} visit(stmt: Return&) : void
+    + {abstract} visit(stmt: Struct&) : void
+    + {abstract} visit(stmt: Reference&) : void
+}
+
+abstract class Statement {
+    + ~Statement()
+    + {abstract} accept(visitor: StatementVisitor&) : void
+    
+    .. AST Node Children ..
+    * Expression
+    * Declaration
+    * Block
+    * If
+    * While
+    * Break
+    * Continue
+    * Function
+    * Return
+    * Struct
+}
+
+' --- Variants & Enums ---
+
+class Expr << (V, Orchid) std::variant >> {
+    std::unique_ptr<Binary>,
+    std::unique_ptr<Logical>,
+    std::unique_ptr<Ternary>,
+    std::unique_ptr<UnaryPrefix>,
+    std::unique_ptr<UnaryPostfix>,
+    std::unique_ptr<Grouping>,
+    std::unique_ptr<Assignment>,
+    std::unique_ptr<ArrayLiteral>,
+    std::unique_ptr<ArrayGet>,
+    std::unique_ptr<ArraySet>,
+    std::unique_ptr<StructGet>,
+    std::unique_ptr<StructSet>,
+    std::unique_ptr<Call>,
+    std::unique_ptr<Reference>,
+    std::unique_ptr<Cast>,
+    Variable,
+    Literal
+}
+
+class CValue << (V, Orchid) std::variant >> {
+    int 
+    float 
+    char 
+    bool 
+    std::string
+    std::shared_ptr<CArray>
+    std::shared_ptr<Callable>
+    std::shared_ptr<CInstance>
+    CPointer
+}
+
+enum State {
+    NORMAL
+    BREAK
+    CONTINUE
+    RETURN
+}
+
+' --- Core Engine ---
+
+class Interpreter {
+    - memory : Memory
+    - environment : std::shared_ptr<Environment>
+    - source : std::string_view
+    + currentState : State
+    + returnValue : CValue
+
+    + Interpreter(source: std::string_view)
+    
+    + interpret(statements: std::vector<std::unique_ptr<Statement>>&) : void
+    + execute(stmt: Statement&) : void
+    + executeBlock(statements: std::vector<std::unique_ptr<Statement>>&, env: std::shared_ptr<Environment>) : void
+    + evaluate(expr: const Expr&) : CValue
+
+    + visit(stmt: auto&) : void << 1 for each Statement child >>
+    + operator()(expr: auto&) : CValue << 1 for each Expr type >>
+}
+
+' --- Relationships ---
+
+StatementVisitor <|-- Interpreter : implements
+Statement ..> StatementVisitor : accepts
+
+Interpreter o--> State : uses
+Interpreter --> CValue : produces
+Interpreter ..> Expr : evaluates
+Interpreter ..> Statement : executes
+
+@enduml

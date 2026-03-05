@@ -1,4 +1,5 @@
 #include "interpreter.hpp"
+#include "environment.hpp"
 #include "callable.hpp"
 
 void Interpreter::interpret(std::vector<std::unique_ptr<Statement>>& statements)  {

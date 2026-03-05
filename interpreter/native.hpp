@@ -4,6 +4,8 @@
 #include <vector>
 #include <variant>
 
+class Interpreter;
+
 // Declare WASM imports that Godot will provide
 extern "C" {
     int host_mine(int target_id);

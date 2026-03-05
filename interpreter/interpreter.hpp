@@ -1,7 +1,6 @@
 #pragma once
 #include "visitor.hpp"
 #include "statement.hpp"
-#include "environment.hpp"
 #include "memory.hpp"
 #include <iostream>
 #include <variant>
@@ -9,8 +8,10 @@
 #include <optional>
 #include <iostream>
 
+class Environment;
+
 // Represents current execution flow of the interpreter
-enum class State { NORMAL, BREAK, CONTINUE, RETURN }; 
+enum State { NORMAL, BREAK, CONTINUE, RETURN }; 
 
 class Interpreter : public StatementVisitor {
     Memory memory;
