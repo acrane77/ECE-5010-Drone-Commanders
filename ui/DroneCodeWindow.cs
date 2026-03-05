@@ -18,6 +18,10 @@ public partial class DroneCodeWindow : Window
 		_SaveFile();
 	}
 	
+	private void _OnVisibilityChanged() {
+		GlobalEvents.Instance.is_player_input_available = !Visible;
+	}
+	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -27,6 +31,7 @@ public partial class DroneCodeWindow : Window
 		
 		_code_save_button.Pressed += _WhenCodeSaveButtonPressed;
 		
+		VisibilityChanged += _OnVisibilityChanged;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

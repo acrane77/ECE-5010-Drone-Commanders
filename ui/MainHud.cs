@@ -12,6 +12,18 @@ public partial class MainHud : Control
 		EmitSignal(SignalName.PauseButtonPressed);
 	}
 	
+	public override void _GuiInput(InputEvent @event)
+	{
+		if (@event is InputEventMouseButton mb) {
+			if (mb.ButtonIndex == MouseButton.Left && mb.Pressed) {
+				var current_focus = GetViewport().GuiGetFocusOwner();
+				
+				if (current_focus != null) {
+					GetViewport().GuiReleaseFocus();
+				}
+			}
+		}
+	}
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{

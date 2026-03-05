@@ -52,7 +52,8 @@ public partial class Player : CharacterBody2D
 	public override void _PhysicsProcess(double delta)
 	{
 		// Is input available
-		_is_input_available = (GetViewport().GuiGetFocusOwner() == null);
+		_is_input_available = (GetViewport().GuiGetFocusOwner() == null)
+			&& GlobalEvents.Instance.is_player_input_available;
 		
 		// Handles health regeneration
 		if (Heal_Timer.IsStopped() && health < max_health)
@@ -91,7 +92,7 @@ public partial class Player : CharacterBody2D
 				velocity = velocity.MoveToward(direction * -100.0f, Delta * 100);
 			}
 		}
-		else 
+		else
 		{
 			Player_Sprite.Texture = Idle_Texture;
 			Particles.Emitting = false;
