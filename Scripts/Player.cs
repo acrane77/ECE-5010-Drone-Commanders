@@ -18,6 +18,7 @@ public partial class Player : CharacterBody2D
 	private Timer Rocket_Timer;
 	private Timer Heal_Timer;
 	private Sprite2D Player_Sprite;
+	private bool _is_input_available = true;
 	
 	public override void _Ready()
 	{
@@ -50,6 +51,10 @@ public partial class Player : CharacterBody2D
 	
 	public override void _PhysicsProcess(double delta)
 	{
+		// Is input available
+		_is_input_available = (GetViewport().GuiGetFocusOwner() == null)
+			&& GlobalEvents.Instance.is_player_input_available;
+		
 		// Handles health regeneration
 		if (Heal_Timer.IsStopped() && health < max_health)
 		{
@@ -62,14 +67,17 @@ public partial class Player : CharacterBody2D
 		
 		// Handles rotation of player
 		float rotate_inputs = Input.GetAxis("rotate_left", "rotate_right");
-		Rotation += rotate_inputs * Mathf.Pi * Delta;
+		if (_is_input_available) {
+			Rotation += rotate_inputs * Mathf.Pi * Delta;
+		}
+
 		
 		// Creates normalized direction vector
 		direction = Vector2.FromAngle(Rotation);
 		
 		// Handles deceleration and movement based on direction map
 		float move_inputs = Input.GetAxis("move_backwards", "move_forwards");
-		if (move_inputs != 0)
+		if (move_inputs != 0 && _is_input_available)
 		{
 			if (move_inputs == 1) 
 			{
@@ -84,7 +92,7 @@ public partial class Player : CharacterBody2D
 				velocity = velocity.MoveToward(direction * -100.0f, Delta * 100);
 			}
 		}
-		else 
+		else
 		{
 			Player_Sprite.Texture = Idle_Texture;
 			Particles.Emitting = false;
@@ -96,13 +104,13 @@ public partial class Player : CharacterBody2D
 		{
 			Node2D new_attack = null;
 			
-			if (Input.IsActionPressed("player_attack"))
+			if (Input.IsActionPressed("player_attack") && _is_input_available)
 			{
 				// Creates a new instance of the bullet on timer
 				new_attack = bullet.Instantiate<Bullet>();
 				new_attack.Set("origin", this);
 			}
-			else if (Input.IsActionPressed("rocket_attack") && Rocket_Timer.IsStopped())
+			else if (Input.IsActionPressed("rocket_attack") && Rocket_Timer.IsStopped() && _is_input_available)
 			{
 				// Creates a new instance of the rocket on timer
 				new_attack = rocket.Instantiate<Rocket>();
