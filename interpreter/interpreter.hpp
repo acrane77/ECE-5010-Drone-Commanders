@@ -65,9 +65,12 @@ class Interpreter : public StatementVisitor {
     CValue operator()(const Variable& expr);
     CValue operator()(const Literal& expr);
 
-    Interpreter(std::string_view source) : memory(), environment(std::make_shared<Environment>(memory, source)), source(source) {}
+    explicit Interpreter(std::string_view source);
 
     public:
     State currentState = State::NORMAL; // Current interpreter state
     CValue returnValue = 0; // Return value
+
+    bool containsfn(const std::string& name);
+    bool callfn(const std::string& name, float delta=0.0f);
 };

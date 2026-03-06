@@ -36,6 +36,7 @@ class Environment {
 
         // Retrieve a variable's value
         CValue get(Token name);
+        CValue get(const std::string& name);
 
         // Retrieve a variable's value (by address)
         int getAddress(Token name);

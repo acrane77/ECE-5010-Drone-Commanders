@@ -53,6 +53,18 @@ CValue Environment::get(Token name) {
     throw RuntimeError(name, "Undefined variable '" + std::string(lexeme) + "'.");
 }
 
+CValue Environment::get(const std::string& name) {
+    if (addresses.count(name)) {
+        return memory.read(addresses[name]);
+    }
+
+    if (enclosing != nullptr) {
+        return enclosing->get(name);
+    }
+
+    throw std::runtime_error("Undefined variable or function '" + name + "'.");
+}
+
 int Environment::getAddress(Token name) {
     std::string_view lexeme = getLexeme(name);
 

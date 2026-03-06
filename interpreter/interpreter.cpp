@@ -268,7 +268,7 @@ CValue Interpreter::operator()(const std::unique_ptr<UnaryPrefix>& expr) {
             }
             throw RuntimeError(expr->op, "Cannot dereference a non-pointer.");
         }
-
+        default: break;
     }
     throw RuntimeError(expr->op, "Unknown unary operation");
 }
@@ -321,6 +321,7 @@ CValue Interpreter::operator()(const std::unique_ptr<Binary>& expr) {
             case TokenType::GREATER_EQUAL: return l >= r;
             case TokenType::LESS_THAN: return l < r;
             case TokenType::LESS_EQUAL: return l <= r;
+            default: break;
         }
     }
     
@@ -333,14 +334,15 @@ CValue Interpreter::operator()(const std::unique_ptr<Binary>& expr) {
         case TokenType::PLUS: return l + r;
         case TokenType::MINUS: return l - r;
         case TokenType::STAR: return l * r;
-        case TokenType::SLASH:
+        case TokenType::SLASH: {
             if (r == 0) throw RuntimeError(expr->op, "Division by zero.");
             return l / r; // Float division (5/2 = 2.5)
-        
-            case TokenType::GREATER_THAN: return l > r;
-            case TokenType::GREATER_EQUAL: return l >= r;
-            case TokenType::LESS_THAN: return l < r;
-            case TokenType::LESS_EQUAL: return l <= r;
+        }
+        case TokenType::GREATER_THAN: return l > r;
+        case TokenType::GREATER_EQUAL: return l >= r;
+        case TokenType::LESS_THAN: return l < r;
+        case TokenType::LESS_EQUAL: return l <= r;
+        default: break;
     }
 
     throw RuntimeError(expr->op, "Unknown Token");
@@ -621,3 +623,33 @@ CValue Interpreter::operator()(const Variable& expr) {
         throw RuntimeError(expr.name, e.what());
     }
 }
+
+bool Interpreter::containsfn(const std::string& name) {
+    try {
+        CValue value = environment->get(name);
+        return std::holds_alternative<std::shared_ptr<Callable>>(value);
+    }
+    catch (...) {
+        return false;
+    }
+}
+
+bool Interpreter::callfn(const std::string& name, float delta) {
+    try {
+        CValue value = environment->get(name);
+        auto callable = std::get<std::shared_ptr<Callable>>(value);
+        std::vector<CValue> args;
+
+        if (callable->arity() > 0) {
+            args.push_back(delta);
+        }
+
+        callable->call(*this, args);
+        return true;
+    }
+    catch (std::exception& e) {
+        throw;
+    }
+}
+
+Interpreter::Interpreter(std::string_view source) : memory(), environment(std::make_shared<Environment>(memory, source)), source(source) {}
