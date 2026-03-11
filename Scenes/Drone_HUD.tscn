@@ -15,9 +15,8 @@ layer = 2
 
 [node name="DroneHUD" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2_v7s4a")
 
@@ -25,14 +24,15 @@ script = ExtResource("2_v7s4a")
 visible = false
 custom_minimum_size = Vector2(200, 110)
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 11.900001
-anchor_top = 6.8500004
-anchor_right = 16.900002
-anchor_bottom = 9.35
-offset_left = -3.0517578e-05
-offset_right = -6.1035156e-05
-grow_horizontal = 2
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -55.0
+offset_bottom = 55.0
+grow_horizontal = 0
 grow_vertical = 2
 theme = SubResource("Theme_v7s4a")
 script = ExtResource("1_b4m6e")
@@ -69,8 +69,8 @@ text = "Open Inventory"
 [node name="DroneCodeWindow" type="Window" parent="DroneHUD"]
 oversampling_override = 1.0
 title = "Drone X Window"
-position = Vector2i(0, 36)
-size = Vector2i(400, 400)
+initial_position = 1
+size = Vector2i(300, 200)
 visible = false
 script = ExtResource("2_wvuqj")
 
