@@ -3,8 +3,10 @@ using System;
 
 public partial class Drone : CharacterBody2D
 {
+	public int mineable;
 	public int max_health = 5;
 	public int health = 5;
+	public bool move = false;
 	private Timer Heal_Timer;
 	public Minimap minimap;
 	
@@ -21,7 +23,7 @@ public partial class Drone : CharacterBody2D
 		health -= dmg;
 		if (health <= 0) 
 		{
-			if (minimap != null) minimap.Delete_Drone(this);
+			if (minimap != null) minimap.Delete_Body(this);
 			QueueFree();
 		};
 		Heal_Timer.Start();
@@ -42,6 +44,10 @@ public partial class Drone : CharacterBody2D
 		if (velocity.Length() > 200.0f)
 		{
 			velocity = velocity.Normalized() * 200.0f;
+		}
+		if (!move)
+		{
+			velocity = Vector2.Zero;
 		}
 		
 		Velocity = velocity;

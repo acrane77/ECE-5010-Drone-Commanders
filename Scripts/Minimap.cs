@@ -58,7 +58,7 @@ public partial class Minimap : Camera2D
 		return this;
 	}
 	
-	public void Delete_Drone(CharacterBody2D body)
+	public void Delete_Body(CharacterBody2D body)
 	{
 		if (!Body_List.ContainsKey(body)) return;
 		Sprite2D temp = Body_List[body];

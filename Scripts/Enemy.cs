@@ -78,7 +78,7 @@ public partial class Enemy : CharacterBody2D
 		health -= dmg;
 		if (health <= 0) 
 		{
-			if (minimap != null) minimap.Delete_Drone(this);
+			if (minimap != null) minimap.Delete_Body(this);
 			QueueFree();
 		};
 	}

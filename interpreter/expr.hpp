@@ -3,10 +3,24 @@
 #include <any>
 #include <string>
 #include <variant>
+#include <vector>
 #include "token.hpp"
 
-// CValue holds a raw runtime variable (int/float/char/bool/str)
-using CValue = std::variant<int, float, char, bool, std::string>;
+struct CArray;
+struct CInstance;
+class Callable;
+
+// CValue holds a raw runtime variable (int/float/char/bool/str/array)
+using CValue = std::variant<
+    int, 
+    float, 
+    char, 
+    bool, 
+    std::string, 
+    std::shared_ptr<CArray>, 
+    std::shared_ptr<Callable>,
+    std::shared_ptr<CInstance>
+>;
 
 // Helper for visiting variants
 template<class... T> struct overload : T... { using T::operator()...; };
@@ -14,10 +28,18 @@ template <class... T> overload(T...) -> overload<T...>;
 
 // Types of expressions
 class Binary;
+class Logical;
+class Ternary;
 class UnaryPrefix;
 class UnaryPostfix;
 class Grouping;
 class Assignment;
+class ArrayLiteral;
+class ArrayGet;
+class ArraySet;
+struct Call;
+struct StructGet;
+struct StructSet;
 
 // Variable access: 'x', 'result'
 struct Variable {
@@ -35,10 +57,18 @@ struct Literal {
 // unique_ptr so no manual management of pointers
 using Expr = std::variant<
     std::unique_ptr<Binary>,
+    std::unique_ptr<Logical>,
+    std::unique_ptr<Ternary>,
     std::unique_ptr<UnaryPrefix>,
     std::unique_ptr<UnaryPostfix>,
     std::unique_ptr<Grouping>,
     std::unique_ptr<Assignment>,
+    std::unique_ptr<ArrayLiteral>,
+    std::unique_ptr<ArrayGet>,
+    std::unique_ptr<ArraySet>,
+    std::unique_ptr<StructGet>,
+    std::unique_ptr<StructSet>,
+    std::unique_ptr<Call>,
     Variable,
     Literal
 >;
@@ -50,6 +80,24 @@ struct Binary {
     Expr right;
 
     Binary(Expr _left, Token _op, Expr _right) : left(std::move(_left)), op(std::move(_op)), right(std::move(_right)) {}
+};
+
+// Logical operation: left || right, left && right
+struct Logical {
+    Expr left;
+    Token op;
+    Expr right;
+
+    Logical(Expr _left, Token _op, Expr _right) : left(std::move(_left)), op(std::move(_op)), right(std::move(_right)) {}
+};
+
+// Ternary logical operation
+struct Ternary {
+    Expr condition;
+    Expr thenExpr;
+    Expr elseExpr;
+
+    Ternary(Expr condition, Expr thenExpr, Expr elseExpr) : condition(std::move(condition)), thenExpr(std::move(thenExpr)), elseExpr(std::move(elseExpr)) {}
 };
 
 // Unary (prefix) operation: -val, !val, ++val
@@ -81,4 +129,56 @@ struct Assignment {
     Expr value;
 
     Assignment(Expr _value, Token _name) : name(std::move(_name)), value(std::move(_value)) {}
+};
+
+struct CArray {
+    std::vector<CValue> elements;
+    
+    CArray(std::vector<CValue> elements) : elements(std::move(elements)) {}
+};
+
+struct ArrayLiteral {
+    std::vector<Expr> elements;
+
+    ArrayLiteral(std::vector<Expr> elements) : elements(std::move(elements)) {}
+};
+
+struct ArrayGet {
+    Expr left;
+    Token bracket;
+    Expr index;
+
+    ArrayGet(Expr left, Token bracket, Expr index) : left(std::move(left)), bracket(std::move(bracket)), index(std::move(index)) {}
+};
+
+struct ArraySet {
+    Expr left;
+    Token bracket;
+    Expr index;
+    Expr value;
+
+    ArraySet(Expr left, Token bracket, Expr index, Expr value) : left(std::move(left)), bracket(std::move(bracket)), index(std::move(index)), value(std::move(value)) {}
+};
+
+struct Call {
+    Expr callee;
+    Token paren;
+    std::vector<Expr> arguments;
+
+    Call(Expr callee, Token paren, std::vector<Expr> arguments) : callee(std::move(callee)), paren(std::move(paren)), arguments(std::move(arguments)) {}
+};
+
+struct StructGet {
+    Expr object;
+    Token name;
+
+    StructGet(Expr object, Token name) : object(std::move(object)), name(std::move(name)) {}
+};
+
+struct StructSet {
+    Expr object;
+    Token name;
+    Expr value;
+
+    StructSet(Expr object, Token name, Expr value) : object(std::move(object)), name(std::move(name)), value(std::move(value)) {}
 };

@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3 uid="uid://wqih3gtngx6h"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_q160v"]
+radius = 15.0
+height = 50.0
+
+[node name="Asteroid" type="Area2D"]
+
+[node name="Asteroid_Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_q160v")
+
+[node name="Asteroid_Sprite" type="Sprite2D" parent="."]

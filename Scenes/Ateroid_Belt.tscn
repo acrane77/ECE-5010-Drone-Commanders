@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://djnyyg6wkkqx8"]
+
+[ext_resource type="Script" uid="uid://2fvfgby5oxsf" path="res://AsteroidOrbits.cs" id="1_tggty"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_u03wu"]
+radius = 700.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bony8"]
+radius = 1000.0
+
+[node name="Node2D" type="Node2D"]
+script = ExtResource("1_tggty")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_u03wu")
+
+[node name="Area2D2" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D2"]
+shape = SubResource("CircleShape2D_bony8")

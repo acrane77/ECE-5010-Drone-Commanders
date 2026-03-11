@@ -10,10 +10,10 @@ public partial class Player : CharacterBody2D
 	private Texture2D Idle_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship.svg");
 	private GpuParticles2D Particles;
 	
-	public int max_health = 5;
-	public int health = 5;
-	private bool free;
-	private bool minimap;
+	public int mineable;
+	public int max_health;
+	public int health;
+	private bool free_cam;
 	public Vector2 direction;
 	public Vector2 spawnpoint;
 	private Timer Attack_Timer;
@@ -25,11 +25,12 @@ public partial class Player : CharacterBody2D
 	{
 		AddToGroup("player");
 		Rotation = Mathf.Pi / -2;
+		health = 5;
+		max_health = 5;
 		spawnpoint = GlobalPosition;
 		Particles = GetNode<GpuParticles2D>("Particles");
 		Particles.Emitting = false;
-		free = false;
-		minimap = false;
+		free_cam = false;
 		Attack_Timer = GetNode<Timer>("Attack_Timer");
 		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
 		Heal_Timer = GetNode<Timer>("Heal_Timer");
@@ -64,10 +65,10 @@ public partial class Player : CharacterBody2D
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
 		
-		if (Input.IsActionJustPressed("free_cam")) free = !free;
+		if (Input.IsActionJustPressed("free_cam")) free_cam = !free_cam;
 		
 		// Handles rotation of player
-		if (!free)
+		if (!free_cam)
 		{
 			float rotate_inputs = Input.GetAxis("rotate_left", "rotate_right");
 			Rotation += rotate_inputs * Mathf.Pi * Delta;
@@ -78,7 +79,7 @@ public partial class Player : CharacterBody2D
 		
 		// Handles deceleration and movement based on direction map
 		float move_inputs = Input.GetAxis("move_backwards", "move_forwards");
-		if (move_inputs != 0 && !free)
+		if (move_inputs != 0 && !free_cam)
 		{
 			if (move_inputs == 1) 
 			{

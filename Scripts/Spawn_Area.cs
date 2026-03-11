@@ -4,10 +4,10 @@ using System;
 public partial class Spawn_Area : Area2D
 {
 	[Export] public PackedScene enemy {get; set;}
+	[Export] public int spawn_cap = 0;
 	
 	public Node2D player_body = null;
 	public bool spawn = false;
-	public int spawn_cap = 3;
 	public RandomNumberGenerator random = new RandomNumberGenerator();
 	
 	public override void _Ready()

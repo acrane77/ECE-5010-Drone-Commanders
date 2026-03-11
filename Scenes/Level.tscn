@@ -1,8 +1,8 @@
 [gd_scene load_steps=9 format=3 uid="uid://bxpakruh22wlp"]
 
 [ext_resource type="Script" uid="uid://bc0aoa8kfwkee" path="res://Scripts/Node2d.cs" id="1_fuudy"]
+[ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="2_5rrr5"]
 [ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="2_8rbpu"]
-[ext_resource type="Texture2D" uid="uid://tgmyrcaxlai8" path="res://Sprites/Background_1.png" id="2_fuudy"]
 [ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="2_tj5wv"]
 [ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Spawn_Area.tscn" id="4_fuudy"]
 [ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="5_ienac"]
@@ -12,23 +12,11 @@
 [node name="Node2D2" type="Node2D"]
 script = ExtResource("1_fuudy")
 
-[node name="CanvasModulate" type="CanvasModulate" parent="."]
-visible = false
-color = Color(0, 0, 0, 1)
-
 [node name="Free_Cam" type="Camera2D" parent="." node_paths=PackedStringArray("Player_Body")]
 script = ExtResource("2_tj5wv")
 Player_Body = NodePath("../Player_Body")
 
-[node name="Parallax2D" type="Parallax2D" parent="."]
-repeat_size = Vector2(512, 512)
-repeat_times = 11
-
-[node name="Background_Sprite" type="Sprite2D" parent="Parallax2D"]
-z_index = -1
-texture_filter = 1
-position = Vector2(550, 300)
-texture = ExtResource("2_fuudy")
+[node name="CanvasModulate" parent="." instance=ExtResource("2_5rrr5")]
 
 [node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
 position = Vector2(-600, 0)

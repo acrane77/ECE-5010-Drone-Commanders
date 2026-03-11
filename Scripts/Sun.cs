@@ -5,14 +5,26 @@ public partial class Sun : Area2D
 {
 	private AnimatedSprite2D Sprite;
 	
-	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
 		Sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 		Sprite.Play("default");
+		this.BodyEntered += on_entity_entered;
 	}
-
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
+	
+	private void on_entity_entered(Node2D entity)
+	{
+		if (entity.HasMethod("respawn")) entity.Call("respawn");
+		else if (entity.HasMethod("damage")) entity.Call("damage", 100);
+		else 
+		{
+			if (entity.GetParent() != GetTree().Root) 
+			{
+				entity.QueueFree();
+			}
+		}
+	}
+	
 	public override void _Process(double delta)
 	{
 		Sprite.Rotation += 0.001f;
