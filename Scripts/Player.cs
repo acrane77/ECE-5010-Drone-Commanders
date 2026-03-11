@@ -6,6 +6,9 @@ public partial class Player : CharacterBody2D
 	[Export] public PackedScene bullet {get; set;}
 	[Export] public PackedScene rocket {get; set;}
 	
+	[Export]
+	public Inventory inventory;
+	
 	private Texture2D Booster_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship-Booster.svg");
 	private Texture2D Idle_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship.svg");
 	private GpuParticles2D Particles;

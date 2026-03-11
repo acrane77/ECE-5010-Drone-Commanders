@@ -41,10 +41,18 @@ public partial class CanvasLayer1 : CanvasLayer
 		
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
+	public override void _UnhandledInput(InputEvent @event) {
+		if (@event is InputEventKey event_key) {
+			if (!event_key.Pressed && event_key.Keycode == Key.Escape) return;
+			
+			switch (event_key.Keycode) {
+				case Key.Escape:
+					// Opposite of current visibility.
+					_SetPauseMenuVisibility(!_GetPauseMenuVisibility());
+					break;
+				
+			}
+		}
 	}
-	
 	
 }
