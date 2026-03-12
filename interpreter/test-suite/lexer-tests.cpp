@@ -49,12 +49,6 @@ void testLexer() {
 
         assertEqual((int)tokens.size(), 4, "Lexer: Skips comments"); // int, x, ;, EOF
     }
-<<<<<<< HEAD
-    
-    // Test 6: xxx
-    {
-
-=======
 
     // Test 6: Control Flow Keywords
     {
@@ -134,7 +128,6 @@ void testLexer() {
         assertEqual((int)tokens[8].type, (int)TokenType::IDENTIFIER, "Lexer: Instance identifier");
         assertEqual((int)tokens[9].type, (int)TokenType::DOT, "Lexer: '.' operator");
         assertEqual((int)tokens[10].type, (int)TokenType::IDENTIFIER, "Lexer: Property identifier");
->>>>>>> 37c6e188fd1636eea1de91aa5938e17767b51189
     }
 
     // Test 13: Pointers

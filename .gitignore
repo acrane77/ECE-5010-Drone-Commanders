@@ -3,16 +3,12 @@
 
 # Godot 4+ specific ignores
 .godot/
+godot-git-plugin/
 /android/
 *.sln
-<<<<<<< HEAD
-godot-git-plugin/
-interpreter/parser.cpp
-interpreter/from_chars.hpp
 
 # Evan specific ignores
 .DS_Store
+interpreter/parser.cpp
+interpreter/from_chars.hpp
 addons/.DS_Store
-=======
-godot-git-plugin/
->>>>>>> 37c6e188fd1636eea1de91aa5938e17767b51189
