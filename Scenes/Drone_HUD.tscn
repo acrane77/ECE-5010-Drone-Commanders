@@ -22,7 +22,6 @@ mouse_filter = 2
 script = ExtResource("2_v7s4a")
 
 [node name="DroneOptionsContainer" type="PanelContainer" parent="DroneHUD"]
-visible = false
 custom_minimum_size = Vector2(200, 110)
 layout_mode = 1
 anchors_preset = -1

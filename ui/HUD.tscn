@@ -46,7 +46,6 @@ theme_override_styles/focus = SubResource("StyleBoxEmpty_jd13s")
 icon = ExtResource("2_jd13s")
 
 [node name="PauseMenuOverlay" type="Control" parent="UI"]
-visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

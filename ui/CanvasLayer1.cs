@@ -42,17 +42,19 @@ public partial class CanvasLayer1 : CanvasLayer
 	}
 
 	public override void _UnhandledInput(InputEvent @event) {
-		if (@event is InputEventKey event_key) {
-			if (!event_key.Pressed && event_key.Keycode == Key.Escape) return;
-			
-			switch (event_key.Keycode) {
-				case Key.Escape:
-					// Opposite of current visibility.
-					_SetPauseMenuVisibility(!_GetPauseMenuVisibility());
-					break;
-				
-			}
+		if (@event.IsEcho()) {
+			// Key is counted twice, return.
+			return;
 		}
+		
+		if (@event.IsActionPressed("ui_open_pause_menu")) {
+			_SetPauseMenuVisibility(!_GetPauseMenuVisibility());
+		} else if (@event.IsActionPressed("ui_open_inventory")) {
+			// Fill in inventory logic
+		} else {
+			// do nothing
+		}
+		
 	}
 	
 }
