@@ -3,15 +3,19 @@ using System;
 
 public partial class InventorySlot : Panel
 {
-	private TextureRect _item_texture {get; set;}
+	private TextureRect _item_texture;
+	private Label _amount_text;
 	
-	public void update(InventoryItem item) {
+	public void update(ItemInSlot slot) {
 		
-		if (item == null) {
+		if (slot == null) {
 			_item_texture.Visible = false;
+			_amount_text.Visible = false;
 		} else {
 			_item_texture.Visible = true;
-			_item_texture.SetTexture(item.sprite);
+			_item_texture.SetTexture(slot.item.sprite);
+			_amount_text.Visible = true;
+			_amount_text.Text = slot.amount.ToString();
 		}
 		
 	}
@@ -20,6 +24,7 @@ public partial class InventorySlot : Panel
 	public override void _Ready()
 	{
 		_item_texture = GetNode<TextureRect>("ItemTexture");
+		_amount_text = GetNode<Label>("Label");
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

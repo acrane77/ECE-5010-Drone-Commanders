@@ -8,7 +8,7 @@ public partial class InventoryUi : Control
 	
 	private void _updateSlots() {
 		for (int i = 0; i < _slots.Length; i++) {
-			_slots[i].update(_inventory.items[i]);
+			_slots[i].update(_inventory.slots[i]);
 		}
 	}
 	
@@ -28,7 +28,8 @@ public partial class InventoryUi : Control
 			.GetChildren()
 			.Cast<InventorySlot>()
 			.ToArray();
-			
+		
+		_inventory.Update += _updateSlots;
 		_updateSlots();
 		
 		VisibilityChanged += _OnVisibilityChanged;

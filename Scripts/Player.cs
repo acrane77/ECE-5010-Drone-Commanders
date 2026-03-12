@@ -52,6 +52,10 @@ public partial class Player : CharacterBody2D
 		Heal_Timer.Start();
 	}
 	
+	public void sendItemToInventory(InventoryItem inv_item) {
+		inventory.insert(inv_item);
+	}
+	
 	public override void _PhysicsProcess(double delta)
 	{
 		// Is input available
