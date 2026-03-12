@@ -1,5 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://dxhmhciyt5pow"]
+[gd_scene load_steps=3 format=3 uid="uid://dxhmhciyt5pow"]
 
+[ext_resource type="Script" uid="uid://qn237ts2oubc" path="res://ui/Inventory/InventorySlot.cs" id="1_0cu6i"]
 [ext_resource type="Texture2D" uid="uid://calh3ppi22eup" path="res://Sprites/inventory-slot.png" id="1_0v82l"]
 
 [node name="InventorySlot" type="Panel"]
@@ -9,8 +10,9 @@ offset_right = 16.0
 offset_bottom = 16.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
+script = ExtResource("1_0cu6i")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="ItemBox" type="TextureRect" parent="."]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 1
 anchors_preset = 15
@@ -20,3 +22,13 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("1_0v82l")
 expand_mode = 1
+
+[node name="ItemTexture" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 0
+offset_left = 1.0000004
+offset_top = 1.0
+offset_right = 15.0
+offset_bottom = 15.0
+expand_mode = 1
+stretch_mode = 5
