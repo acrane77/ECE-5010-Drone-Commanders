@@ -20,6 +20,7 @@ public partial class InventoryUi : Control
 	public override void _Ready()
 	{
 		
+		VisibilityChanged += _OnVisibilityChanged;
 		
 		_inventory = GD.Load<Inventory>("res://ui/Inventory/PlayerInventory.tres");
 		
@@ -31,8 +32,6 @@ public partial class InventoryUi : Control
 		
 		_inventory.Update += _updateSlots;
 		_updateSlots();
-		
-		VisibilityChanged += _OnVisibilityChanged;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
