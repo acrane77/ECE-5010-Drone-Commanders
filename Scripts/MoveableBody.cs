@@ -14,7 +14,7 @@ public partial class MoveableBody : CharacterBody2D
 	protected Vector2 direction;
 	protected Timer Heal_Timer;
 	protected Timer Attack_Timer;
-	protected Sprite2D Sprite; // Rename your sprites to just "Sprite" in the editor
+	protected Sprite2D Sprite;
 	protected int health;
 	
 	public override void _Ready()

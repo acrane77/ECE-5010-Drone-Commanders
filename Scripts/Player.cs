@@ -9,6 +9,7 @@ public partial class Player : MoveableBody
 	private bool free_cam = false;
 	private Vector2 spawnpoint;
 	private Timer Rocket_Timer;
+	private bool _is_input_available = true;
 	
 	public override void _Ready()
 	{
@@ -36,6 +37,10 @@ public partial class Player : MoveableBody
 	public override void _PhysicsProcess(double delta)
 	{
 		base._PhysicsProcess(delta);
+
+		// Is input available
+		_is_input_available = (GetViewport().GuiGetFocusOwner() == null)
+			&& GlobalEvents.Instance.is_player_input_available;
 		
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
@@ -43,7 +48,7 @@ public partial class Player : MoveableBody
 		if (Input.IsActionJustPressed("free_cam")) free_cam = !free_cam;
 		
 		// Handles rotation of player
-		if (!free_cam)
+		if (!free_cam && _is_input_available)
 		{
 			float rotate_inputs = Input.GetAxis("rotate_left", "rotate_right");
 			Rotation += rotate_inputs * turning_speed * Delta;
@@ -54,7 +59,8 @@ public partial class Player : MoveableBody
 		
 		// Handles deceleration and movement based on direction map
 		float move_inputs = Input.GetAxis("move_backwards", "move_forwards");
-		if (move_inputs != 0 && !free_cam)
+
+		if (move_inputs != 0 && !free_cam && _is_input_available)
 		{
 			if (move_inputs == 1) velocity = Booster(velocity, direction * movement_speed, Delta);
 			else velocity = Idle(velocity, direction * -movement_speed / 2, Delta);
@@ -66,12 +72,12 @@ public partial class Player : MoveableBody
 		{
 			Node2D new_attack = null;
 			
-			if (Input.IsActionPressed("player_attack"))
+			if (Input.IsActionPressed("player_attack") && _is_input_available)
 			{
 				// Creates a new instance of the bullet on timer
 				new_attack = bullet.Instantiate<Bullet>();
 			}
-			else if (Input.IsActionPressed("rocket_attack") && Rocket_Timer.IsStopped())
+			else if (Input.IsActionPressed("rocket_attack") && Rocket_Timer.IsStopped() && _is_input_available)
 			{
 				// Creates a new instance of the rocket on timer
 				new_attack = rocket.Instantiate<Rocket>();

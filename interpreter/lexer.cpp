@@ -1,59 +1,5 @@
 #include "lexer.hpp"
 
-/* Valid keywords
-    "int",
-    "float",
-    "char",
-    "str",
-    "bool",
-    "void",
-    "if",
-    "else",
-    "for",
-    "while",
-    "break",
-    "continue",
-    "return",
-*/
-
-/* Valid operators
-    "*",
-    "/",
-    "+",
-    "-",
-    "%",
-    "=",
-    "<",
-    ">",
-    "!",
-    "==",
-    "<=",
-    ">=",
-    "!=",
-    "&&",
-    "||",
-    "++",
-    "--",
-    "**",
-    "+=",
-    "-=",
-    "*=",
-    "%=",
-    "/="
-*/
-
-/* Valid Delimiters
-    "(",
-    ")",
-    "{",
-    "}",
-    "[",
-    "]",
-    ",",
-    ".",
-    ";"
-*/
-
 // Maps string_view to TokenType
 static const std::unordered_map<std::string_view, TokenType> validToType = {
     {"int", TokenType::INT},
@@ -85,6 +31,7 @@ static const std::unordered_map<std::string_view, TokenType> validToType = {
     {"*=", TokenType::MUL_EQUALS},
     {"%", TokenType::PERCENT},
     {"%=", TokenType::MOD_EQUALS},
+    {"&", TokenType::AMPERSAND},
 
     {">", TokenType::GREATER_THAN},
     {">=", TokenType::GREATER_EQUAL},

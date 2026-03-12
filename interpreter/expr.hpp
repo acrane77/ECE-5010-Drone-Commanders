@@ -6,8 +6,11 @@
 #include <vector>
 #include "token.hpp"
 
+// Declare CValue elements
 struct CArray;
 struct CInstance;
+struct CPointer;
+struct Cast;
 class Callable;
 
 // CValue holds a raw runtime variable (int/float/char/bool/str/array)
@@ -19,7 +22,8 @@ using CValue = std::variant<
     std::string, 
     std::shared_ptr<CArray>, 
     std::shared_ptr<Callable>,
-    std::shared_ptr<CInstance>
+    std::shared_ptr<CInstance>,
+    CPointer
 >;
 
 // Helper for visiting variants
@@ -40,6 +44,20 @@ class ArraySet;
 struct Call;
 struct StructGet;
 struct StructSet;
+struct Reference;
+
+// C Pointer
+struct CPointer {
+    int address;
+    
+    bool operator==(const CPointer& other) const { // Pointer ==
+        return address == other.address;
+    }
+
+    bool operator!=(const CPointer& other) const { // Pointer != (unused but needed for type safety in CValue)
+        return address != other.address; 
+    }
+};
 
 // Variable access: 'x', 'result'
 struct Variable {
@@ -69,6 +87,8 @@ using Expr = std::variant<
     std::unique_ptr<StructGet>,
     std::unique_ptr<StructSet>,
     std::unique_ptr<Call>,
+    std::unique_ptr<Reference>,
+    std::unique_ptr<Cast>,
     Variable,
     Literal
 >;
@@ -131,18 +151,21 @@ struct Assignment {
     Assignment(Expr _value, Token _name) : name(std::move(_name)), value(std::move(_value)) {}
 };
 
+// C Array Declaration a[10];
 struct CArray {
     std::vector<CValue> elements;
     
     CArray(std::vector<CValue> elements) : elements(std::move(elements)) {}
 };
 
+// C Array Literal {1, 2, 3, 4}
 struct ArrayLiteral {
     std::vector<Expr> elements;
 
     ArrayLiteral(std::vector<Expr> elements) : elements(std::move(elements)) {}
 };
 
+// Array Get x = a[0]
 struct ArrayGet {
     Expr left;
     Token bracket;
@@ -151,6 +174,7 @@ struct ArrayGet {
     ArrayGet(Expr left, Token bracket, Expr index) : left(std::move(left)), bracket(std::move(bracket)), index(std::move(index)) {}
 };
 
+// Array Set a[0] = x
 struct ArraySet {
     Expr left;
     Token bracket;
@@ -160,6 +184,7 @@ struct ArraySet {
     ArraySet(Expr left, Token bracket, Expr index, Expr value) : left(std::move(left)), bracket(std::move(bracket)), index(std::move(index)), value(std::move(value)) {}
 };
 
+// Function call
 struct Call {
     Expr callee;
     Token paren;
@@ -168,6 +193,7 @@ struct Call {
     Call(Expr callee, Token paren, std::vector<Expr> arguments) : callee(std::move(callee)), paren(std::move(paren)), arguments(std::move(arguments)) {}
 };
 
+// Struct get
 struct StructGet {
     Expr object;
     Token name;
@@ -175,10 +201,28 @@ struct StructGet {
     StructGet(Expr object, Token name) : object(std::move(object)), name(std::move(name)) {}
 };
 
+// Struct set
 struct StructSet {
     Expr object;
     Token name;
     Expr value;
 
     StructSet(Expr object, Token name, Expr value) : object(std::move(object)), name(std::move(name)), value(std::move(value)) {}
+};
+
+// Pointer
+struct Reference {
+    Expr pointer;
+    Expr value;
+
+    Reference(Expr pointer, Expr value) : pointer(std::move(pointer)), value(std::move(value)) {}
+};
+
+// Type casting
+struct Cast {
+    Token type;
+    bool ptr = false;
+    Expr value;
+
+    Cast(Token type, bool ptr, Expr value) : type(std::move(type)), ptr(ptr), value(std::move(value)) {}
 };

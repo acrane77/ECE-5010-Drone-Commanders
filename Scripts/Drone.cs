@@ -15,6 +15,8 @@ public partial class Drone : MoveableBody
 		
 		minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
 		if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
+
+		InputPickable = true;
 	}
 	
 	protected override void Die()
@@ -35,5 +37,13 @@ public partial class Drone : MoveableBody
 		
 		Velocity = Velocity = MaxVelocity(velocity);
 		MoveAndSlide();
+	}
+	
+	public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx) {
+		if (@event is InputEventMouseButton mouseEvent) {
+			if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed) {
+				GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneClicked);
+			}
+		}
 	}
 }

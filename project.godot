@@ -19,6 +19,10 @@ config/icon="res://icon.svg"
 
 window/size/mode=3
 
+[autoload]
+
+GlobalEvents="*res://Scripts/GlobalEvents.cs"
+
 [dotnet]
 
 project/assembly_name="ECE 5010 Project"

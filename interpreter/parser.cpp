@@ -346,11 +346,22 @@ Expr Parser::assignment() {
             return std::make_unique<ArraySet>(std::move(get->left), get->bracket, std::move(get->index), std::move(value));
         }
 
+        // Struct assignment
         else if (std::holds_alternative<std::unique_ptr<StructGet>>(expr)) {
             auto& get = std::get<std::unique_ptr<StructGet>>(expr);
 
             return std::make_unique<StructSet>(std::move(get->object), get->name, std::move(value));
         }
+
+        // Pointer assignment
+        else if (std::holds_alternative<std::unique_ptr<UnaryPrefix>>(expr)) {
+            auto& prefix = std::get<std::unique_ptr<UnaryPrefix>>(expr);
+
+            if (prefix->op.type == TokenType::STAR) {
+                return std::make_unique<Reference>(std::move(prefix->right), std::move(value));
+            }
+        }
+
         throw error(equals, "Invalid assignment target.");
     }
 
@@ -383,7 +394,7 @@ Expr Parser::assignment() {
             auto cloneExpr = [](const Expr& e) -> Expr {
                 if (std::holds_alternative<Variable>(e)) return Variable{std::get<Variable>(e).name};
                 if (std::holds_alternative<Literal>(e)) return Literal{std::get<Literal>(e).value};
-                throw std::runtime_error("not fully implemented yet");
+                throw std::runtime_error("not fully implemented yet"); // we only support basic operations
             }; 
 
             // Create a clone of the "arr[0]" access for the right side of the equation
@@ -398,6 +409,7 @@ Expr Parser::assignment() {
             return Expr(std::make_unique<ArraySet>(std::move(get->left), get->bracket, std::move(get->index), std::move(binary)));
         }
         
+        // Struct compound assignment
         else if (std::holds_alternative<std::unique_ptr<StructGet>>(expr)) {
             auto& structGet = std::get<std::unique_ptr<StructGet>>(expr);
             
@@ -412,7 +424,26 @@ Expr Parser::assignment() {
                 
                 return std::make_unique<StructSet>(Variable{objName}, propName, std::move(mathExpr));
             }
-            else throw error(op, "not fully implemented yet");
+            else throw error(op, "not fully implemented yet"); // we only support basic operations
+        }
+
+        // Pointer compound assignment
+        else if (std::holds_alternative<std::unique_ptr<UnaryPrefix>>(expr)) {
+            auto& prefix = std::get<std::unique_ptr<UnaryPrefix>>(expr);
+
+            if (prefix->op.type == TokenType::STAR) {
+                if (std::holds_alternative<Variable>(prefix->right)) {
+                    Token name = std::get<Variable>(prefix->right).name;
+
+                    // Desugar complex ops like +=
+                    Expr ptrRead = Variable{name};
+                    Expr derefRead = std::make_unique<UnaryPrefix>(prefix->op, std::move(ptrRead));
+                    Expr mathExpr = std::make_unique<Binary>(std::move(derefRead), op, std::move(value));
+
+                    return std::make_unique<Reference>(Variable{name}, std::move(mathExpr));
+                }
+                else throw error(op, "not fully implemented yet"); // we only support basic operations
+            }
         }
         else throw error(op, "Invalid assignment target.");
     }
@@ -519,10 +550,29 @@ Expr Parser::postfix() {
 
 Expr Parser::unary() {
     // Recursively check for prefix operators (++i, !!true)
-    if (match(TokenType::NOT) || match(TokenType::MINUS) || match(TokenType::INCREMENT) || match(TokenType::DECREMENT) || match(TokenType::SIZEOF)) {
+    if (match(TokenType::NOT) || match(TokenType::MINUS) || match(TokenType::INCREMENT) || match(TokenType::DECREMENT) || match(TokenType::SIZEOF) || match(TokenType::STAR) || match(TokenType::AMPERSAND)) {
         Token op = previous();
         Expr right = unary();
         return Expr(std::make_unique<UnaryPrefix>(op, std::move(right)));
+    }
+
+    // If its a '(' its probably a type cast
+    else if (check(TokenType::OPEN_PAREN)) {
+        // Always safe because EOF has to be the last token in the buffer
+        // Since we guarantee that the current token is OPEN_PAREN, current + 1 
+        // can never go outside the buffer.
+        TokenType next = tokens[current + 1].type;
+
+        if (next == TokenType::INT || next == TokenType::FLOAT || next == TokenType::CHAR || next == TokenType::BOOL) {
+            advance();
+            Token target = advance();
+            bool ptr = match(TokenType::STAR) ? true : false; // check if its a pointer
+    
+            consume(TokenType::CLOSE_PAREN, "Expect ')' after type cast.");
+
+            Expr right = unary(); 
+            return std::make_unique<Cast>(target, ptr, std::move(right)); // Return cast operator
+        }
     }
 
     // Check for postfix operators if there are no prefix

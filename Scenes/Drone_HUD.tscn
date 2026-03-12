@@ -1,0 +1,112 @@
+[gd_scene load_steps=7 format=3 uid="uid://cs1nm8qjvtbel"]
+
+[ext_resource type="Script" uid="uid://cde78qm1oo011" path="res://ui/DroneOptionsContainer.cs" id="1_b4m6e"]
+[ext_resource type="Script" uid="uid://tfxheio8f8qr" path="res://ui/DroneHud.cs" id="2_v7s4a"]
+[ext_resource type="Script" uid="uid://83wfv6eh15t0" path="res://ui/DroneCodeWindow.cs" id="2_wvuqj"]
+
+[sub_resource type="Theme" id="Theme_v7s4a"]
+
+[sub_resource type="Theme" id="Theme_8ovq8"]
+
+[sub_resource type="Theme" id="Theme_k3a3y"]
+
+[node name="DroneHUDCanvasLayer" type="CanvasLayer"]
+layer = 2
+
+[node name="DroneHUD" type="Control" parent="."]
+layout_mode = 3
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_v7s4a")
+
+[node name="DroneOptionsContainer" type="PanelContainer" parent="DroneHUD"]
+visible = false
+custom_minimum_size = Vector2(200, 110)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -55.0
+offset_bottom = 55.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = SubResource("Theme_v7s4a")
+script = ExtResource("1_b4m6e")
+
+[node name="DroneOptionsElements" type="VBoxContainer" parent="DroneHUD/DroneOptionsContainer"]
+layout_mode = 2
+theme = SubResource("Theme_8ovq8")
+alignment = 1
+
+[node name="Label" type="Label" parent="DroneHUD/DroneOptionsContainer/DroneOptionsElements"]
+layout_mode = 2
+text = "Drone Options"
+
+[node name="CloseButton" type="Button" parent="DroneHUD/DroneOptionsContainer/DroneOptionsElements/Label"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.86
+anchor_top = -0.21700001
+anchor_right = 0.9850001
+anchor_bottom = 1.13
+offset_top = -0.0089998245
+offset_right = -1.5258789e-05
+offset_bottom = 0.010000229
+text = "X"
+
+[node name="OpenScriptButton" type="Button" parent="DroneHUD/DroneOptionsContainer/DroneOptionsElements"]
+layout_mode = 2
+text = "Open Script"
+
+[node name="OpenInventoryButton" type="Button" parent="DroneHUD/DroneOptionsContainer/DroneOptionsElements"]
+layout_mode = 2
+text = "Open Inventory"
+
+[node name="DroneCodeWindow" type="Window" parent="DroneHUD"]
+oversampling_override = 1.0
+title = "Drone X Window"
+initial_position = 1
+size = Vector2i(300, 200)
+visible = false
+script = ExtResource("2_wvuqj")
+
+[node name="MarginContainer" type="MarginContainer" parent="DroneHUD/DroneCodeWindow"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DroneHUD/DroneCodeWindow/MarginContainer"]
+layout_mode = 2
+
+[node name="ButtonsPanel" type="PanelContainer" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme = SubResource("Theme_k3a3y")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="CodeSave" type="Button" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer"]
+custom_minimum_size = Vector2(71, 0)
+layout_mode = 2
+text = "Save
+"
+
+[node name="RunScript" type="Button" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer"]
+custom_minimum_size = Vector2(71, 0)
+layout_mode = 2
+text = "Run"
+
+[node name="CodePanel" type="PanelContainer" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CodeEditor" type="CodeEdit" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/CodePanel"]
+layout_mode = 2
