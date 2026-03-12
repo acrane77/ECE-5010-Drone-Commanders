@@ -5,24 +5,24 @@ public partial class Rocket : Area2D
 {
 	[Export] public PackedScene explosion {get; set;}
 	
-	public const float movement_speed = 150.0f;
 	public Vector2 direction;
+	public CharacterBody2D origin;
 	public bool exploded = false;
 	
 	public override void _Ready()
 	{
-		this.BodyEntered += on_body_entered;
+		this.BodyEntered += onBodyEntered;
 	}
 	
-	private void on_body_entered(Node2D body)
+	private void onBodyEntered(Node2D body)
 	{
-		if (exploded) return;
+		if (body == origin || exploded) return;
 		explode();
 		QueueFree();
 		exploded = true;
 	}
 	
-	private void on_explosion_timer_timeout()
+	private void onExplosionTimerTimeout()
 	{
 		if (exploded) return;
 		explode();
@@ -43,6 +43,6 @@ public partial class Rocket : Area2D
 	// Handles constant rocket movement
 	public override void _Process(double delta)
 	{
-		GlobalPosition += direction * movement_speed * (float)delta;
+		GlobalPosition += direction * 150.0f * (float)delta;
 	}
 }

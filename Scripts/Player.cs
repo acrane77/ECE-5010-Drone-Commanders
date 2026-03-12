@@ -1,103 +1,71 @@
 using Godot;
 using System;
 
-public partial class Player : CharacterBody2D
+public partial class Player : MoveableBody
 {
-	[Export] public PackedScene bullet {get; set;}
 	[Export] public PackedScene rocket {get; set;}
 	
-	private Texture2D Booster_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship-Booster.svg");
-	private Texture2D Idle_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship.svg");
-	private GpuParticles2D Particles;
-	
-	public int max_health = 5;
-	public int health = 5;
-	public Vector2 direction;
-	public Vector2 spawnpoint;
-	private Timer Attack_Timer;
+	public Planet planet;
+	private bool free_cam = false;
+	private Vector2 spawnpoint;
 	private Timer Rocket_Timer;
-	private Timer Heal_Timer;
-	private Sprite2D Player_Sprite;
 	private bool _is_input_available = true;
 	
 	public override void _Ready()
 	{
+		base._Ready();
+		
 		AddToGroup("player");
-		Rotation = Mathf.Pi / -2;
-		spawnpoint = GlobalPosition;
-		Particles = GetNode<GpuParticles2D>("Particles");
-		Particles.Emitting = false;
-		Attack_Timer = GetNode<Timer>("Attack_Timer");
+
 		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
-		Heal_Timer = GetNode<Timer>("Heal_Timer");
-		Player_Sprite = GetNode<Sprite2D>("Player_Sprite");
-		Player_Sprite.Texture = Idle_Texture;
+		spawnpoint = GlobalPosition;
 	}
 	
-	public void respawn()
+	public void Respawn()
 	{
 		GlobalPosition = spawnpoint;
 		Rotation = Mathf.Pi / -2;
-		health = 5;
+		health = max_health;
 		Velocity = Vector2.Zero;
 	}
 	
-	public void damage(int dmg)
+	protected override void Die()
 	{
-		health -= dmg;
-		if (health <= 0) respawn();
-		Heal_Timer.Start();
+		Respawn();
 	}
 	
 	public override void _PhysicsProcess(double delta)
 	{
+		base._PhysicsProcess(delta);
+
 		// Is input available
 		_is_input_available = (GetViewport().GuiGetFocusOwner() == null)
 			&& GlobalEvents.Instance.is_player_input_available;
 		
-		// Handles health regeneration
-		if (Heal_Timer.IsStopped() && health < max_health)
-		{
-			health += 1;
-			Heal_Timer.Start();
-		}
-		
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
 		
+		if (Input.IsActionJustPressed("free_cam")) free_cam = !free_cam;
+		
 		// Handles rotation of player
-		float rotate_inputs = Input.GetAxis("rotate_left", "rotate_right");
-		if (_is_input_available) {
-			Rotation += rotate_inputs * Mathf.Pi * Delta;
+		if (!free_cam && _is_input_available)
+		{
+			float rotate_inputs = Input.GetAxis("rotate_left", "rotate_right");
+			Rotation += rotate_inputs * turning_speed * Delta;
 		}
-
 		
 		// Creates normalized direction vector
 		direction = Vector2.FromAngle(Rotation);
 		
 		// Handles deceleration and movement based on direction map
 		float move_inputs = Input.GetAxis("move_backwards", "move_forwards");
-		if (move_inputs != 0 && _is_input_available)
+
+		if (move_inputs != 0 && !free_cam && _is_input_available)
 		{
-			if (move_inputs == 1) 
-			{
-				Player_Sprite.Texture = Booster_Texture;
-				Particles.Emitting = true;
-				velocity = velocity.MoveToward(direction * 200.0f, Delta * 100);
-			}
-			else 
-			{
-				Player_Sprite.Texture = Idle_Texture;
-				Particles.Emitting = false;
-				velocity = velocity.MoveToward(direction * -100.0f, Delta * 100);
-			}
+			if (move_inputs == 1) velocity = Booster(velocity, direction * movement_speed, Delta);
+			else velocity = Idle(velocity, direction * -movement_speed / 2, Delta);
 		}
-		else
-		{
-			Player_Sprite.Texture = Idle_Texture;
-			Particles.Emitting = false;
-			velocity = velocity.MoveToward(Vector2.Zero, Delta * 100);
-		}
+		else velocity = Idle(velocity, Vector2.Zero, Delta);
 		
 		// Handles the creation and initial position/rotation of bullets
 		if (Attack_Timer.IsStopped())
@@ -108,7 +76,6 @@ public partial class Player : CharacterBody2D
 			{
 				// Creates a new instance of the bullet on timer
 				new_attack = bullet.Instantiate<Bullet>();
-				new_attack.Set("origin", this);
 			}
 			else if (Input.IsActionPressed("rocket_attack") && Rocket_Timer.IsStopped() && _is_input_available)
 			{
@@ -116,26 +83,11 @@ public partial class Player : CharacterBody2D
 				new_attack = rocket.Instantiate<Rocket>();
 				Rocket_Timer.Start();
 			}
-			if (new_attack != null)
-			{
-				// Sets position and orientation of the bullet
-				new_attack.Set("direction", direction);
-				new_attack.Rotation = direction.Angle() + Mathf.Pi / 2;
-				new_attack.GlobalPosition = GlobalPosition + direction * 30;
-				
-				// Adds the new bullet to the scene
-				GetTree().Root.CallDeferred("add_child", new_attack);
-				
-				Attack_Timer.Start();
-			}
+			
+			if (new_attack != null) Attack(new_attack);
 		}
 		
-		if (velocity.Length() > 200.0f)
-		{
-			velocity = velocity.Normalized() * 200.0f;
-		}
-		
-		Velocity = velocity;
+		Velocity = Velocity = MaxVelocity(velocity);
 		MoveAndSlide();
 	}
 }
