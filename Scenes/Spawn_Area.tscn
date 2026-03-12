@@ -1,10 +1,13 @@
-[gd_scene load_steps=4 format=3 uid="uid://dlk1gk5fgg2cr"]
+[gd_scene load_steps=5 format=3 uid="uid://dlk1gk5fgg2cr"]
 
-[ext_resource type="Script" uid="uid://p6krrthmv2o5" path="res://Scripts/Spawn_Area.cs" id="1_hd314"]
+[ext_resource type="Script" uid="uid://p6krrthmv2o5" path="res://Scripts/SpawnArea.cs" id="1_hd314"]
 [ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="2_16nmn"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_16nmn"]
-size = Vector2(200, 200)
+[sub_resource type="CircleShape2D" id="CircleShape2D_16nmn"]
+resource_local_to_scene = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_nj5fm"]
+resource_local_to_scene = true
 
 [node name="Spawn_Area" type="Area2D"]
 collision_layer = 0
@@ -12,12 +15,22 @@ collision_mask = 5
 script = ExtResource("1_hd314")
 enemy = ExtResource("2_16nmn")
 
-[node name="Timer" type="Timer" parent="."]
+[node name="Spawn_Timer" type="Timer" parent="."]
+wait_time = 5.0
 autostart = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("RectangleShape2D_16nmn")
+[node name="Spawn_Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_16nmn")
+
+[node name="Spawn_Inner" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 5
+
+[node name="Inner_Collision" type="CollisionShape2D" parent="Spawn_Inner"]
+shape = SubResource("CircleShape2D_nj5fm")
 
 [connection signal="body_entered" from="." to="." method="on_body_entered"]
 [connection signal="body_exited" from="." to="." method="on_body_exited"]
-[connection signal="timeout" from="Timer" to="." method="on_timer_timeout"]
+[connection signal="timeout" from="Spawn_Timer" to="." method="on_timer_timeout"]
+[connection signal="body_entered" from="Spawn_Inner" to="." method="on_inner_body_entered"]
+[connection signal="body_exited" from="Spawn_Inner" to="." method="on_inner_body_exited"]

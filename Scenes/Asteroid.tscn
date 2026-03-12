@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://wqih3gtngx6h"]
+
+[ext_resource type="Script" uid="uid://bbxnw82pgc3v7" path="res://Scripts/Asteroid.cs" id="1_e0e3k"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_q160v"]
+radius = 15.0
+height = 50.0
+
+[node name="Asteroid" type="Area2D" groups=["asteroids"]]
+script = ExtResource("1_e0e3k")
+
+[node name="Asteroid_Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_q160v")
+
+[node name="Asteroid_Sprite" type="Sprite2D" parent="."]

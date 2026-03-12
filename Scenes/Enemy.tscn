@@ -1,12 +1,14 @@
-[gd_scene load_steps=11 format=3 uid="uid://blcywa6b174e6"]
+[gd_scene load_steps=13 format=3 uid="uid://blcywa6b174e6"]
 
 [ext_resource type="Script" uid="uid://cc6yi5tot2n4h" path="res://Scripts/Enemy.cs" id="1_u7qfd"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_xeo28"]
 [ext_resource type="Texture2D" uid="uid://bxgr12q5vrgfy" path="res://Sprites/Explosion_Particle.png" id="3_kpr8r"]
+[ext_resource type="Texture2D" uid="uid://ob4lgycgivse" path="res://Sprites/Enemy_Ship_Booster.png" id="3_mo1ky"]
 [ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="4_1exfc"]
+[ext_resource type="Texture2D" uid="uid://4aymkffuxexp" path="res://Sprites/Enemy_Ship.png" id="4_6bs3c"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ks3he"]
-size = Vector2(32, 32)
+[sub_resource type="CircleShape2D" id="CircleShape2D_mo1ky"]
+radius = 18.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_56auw"]
 radius = 500.0
@@ -36,16 +38,23 @@ scale_curve = SubResource("CurveTexture_wcvtd")
 [node name="Enemy_Body" type="CharacterBody2D"]
 collision_layer = 2
 collision_mask = 7
+motion_mode = 1
 script = ExtResource("1_u7qfd")
 bullet = ExtResource("2_xeo28")
+Booster_Texture = ExtResource("3_mo1ky")
+Idle_Texture = ExtResource("4_6bs3c")
+max_health = 5
+turning_speed = 3.142
+movement_speed = 125.0
 
 [node name="Enemy_Collision" type="CollisionShape2D" parent="."]
-shape = SubResource("RectangleShape2D_ks3he")
+shape = SubResource("CircleShape2D_mo1ky")
 
-[node name="Enemy_Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="."]
 rotation = 1.5707964
 
 [node name="Enemy_Detection" type="Area2D" parent="."]
+visible = false
 collision_layer = 0
 collision_mask = 5
 
@@ -53,6 +62,7 @@ collision_mask = 5
 shape = SubResource("CircleShape2D_56auw")
 
 [node name="Enemy_Inner" type="Area2D" parent="."]
+visible = false
 collision_layer = 0
 collision_mask = 5
 
@@ -72,6 +82,10 @@ texture = ExtResource("3_kpr8r")
 lifetime = 0.25
 process_material = SubResource("ParticleProcessMaterial_6bs3c")
 script = ExtResource("4_1exfc")
+
+[node name="Heal_Timer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
 
 [connection signal="body_entered" from="Enemy_Detection" to="." method="on_body_entered"]
 [connection signal="body_exited" from="Enemy_Detection" to="." method="on_body_exited"]
