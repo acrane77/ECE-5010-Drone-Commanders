@@ -58,8 +58,8 @@ public partial class MoveableBody : CharacterBody2D
 	
 	protected Vector2 Booster(Vector2 cur_velocity, Vector2 new_velocity, float Delta)
 	{
-		if (Sprite != null) Sprite.Texture = Idle_Texture;
-		if (Particles != null) Particles.Emitting = false;
+		if (Sprite != null) Sprite.Texture = Booster_Texture;
+		if (Particles != null) Particles.Emitting = true;
 		cur_velocity = cur_velocity.MoveToward(new_velocity, Delta * 100);
 		return cur_velocity;
 	}

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://bxpakruh22wlp"]
+[gd_scene load_steps=12 format=3 uid="uid://bxpakruh22wlp"]
 
 [ext_resource type="Script" uid="uid://bc0aoa8kfwkee" path="res://Scripts/Node2d.cs" id="1_fuudy"]
 [ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="2_5rrr5"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="7_ienac"]
 [ext_resource type="PackedScene" uid="uid://bffnkgoy22q1x" path="res://Scenes/System.tscn" id="8_5rrr5"]
 [ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="9_133si"]
+[ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="10_b10nm"]
 [ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="10_esopp"]
 
 [node name="Node2D2" type="Node2D"]
@@ -33,10 +34,11 @@ position = Vector2(600, 0)
 [node name="Spawn_Area" parent="." instance=ExtResource("4_fuudy")]
 entity = ExtResource("9_133si")
 entity_group = "asteroids"
-spawn_cap = 1
-spawn_rate = 3.0
+spawn_cap = 10
 size = 1400.0
 width = 200.0
+
+[node name="Asteroid_Orbits" parent="Spawn_Area" instance=ExtResource("10_b10nm")]
 
 [node name="Spawn_Area2" parent="." instance=ExtResource("4_fuudy")]
 entity = ExtResource("10_esopp")

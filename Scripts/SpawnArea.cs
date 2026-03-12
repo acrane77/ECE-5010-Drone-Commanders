@@ -18,12 +18,15 @@ public partial class SpawnArea : Area2D
 	private Timer Spawn_Timer;
 	private Area2D Spawn_Inner;
 	private CollisionShape2D Inner_Collision;
+	private Node2D Asteroid_Orbits = null;
 	
 	public override void _Ready()
 	{
 		Spawn_Collision = GetNode<CollisionShape2D>("Spawn_Collision");
 		Spawn_Timer = GetNode<Timer>("Spawn_Timer");
 		Spawn_Inner = GetNodeOrNull<Area2D>("Spawn_Inner");
+		
+		if (entity_group == "asteroids") Asteroid_Orbits = GetNode<Node2D>("Asteroid_Orbits");
 		
 		Spawn_Collision.Shape = new CircleShape2D { Radius = size };
 		
@@ -73,17 +76,27 @@ public partial class SpawnArea : Area2D
 	{
 		if (player_body != null && spawn && GetTree().GetNodesInGroup(entity_group).Count < spawn_cap)
 		{
-			// Creates a new instance of the enemy on spawn timer
+			// Creates a new instance of the entity on spawn timer
 			Node2D new_entity = entity.Instantiate<Node2D>();
 			
-			// Sets the position of the new enemy randomly
+			// Sets the position of the new entity randomly
 			random.Randomize();
 			float angle = random.RandfRange(0, Mathf.Tau);
 			Vector2 direction = Vector2.FromAngle(angle);
-			new_entity.GlobalPosition = player_body.GlobalPosition + direction * 400;
 			
-			// Adds the new enemy to the scene
-			GetTree().Root.CallDeferred("add_child", new_entity);
+			// Adds the new entity to the scene
+			if (Asteroid_Orbits != null) 
+			{
+				float distance = random.RandfRange(size, size - width);
+				new_entity.GlobalPosition = this.GlobalPosition + direction * distance;
+				new_entity.Rotation = direction.Angle();
+				Asteroid_Orbits.CallDeferred("add_child", new_entity);
+			}
+			else 
+			{
+				new_entity.GlobalPosition = player_body.GlobalPosition + direction * 400;
+				GetTree().Root.CallDeferred("add_child", new_entity);
+			}
 		}
 	}
 }
