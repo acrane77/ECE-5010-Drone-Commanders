@@ -56,6 +56,20 @@ public partial class Player : CharacterBody2D
 		inventory.insert(inv_item);
 	}
 	
+	// DELETE THIS FUNCTION!
+	public override void _UnhandledInput(InputEvent @event) {
+		if (@event.IsEcho()) {
+			// Key is counted twice, return.
+			return;
+		}
+		
+		if (@event.IsActionPressed("test_add_item")) {
+			var test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/DummyItem.tres");
+			sendItemToInventory(test_item);
+		}
+		
+	}
+	
 	public override void _PhysicsProcess(double delta)
 	{
 		// Is input available
