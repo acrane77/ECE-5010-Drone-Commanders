@@ -4,7 +4,7 @@
 radius = 15.0
 height = 50.0
 
-[node name="Asteroid" type="Area2D"]
+[node name="Asteroid" type="Area2D" groups=["asteroids"]]
 
 [node name="Asteroid_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_q160v")

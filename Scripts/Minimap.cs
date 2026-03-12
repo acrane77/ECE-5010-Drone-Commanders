@@ -4,8 +4,6 @@ using System.Collections.Generic;
 
 public partial class Minimap : Camera2D
 {
-	
-	
 	private bool free;
 	private Vector2 zoom;
 	private Vector2 zoom_dif;

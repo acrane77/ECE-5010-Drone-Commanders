@@ -1,19 +1,21 @@
-[gd_scene load_steps=12 format=3 uid="uid://bocrykdfjr1gn"]
+[gd_scene load_steps=14 format=3 uid="uid://bocrykdfjr1gn"]
 
 [ext_resource type="Script" uid="uid://c6icaboyvf02n" path="res://Scripts/Player.cs" id="1_ojmxn"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_gntrk"]
 [ext_resource type="PackedScene" uid="uid://dxoc3m8en805p" path="res://Scenes/Rocket.tscn" id="3_gntrk"]
 [ext_resource type="Texture2D" uid="uid://bxgr12q5vrgfy" path="res://Sprites/Explosion_Particle.png" id="4_5ixxa"]
+[ext_resource type="Texture2D" uid="uid://dn0os2dcaf2oa" path="res://Sprites/Player-Ship-Booster.svg" id="4_52ee3"]
+[ext_resource type="Texture2D" uid="uid://c2go3xt8a3e8p" path="res://Sprites/Player-Ship.svg" id="5_bhhdu"]
 [ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="5_nn08x"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4jc7y"]
-size = Vector2(32, 32)
+[sub_resource type="CircleShape2D" id="CircleShape2D_52ee3"]
+radius = 18.0
 
 [sub_resource type="Curve" id="Curve_52ee3"]
 _data = [Vector2(1e-05, 1), 0.0, 0.0, 0, 0, Vector2(0.56766915, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_5ixxa"]
+[sub_resource type="CurveTexture" id="CurveTexture_52ee3"]
 curve = SubResource("Curve_52ee3")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bhhdu"]
@@ -26,7 +28,7 @@ initial_velocity_max = 200.0
 gravity = Vector3(0, 0, 0)
 scale_min = 3.0
 scale_max = 4.0
-scale_curve = SubResource("CurveTexture_5ixxa")
+scale_curve = SubResource("CurveTexture_52ee3")
 
 [sub_resource type="Gradient" id="Gradient_5ixxa"]
 offsets = PackedFloat32Array(0.17333333, 0.35666665, 0.5466667)
@@ -41,14 +43,20 @@ fill_from = Vector2(0.5, 0.5)
 
 [node name="Player_Body" type="CharacterBody2D"]
 collision_mask = 7
+motion_mode = 1
 script = ExtResource("1_ojmxn")
-bullet = ExtResource("2_gntrk")
 rocket = ExtResource("3_gntrk")
+bullet = ExtResource("2_gntrk")
+Booster_Texture = ExtResource("4_52ee3")
+Idle_Texture = ExtResource("5_bhhdu")
+max_health = 5
+turning_speed = 3.142
+movement_speed = 200.0
 
 [node name="Player_Collision" type="CollisionShape2D" parent="."]
-shape = SubResource("RectangleShape2D_4jc7y")
+shape = SubResource("CircleShape2D_52ee3")
 
-[node name="Player_Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="."]
 z_index = 1
 rotation = 1.5707964
 

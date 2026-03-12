@@ -6,6 +6,7 @@ public partial class Rocket : Area2D
 	[Export] public PackedScene explosion {get; set;}
 	
 	public Vector2 direction;
+	public CharacterBody2D origin;
 	public bool exploded = false;
 	
 	public override void _Ready()
@@ -15,7 +16,7 @@ public partial class Rocket : Area2D
 	
 	private void onBodyEntered(Node2D body)
 	{
-		if (exploded) return;
+		if (body == origin || exploded) return;
 		explode();
 		QueueFree();
 		exploded = true;
