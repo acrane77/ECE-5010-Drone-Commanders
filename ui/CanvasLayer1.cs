@@ -5,6 +5,7 @@ public partial class CanvasLayer1 : CanvasLayer
 {
 	// Private members
 	private Control _pause_menu;
+	private Control _inventory_ui;
 	
 	// Scripts
 	private MainHud _main_hud_script;
@@ -18,6 +19,13 @@ public partial class CanvasLayer1 : CanvasLayer
 		return _pause_menu.IsVisible();
 	}
 	
+	private void _SetInventoryUIVisibility(bool is_visible) {
+		_inventory_ui.SetVisible(is_visible);
+	}
+	
+	private bool _GetInventoryUIVisibility() {
+		return _inventory_ui.IsVisible();
+	}
 	private void _OnPauseButtonPressed() {
 		_SetPauseMenuVisibility(true);
 	}
@@ -25,11 +33,14 @@ public partial class CanvasLayer1 : CanvasLayer
 	private void _OnContinueButtonPressed() {
 		_SetPauseMenuVisibility(false);
 	}
+	
+	
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
 		_pause_menu = GetNode<Control>("PauseMenuOverlay");
+		_inventory_ui = GetNode<Control>("InventoryUI");
 		
 		// Get MainHUD script and route signals
 		_main_hud_script = GetNode<MainHud>("MainHUD");
@@ -50,7 +61,7 @@ public partial class CanvasLayer1 : CanvasLayer
 		if (@event.IsActionPressed("ui_open_pause_menu")) {
 			_SetPauseMenuVisibility(!_GetPauseMenuVisibility());
 		} else if (@event.IsActionPressed("ui_open_inventory")) {
-			// Fill in inventory logic
+			_SetInventoryUIVisibility(!_GetInventoryUIVisibility());
 		} else {
 			// do nothing
 		}

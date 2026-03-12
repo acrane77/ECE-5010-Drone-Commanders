@@ -114,3 +114,4 @@ layout_mode = 2
 text = "Exit"
 
 [node name="InventoryUI" parent="UI" instance=ExtResource("6_pfnlp")]
+visible = false

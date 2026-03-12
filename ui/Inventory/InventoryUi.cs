@@ -12,9 +12,15 @@ public partial class InventoryUi : Control
 		}
 	}
 	
+	private void _OnVisibilityChanged() {
+		GlobalEvents.Instance.is_player_input_available = !Visible;
+	}
+	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+		
+		
 		_inventory = GD.Load<Inventory>("res://ui/Inventory/PlayerInventory.tres");
 		
 		// Get all child nodes of GridContainer and put them in the array
@@ -24,6 +30,8 @@ public partial class InventoryUi : Control
 			.ToArray();
 			
 		_updateSlots();
+		
+		VisibilityChanged += _OnVisibilityChanged;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
