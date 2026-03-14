@@ -8,19 +8,11 @@ public partial class Player : MoveableBody
 	[Export]
 	public Inventory inventory;
 	
-	private Texture2D Booster_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship-Booster.svg");
-	private Texture2D Idle_Texture = GD.Load<Texture2D>("res://Sprites/Player-Ship.svg");
-	private GpuParticles2D Particles;
-	private Timer Attack_Timer;
 	private bool free_cam = false;
 	private Vector2 spawnpoint;
 	private Timer Rocket_Timer;
 	private bool _is_input_available = true;
 	
-	public int max_health = 5;
-	public int health = 5;
-	public Vector2 direction;
-	public Vector2 spawnpoint;
 	public Planet planet;
 	
 	public override void _Ready()

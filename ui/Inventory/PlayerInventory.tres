@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Inventory" load_steps=27 format=3 uid="uid://cd7ry24bobjas"]
+[gd_resource type="Resource" load_steps=27 format=3 uid="uid://cd7ry24bobjas"]
 
 [ext_resource type="Script" uid="uid://dmsase7kdokgg" path="res://ui/Inventory/Inventory.cs" id="2_0cr0v"]
 [ext_resource type="Script" uid="uid://calbxksu150dn" path="res://ui/Inventory/ItemInSlot.cs" id="2_ipnhx"]

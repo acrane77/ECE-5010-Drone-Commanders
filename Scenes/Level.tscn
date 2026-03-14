@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="10_b10nm"]
 [ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="10_esopp"]
 
-[node name="Node2D2" type="Node2D"]
+[node name="Node2D" type="Node2D"]
 script = ExtResource("1_fuudy")
 
 [node name="Free_Cam" type="Camera2D" parent="." node_paths=PackedStringArray("Player_Body")]
@@ -23,11 +23,13 @@ Player_Body = NodePath("../Player_Body")
 
 [node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
 position = Vector2(-1500, 0)
+inventory = null
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]
-position = Vector2(600, 0)
+position = Vector2(-1390, -4)
 
 [node name="Minimap_Layer" parent="." instance=ExtResource("7_ienac")]
+visible = false
 
 [node name="Sun" parent="." instance=ExtResource("8_5rrr5")]
 
