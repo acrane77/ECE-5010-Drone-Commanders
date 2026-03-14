@@ -1,0 +1,84 @@
+[gd_scene load_steps=9 format=3 uid="uid://cc7er2to6lkb3"]
+
+[ext_resource type="Script" uid="uid://omx55mbjtvog" path="res://Scripts/Minimap.cs" id="1_hgc08"]
+[ext_resource type="Texture2D" uid="uid://bkjh58p7ngg7n" path="res://Sprites/Minimap_Player.png" id="2_e31il"]
+[ext_resource type="Texture2D" uid="uid://b8xtords2oreo" path="res://Sprites/Minimap_Background.png" id="3_ffnkt"]
+[ext_resource type="Texture2D" uid="uid://be8m3ic1tvgoj" path="res://Sprites/Minimap_Drone.png" id="4_ffnkt"]
+[ext_resource type="Texture2D" uid="uid://cllt6k7jo4dsy" path="res://Sprites/Minimap_Enemy.png" id="5_10evq"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5rrr5"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.030375125, 0.4083902, 0.5274462, 1)
+
+[sub_resource type="Gradient" id="Gradient_5ixxa"]
+offsets = PackedFloat32Array(0.17333333, 0.35666665, 0.5466667)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.7529412, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ffnkt"]
+gradient = SubResource("Gradient_5ixxa")
+width = 400
+height = 400
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+
+[node name="Minimap_Layer" type="CanvasLayer"]
+
+[node name="PanelContainer2" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -670.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 670.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_5rrr5")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="PanelContainer2"]
+layout_mode = 2
+
+[node name="SubViewport" type="SubViewport" parent="PanelContainer2/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(650, 650)
+render_target_update_mode = 4
+
+[node name="Minimap_Camera" type="Camera2D" parent="PanelContainer2/SubViewportContainer/SubViewport"]
+script = ExtResource("1_hgc08")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="PanelContainer2/SubViewportContainer/SubViewport/Minimap_Camera"]
+color = Color(0, 0, 0, 1)
+
+[node name="Minimap_Player" type="Sprite2D" parent="PanelContainer2/SubViewportContainer/SubViewport/Minimap_Camera"]
+scale = Vector2(4, 4)
+texture = ExtResource("2_e31il")
+
+[node name="Light" type="PointLight2D" parent="PanelContainer2/SubViewportContainer/SubViewport/Minimap_Camera/Minimap_Player"]
+z_index = 1
+blend_mode = 2
+texture = SubResource("GradientTexture2D_ffnkt")
+texture_scale = 1.25
+
+[node name="Minimap_Drone" type="Sprite2D" parent="PanelContainer2/SubViewportContainer/SubViewport/Minimap_Camera"]
+visible = false
+scale = Vector2(4, 4)
+texture = ExtResource("4_ffnkt")
+
+[node name="Light" type="PointLight2D" parent="PanelContainer2/SubViewportContainer/SubViewport/Minimap_Camera/Minimap_Drone"]
+z_index = 1
+blend_mode = 2
+texture = SubResource("GradientTexture2D_ffnkt")
+texture_scale = 1.25
+
+[node name="Minimap_Enemy" type="Sprite2D" parent="PanelContainer2/SubViewportContainer/SubViewport/Minimap_Camera"]
+visible = false
+scale = Vector2(4, 4)
+texture = ExtResource("5_10evq")
+
+[node name="Minimap_Background" type="Sprite2D" parent="PanelContainer2/SubViewportContainer/SubViewport/Minimap_Camera"]
+z_index = -5
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("3_ffnkt")
