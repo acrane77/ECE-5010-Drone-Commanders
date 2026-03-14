@@ -1,0 +1,1 @@
+# Project -> Project Settings -> Export (Advanced Settings) -> Filters to export non-resource files/folders -> enter "*.wasm"

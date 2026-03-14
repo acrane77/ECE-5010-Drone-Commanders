@@ -15,6 +15,7 @@ layer = 2
 
 [node name="DroneHUD" type="Control" parent="."]
 layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
@@ -99,7 +100,7 @@ layout_mode = 2
 text = "Save
 "
 
-[node name="RunScript" type="Button" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer"]
+[node name="CodeRun" type="Button" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer"]
 custom_minimum_size = Vector2(71, 0)
 layout_mode = 2
 text = "Run"

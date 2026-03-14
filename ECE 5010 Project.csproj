@@ -5,4 +5,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>ECE5010Project</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Wasmtime" Version="34.0.2" />
+  </ItemGroup>
 </Project>

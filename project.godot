@@ -15,13 +15,13 @@ run/main_scene="uid://bxpakruh22wlp"
 config/features=PackedStringArray("4.5", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
-[display]
-
-window/size/mode=3
-
 [autoload]
 
 GlobalEvents="*res://Scripts/GlobalEvents.cs"
+
+[display]
+
+window/size/mode=3
 
 [dotnet]
 
