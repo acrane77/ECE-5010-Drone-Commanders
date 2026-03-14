@@ -13,7 +13,7 @@ public partial class Inventory : Resource
 	public delegate void UpdateEventHandler();
 	
 	public void insert(InventoryItem inv_item) {
-		
+
 		ItemInSlot found_slot = null;
 		
 		foreach (var slot in slots) {

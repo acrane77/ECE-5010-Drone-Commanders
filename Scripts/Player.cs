@@ -50,7 +50,7 @@ public partial class Player : MoveableBody
 		}
 		
 		if (@event.IsActionPressed("test_add_item")) {
-			var test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/DummyItem.tres");
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/DummyItem.tres");
 			sendItemToInventory(test_item);
 		}
 		

@@ -7,6 +7,7 @@ public partial class InventoryUi : Control
 	private InventorySlot[] _slots;
 	
 	private void _updateSlots() {
+		GD.Print("Update Slots");
 		for (int i = 0; i < _slots.Length; i++) {
 			_slots[i].update(_inventory.slots[i]);
 		}
@@ -25,7 +26,7 @@ public partial class InventoryUi : Control
 		_inventory = GD.Load<Inventory>("res://ui/Inventory/PlayerInventory.tres");
 		
 		// Get all child nodes of GridContainer and put them in the array
-		_slots = GetNode<GridContainer>("NinePatchRect/GridContainer")
+		_slots = GetNode<GridContainer>("CenterContainer/VBoxContainer/NinePatchRect/GridContainer")
 			.GetChildren()
 			.Cast<InventorySlot>()
 			.ToArray();
