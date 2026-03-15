@@ -49,11 +49,16 @@ public partial class Player : MoveableBody
 			return;
 		}
 		
-		if (@event.IsActionPressed("test_add_item")) {
-			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/DummyItem.tres");
+		if (@event.IsActionPressed("test_add_iron")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Iron.tres");
+			sendItemToInventory(test_item);
+		} else if (@event.IsActionPressed("test_add_water")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Liquids/Water.tres");
+			sendItemToInventory(test_item);
+		} else if (@event.IsActionPressed("test_add_hydrogen")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Gases/Hydrogen.tres");
 			sendItemToInventory(test_item);
 		}
-		
 	}
 	
 	public override void _PhysicsProcess(double delta)

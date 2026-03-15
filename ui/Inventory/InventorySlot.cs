@@ -5,6 +5,38 @@ public partial class InventorySlot : Panel
 {
 	private TextureRect _item_texture;
 	private Label _amount_text;
+	private ColorRect _highlight;
+	
+	// Called when the node enters the scene tree for the first time.
+	public override void _Ready()
+	{
+		_item_texture = GetNode<TextureRect>("MarginContainer/ItemTexture");
+		_amount_text = GetNode<Label>("AmountText");
+		_highlight = GetNode<ColorRect>("Highlight");
+		
+		// Ensure this is called AFTER _amount_text is initialized.
+		_labelInit();
+		
+		MouseEntered += _makeHighlightVisible;
+		MouseExited += _makeHighlightNotVisible;
+	}
+	
+	private void _labelInit() {
+		double height = GetParent<Control>().Size.Y;
+		
+		var settings = new LabelSettings();
+		settings.FontSize = (int)(height * 0.035f);
+		
+		_amount_text.LabelSettings = settings;
+	}
+	
+	private void _makeHighlightVisible() {
+		_highlight.Visible = true;
+	}
+	
+	private void _makeHighlightNotVisible() {
+		_highlight.Visible = false;
+	}
 	
 	public void update(ItemInSlot slot) {
 		
@@ -20,27 +52,20 @@ public partial class InventorySlot : Panel
 		
 	}
 	
-	private void _labelInit() {
-		double height = GetParent<Control>().Size.Y;
-		
-		var settings = new LabelSettings();
-		settings.FontSize = (int)(height * 0.03f);
-		
-		_amount_text.LabelSettings = settings;
+	public override void _GuiInput(InputEvent @event)
+	{
+		if (@event is InputEventMouseButton mouseButtonEvent) {
+			if (mouseButtonEvent.Pressed) {
+				if (mouseButtonEvent.ButtonIndex == MouseButton.Left) {
+					// Left click
+				}
+				else if (mouseButtonEvent.ButtonIndex == MouseButton.Right) {
+					// Right click
+				}
+			}
+		}
 	}
 	
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-		_item_texture = GetNode<TextureRect>("MarginContainer/ItemTexture");
-		_amount_text = GetNode<Label>("Label");
-		
-		// Ensure this is called AFTER _amount_text is initialized.
-		_labelInit();
-	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
+
 }

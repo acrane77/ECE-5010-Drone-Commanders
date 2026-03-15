@@ -7,7 +7,6 @@ public partial class InventoryUi : Control
 	private InventorySlot[] _slots;
 	
 	private void _updateSlots() {
-		GD.Print("Update Slots");
 		for (int i = 0; i < _slots.Length; i++) {
 			_slots[i].update(_inventory.slots[i]);
 		}

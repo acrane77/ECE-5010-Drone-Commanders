@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="InventoryItem" load_steps=3 format=3 uid="uid://eryvkcgqjtbv"]
+
+[ext_resource type="Script" uid="uid://dyob8258l42hb" path="res://ui/Inventory/InventoryItem.cs" id="1_24q5h"]
+[ext_resource type="Texture2D" uid="uid://bxujrd4mqj7a6" path="res://Sprites/Items/Gases/Argon.png" id="2_uffjl"]
+
+[resource]
+script = ExtResource("1_24q5h")
+name = "Argon"
+sprite = ExtResource("2_uffjl")
+metadata/_custom_type_script = "uid://dyob8258l42hb"
