@@ -6,6 +6,7 @@ public partial class InventorySlot : Panel
 	private TextureRect _item_texture;
 	private Label _amount_text;
 	private ColorRect _highlight;
+	private ItemInSlot _current_slot_data;
 	
 	private string _name = "";
 	
@@ -45,7 +46,7 @@ public partial class InventorySlot : Panel
 	}
 	
 	private void _displayTooltip() {
-		if (_name == "") {
+		if (_name == "" || GlobalHand.Instance.isHolding()) {
 			return;
 		}
 		
@@ -57,8 +58,9 @@ public partial class InventorySlot : Panel
 	}
 	
 	public void update(ItemInSlot slot) {
+		_current_slot_data = slot;
 		
-		if (slot == null) {
+		if (slot == null || slot.item == null) {
 			_item_texture.Visible = false;
 			_amount_text.Visible = false;
 			_name = "";
@@ -72,20 +74,16 @@ public partial class InventorySlot : Panel
 		
 	}
 	
-	public override void _GuiInput(InputEvent @event)
-	{
+	public override void _GuiInput(InputEvent @event) {
 		if (@event is InputEventMouseButton mouseButtonEvent) {
 			if (mouseButtonEvent.Pressed) {
 				if (mouseButtonEvent.ButtonIndex == MouseButton.Left) {
-					// Left click
-				}
-				else if (mouseButtonEvent.ButtonIndex == MouseButton.Right) {
-					// Right click
+					_hideTooltip();
+					_current_slot_data = GlobalHand.Instance.swap(_current_slot_data, _item_texture.Size);
+					update(_current_slot_data);
+				} else if (mouseButtonEvent.ButtonIndex == MouseButton.Right) {
 				}
 			}
 		}
 	}
-	
-
-
 }
