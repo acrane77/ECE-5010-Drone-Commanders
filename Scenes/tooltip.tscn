@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3 uid="uid://dgay0ed6ftg7d"]
+
+[ext_resource type="Script" uid="uid://cjhxgylwac1cd" path="res://Scripts/TooltipSystem.cs" id="1_ogi1g"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ogi1g"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_ogi1g"]
+font_size = 20
+
+[node name="Tooltip" type="CanvasLayer"]
+script = ExtResource("1_ogi1g")
+
+[node name="TooltipContainer" type="PanelContainer" parent="."]
+offset_right = 40.0
+offset_bottom = 40.0
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ogi1g")
+
+[node name="Label" type="Label" parent="TooltipContainer"]
+layout_mode = 2
+size_flags_vertical = 1
+label_settings = SubResource("LabelSettings_ogi1g")
+horizontal_alignment = 1
+vertical_alignment = 1

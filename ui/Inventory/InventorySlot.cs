@@ -7,6 +7,8 @@ public partial class InventorySlot : Panel
 	private Label _amount_text;
 	private ColorRect _highlight;
 	
+	private string _name = "";
+	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -19,6 +21,10 @@ public partial class InventorySlot : Panel
 		
 		MouseEntered += _makeHighlightVisible;
 		MouseExited += _makeHighlightNotVisible;
+		
+		MouseEntered += _displayTooltip;
+		MouseExited += _hideTooltip;
+		
 	}
 	
 	private void _labelInit() {
@@ -38,12 +44,26 @@ public partial class InventorySlot : Panel
 		_highlight.Visible = false;
 	}
 	
+	private void _displayTooltip() {
+		if (_name == "") {
+			return;
+		}
+		
+		TooltipSystem.Instance.ShowTooltip(_name, GetGlobalMousePosition());
+	}
+	
+	private void _hideTooltip() {
+		TooltipSystem.Instance.HideTooltip();
+	}
+	
 	public void update(ItemInSlot slot) {
 		
 		if (slot == null) {
 			_item_texture.Visible = false;
 			_amount_text.Visible = false;
+			_name = "";
 		} else {
+			_name = slot.item.name;
 			_item_texture.Visible = true;
 			_item_texture.SetTexture(slot.item.sprite);
 			_amount_text.Visible = true;

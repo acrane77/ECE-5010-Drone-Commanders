@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 GlobalEvents="*res://Scripts/GlobalEvents.cs"
+Tooltip="*res://Scenes/tooltip.tscn"
 
 [display]
 
