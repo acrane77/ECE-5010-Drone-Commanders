@@ -29,11 +29,6 @@ window/size/mode=2
 window/stretch/mode="canvas_items"
 window/canvas_textures/default_texture_filter=0
 
-[display]
-
-window/size/viewport_width=2560
-window/size/viewport_height=1440
-
 [dotnet]
 
 project/assembly_name="ECE 5010 Project"
