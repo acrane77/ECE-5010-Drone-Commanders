@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ECE 5010 Project"
-run/main_scene="uid://bxpakruh22wlp"
+run/main_scene="uid://uec11dem0h1r"
 config/features=PackedStringArray("4.5", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -28,6 +28,11 @@ window/size/viewport_height=1080
 window/size/mode=2
 window/stretch/mode="canvas_items"
 window/canvas_textures/default_texture_filter=0
+
+[display]
+
+window/size/viewport_width=2560
+window/size/viewport_height=1440
 
 [dotnet]
 

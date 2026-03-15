@@ -12,3 +12,7 @@ godot-git-plugin/
 interpreter/parser.cpp
 interpreter/from_chars.hpp
 addons/.DS_Store
+
+c_interpreter.so
+c_interpreter.dll
+c_interpreter.dylib

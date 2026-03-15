@@ -4,34 +4,46 @@
 #include <vector>
 #include <variant>
 
-// Declare WASM imports that Godot will provide
-extern "C" {
-    int host_mine(int target_id);
-    int host_scan(int target_type, float radius);
+class Interpreter;
+
+extern int (*host_mine_ptr)(int);
+extern int (*host_scan_ptr)(int, float);
+
+// Safely extract an integer from CValue
+inline int getIntSafe(const CValue& val) {
+    if (std::holds_alternative<int>(val)) return std::get<int>(val);
+    if (std::holds_alternative<float>(val)) return static_cast<int>(std::get<float>(val));
+    return 0; 
+}
+
+// Safely extract a float from CValue 
+inline float getFloatSafe(const CValue& val) {
+    if (std::holds_alternative<float>(val)) return std::get<float>(val);
+    if (std::holds_alternative<int>(val)) return static_cast<float>(std::get<int>(val));
+    return 0.0f; 
 }
 
 // Defines ship function mine(Asteroid asteroid);
 class NativeMineFunction : public Callable {
     public:
-        int arity() override { return 1; } // Expected 1 argument: target_id
+        int arity() override { return 1; } 
 
         CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override {
-            int targetID = std::get<int>(args[0]); // Extract integer argument from CValue
-
-            return host_mine(targetID); // Call Godot and return result to script
+            int targetID = getIntSafe(args[0]); 
+            return host_mine_ptr(targetID); 
         }
 };
 
 // Defines ship function scan(Ship ship, float radius);
 class NativeScanFunction : public Callable {
     public:
-        int arity() override { return 2; } // Expected 2 arguments: type and radius
+        int arity() override { return 2; } 
 
         CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override {
-            int type = std::get<int>(args[0]); // get values from CValue
-            float radius = std::get<float>(args[1]);
+            int type = getIntSafe(args[0]); 
+            float radius = getFloatSafe(args[1]); 
 
-            return host_scan(type, radius); // Return WASM function
+            return host_scan_ptr(type, radius); 
         }
 };
 

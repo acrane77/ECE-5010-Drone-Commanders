@@ -1,7 +1,16 @@
 #pragma once
 #include <vector>
 #include <string>
-#include "interpreter.hpp"
+#include <string_view>
+#include <memory>        
+#include <unordered_map> 
+#include "token.hpp"
+#include "expr.hpp"
+
+class Interpreter; 
+class Environment;
+class Function;
+class Struct;
 
 // Base class for any callable entity in the language (functions)
 class Callable {

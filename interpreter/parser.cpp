@@ -55,7 +55,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
     std::optional<Expr> arraySize = std::nullopt;
 
     // Check if the varDec is an array
-    if (match({TokenType::OPEN_SQ_BRACE})) {
+    if (match(TokenType::OPEN_SQ_BRACE)) {
         isArray = true;
         
         if (!check(TokenType::CLOSE_SQ_BRACE)) {
@@ -66,7 +66,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
 
     // Check for initializer 
     std::optional<Expr> initializer = std::nullopt;
-    if (match({TokenType::EQUAL})) {
+    if (match(TokenType::EQUAL)) {
         initializer = assignment();
     }
 
@@ -377,7 +377,9 @@ Expr Parser::assignment() {
             case TokenType::MUL_EQUALS: op.type = TokenType::STAR; op.length = 1; break;
             case TokenType::DIV_EQUALS: op.type = TokenType::SLASH; op.length = 1; break;
             case TokenType::MOD_EQUALS: op.type = TokenType::PERCENT; op.length = 1; break;
+            default: break;
         }
+        
 
         // Variable compound assignment (a += 1)
         if (std::holds_alternative<Variable>(expr)) {
@@ -600,14 +602,15 @@ Expr Parser::primary() {
     // Float literal
     if (match(TokenType::FLOAT_LITERAL)) {
         std::string_view lexeme = getLexeme(previous());
-        float value = 0.0f;
 
-        // Parse numbers until 'f' suffix or end of numbers
-        auto [ptr, ec] = std::from_chars(lexeme.data(), lexeme.data() + lexeme.size(), value);
-
-        if (ec == std::errc()) return Literal(value);
-
-        throw error(previous(), "Invalid float literal.");
+        try {
+            // String to float
+            float value = std::stof(std::string(lexeme));
+            return Literal(value);
+        }
+        catch (std::exception& e) {
+            throw error(previous(), "Invalid float literal.");
+        }
     }
 
     // String literals
@@ -705,6 +708,7 @@ void Parser::synchronize() {
             case TokenType::STRING :
             case TokenType::VOID :
                 return;
+            default: break;
         }
 
         advance();
