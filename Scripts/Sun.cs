@@ -8,7 +8,6 @@ public partial class Sun : Area2D
 	public override void _Ready()
 	{
 		Sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
-		Sprite.Play("default");
 		this.BodyEntered += on_entity_entered;
 	}
 	

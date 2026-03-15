@@ -30,18 +30,14 @@ public partial class DroneCodeWindow : Window
 		GlobalEvents.Instance.is_player_input_available = !Visible;
 	}
 	
-	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		// Get relevant nodes
-		_code_save_button = GetNode<Button>("MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer/CodeSave");
-		_code_run_button = GetNode<Button>("MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer/CodeRun");
-		_code_editor = GetNode<CodeEdit>("MarginContainer/VBoxContainer/CodePanel/CodeEditor");
+		_code_save_button = GetNode<Button>("%CodeSave"); 
+		_code_run_button = GetNode<Button>("%CodeRun");
+		_code_editor = GetNode<CodeEdit>("%CodeEditor");
 		
 		_code_save_button.Pressed += _WhenCodeSaveButtonPressed;
 		_code_run_button.Pressed += _WhenCodeRunButtonPressed;
-		
-		VisibilityChanged += _OnVisibilityChanged;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

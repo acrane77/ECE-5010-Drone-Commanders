@@ -1,168 +1,205 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using Wasmtime;
+using System.Runtime.InteropServices;
+using System.Reflection;
 
 public enum DroneState { Idle, Mining, Moving }
 
 public partial class Drone : MoveableBody
 {
-    public Planet planet;
-    public Minimap minimap;
-    private bool move = false;
+	public Planet planet;
+	public Minimap minimap;
+	private bool move = false;
 
-    // --- State & Selection Data ---
-    public bool IsSelected = false;
-    public DroneState CurrentState = DroneState.Idle;
-    public Node2D CurrentTarget = null;
-    
-    // --- Scan/Mining Upgrades Data ---
-    public float ScanRadius = 500.0f;
-    public float MineRange = 100.0f;
-    public List<Node2D> LastScanResults = new List<Node2D>();
+	public bool IsSelected = false;
+	public DroneState CurrentState = DroneState.Idle;
+	public Node2D CurrentTarget = null;
+	
+	public float ScanRadius = 500.0f;
+	public float MineRange = 100.0f;
+	public List<Node2D> LastScanResults = new List<Node2D>();
 
-    // --- Wasmtime Engines ---
-    private Wasmtime.Engine _wasmEngine;
-    private Module _wasmModule;
-    private Store _wasmStore;
-    private Linker _wasmLinker;
-    private Instance _wasmInstance;
-    private Memory _wasmMemory;
-    private bool _isScriptLoaded = false;
-    
-    public override void _Ready()
-    {
-        base._Ready();
-        AddToGroup("drones");
-        
-        minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
-        if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
+	private bool _isScriptLoaded = false;
+	
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate int MineDelegate(int targetId);
 
-        InputPickable = true;
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate int ScanDelegate(int targetType, float radius);
 
-        InitializeWasm();
-    }
+	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
+	public static extern void init_callbacks(MineDelegate mine, ScanDelegate scan);
 
-    private void InitializeWasm()
-    {
-        try {
-            _wasmEngine = new Wasmtime.Engine();
-            // IMPORTANT: Replace with the actual path to your compiled .wasm file
-            _wasmModule = Module.FromFile(_wasmEngine, "res://wasm/c_interpreter.wasm");
-            _wasmStore = new Store(_wasmEngine);
-            _wasmLinker = new Linker(_wasmEngine);
+	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+	public static extern bool load(string sourceString);
 
-            // Bind our C# methods using the Binder
-            var binder = new DroneScriptBinder(this);
-            binder.BindDroneMethods(_wasmLinker, _wasmStore);
+	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
+	public static extern bool tick(float delta);
 
-            // Instantiate!
-            _wasmInstance = _wasmLinker.Instantiate(_wasmStore, _wasmModule);
-            _wasmMemory = _wasmInstance.GetMemory("memory");
-        } 
-        catch (Exception e) {
-            GD.PrintErr($"[{Name}] Failed to initialize Wasmtime: {e.Message}");
-        }
-    }
-    
-    public void Deselect() 
-    {
-        IsSelected = false;
-    }
+	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
+	public static extern IntPtr getError();
 
-    public void ReceiveScriptBroadcast(string code)
-    {
-        if (!IsSelected) return; // Ignore if we aren't the selected drone!
+	// Keep references to delegates so C# doesnt delete them
+	private MineDelegate _mineCallback;
+	private ScanDelegate _scanCallback;
+	
+	// This static constructor runs once the moment the Drone script loads in the game
+	static Drone()
+	{
+		NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), ResolveLibrary);
+	}
 
-        var allocString = _wasmInstance.GetFunction<int, int>("allocString");
-        var loadScript = _wasmInstance.GetFunction<int, int>("load");
-        var getError = _wasmInstance.GetFunction<int>("getError");
+	private static IntPtr ResolveLibrary(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
+	{
+		if (libraryName == "c_interpreter")
+		{
+			// Determine the correct file extension for whoever is running the game
+			string fileName = "c_interpreter.so"; 
+			if (OperatingSystem.IsWindows()) fileName = "c_interpreter.dll";
+			else if (OperatingSystem.IsMacOS()) fileName = "c_interpreter.dylib";
 
-        if (allocString == null || loadScript == null) return;
+			// convert "res://" into a dynamic absolute path
+			string absolutePath = ProjectSettings.GlobalizePath($"res://{fileName}");
 
-        // Using Wasmtime 34.0.2 clean string passing!
-        int byteLength = System.Text.Encoding.UTF8.GetByteCount(code);
-        int ptr = allocString(byteLength + 1);
-        
-        _wasmMemory.WriteString(ptr, code + "\0"); 
-        
-        int success = loadScript(ptr);
+			if (NativeLibrary.TryLoad(absolutePath, out IntPtr handle))
+			{
+				return handle;
+			}
+		}
+		
+		return IntPtr.Zero;
+	}
+	
+	public override void _Ready()
+	{
+		base._Ready();
+		AddToGroup("drones");
+		
+		minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
+		if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
 
-        if (success == 0) {
-            int errorPtr = getError();
-            string errorMessage = _wasmMemory.ReadNullTerminatedString(errorPtr);
-            GD.PrintErr($"[{Name}] Script Load Error: {errorMessage}");
-            _isScriptLoaded = false;
-        } else {
-            GD.Print($"[{Name}] Script loaded successfully!");
-            _isScriptLoaded = true;
-        }
-    }
+		InputPickable = true;
 
-    public void StartMining(Node2D target)
-    {
-        CurrentTarget = target;
-        CurrentState = DroneState.Mining;
-    }
-    
-    public override void _PhysicsProcess(double delta)
-    {
-        base._PhysicsProcess(delta);
-        
-        // 1. WASM TICK LOOP
-        if (_isScriptLoaded) 
-        {
-            var tickScript = _wasmInstance.GetFunction<float, int>("tick");
-            if (tickScript != null) {
-                int success = tickScript((float)delta);
-                if (success == 0) {
-                    var getError = _wasmInstance.GetFunction<int>("getError");
-                    string errorMessage = _wasmMemory.ReadNullTerminatedString(getError());
-                    GD.PrintErr($"[{Name}] Runtime Error: {errorMessage}");
-                    _isScriptLoaded = false; // Stop executing on crash
-                }
-            }
-        }
+		// Initialize Native C++ Callbacks
+		_mineCallback = HostMine;
+		_scanCallback = HostScan;
+		init_callbacks(_mineCallback, _scanCallback);
+	}
 
-        if (CurrentState == DroneState.Mining && CurrentTarget != null) 
-        {
-            if (GlobalPosition.DistanceTo(CurrentTarget.GlobalPosition) <= MineRange) {
-                // Assuming Asteroids have a TakeDamage method or similar:
-                // if (CurrentTarget is Asteroid ast) ast.TakeDamage(10 * (float)delta);
-                GD.Print($"[{Name}] Mining {CurrentTarget.Name}...");
-            } else {
-                CurrentState = DroneState.Idle;
-                CurrentTarget = null;
-                GD.Print($"[{Name}] Mining target out of range. Idling.");
-            }
-        }
+	public void ReceiveScriptBroadcast(string code)
+	{
+		if (!IsSelected) return; 
 
-        Vector2 velocity = Velocity;
-        if (velocity.Length() > 200.0f) velocity = velocity.Normalized() * 200.0f;
-        if (!move) velocity = Vector2.Zero;
-        
-        Velocity = MaxVelocity(velocity);
-        MoveAndSlide();
-    }
-    
-    public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx) {
-        if (@event is InputEventMouseButton mouseEvent) {
-            if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed) {
-                
-                // Deselect all others, select this one
-                GetTree().CallGroup("drones", "Deselect");
-                IsSelected = true;
-                
-                GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneClicked);
-            }
-        }
-    }
+		// Load the script natively
+		bool success = load(code);
+		
+		if (!success) {
+			// read the C++ error string from memory
+			string error = Marshal.PtrToStringAnsi(getError());
+			GD.PrintErr($"[{Name}] C++ Load Error: {error}");
+			_isScriptLoaded = false;
+		} else {
+			GD.Print($"[{Name}] Script loaded natively!");
+			_isScriptLoaded = true;
+		}
+	}
 
-    protected override void Die()
-    {
-        if (minimap != null) minimap.Delete_Body(this);
-        _wasmEngine?.Dispose();
-        _wasmStore?.Dispose();
-        QueueFree();
-    }
+	public override void _PhysicsProcess(double delta)
+	{
+		// Tick the native C++ script
+		if (_isScriptLoaded) 
+		{
+			bool success = tick((float)delta);
+			if (!success) {
+				string error = Marshal.PtrToStringAnsi(getError());
+				GD.PrintErr($"[{Name}] C++ Runtime Error: {error}");
+				_isScriptLoaded = false; 
+			}
+		}
+
+		if (CurrentState == DroneState.Mining && CurrentTarget != null) 
+		{
+			if (GlobalPosition.DistanceTo(CurrentTarget.GlobalPosition) <= MineRange) {
+				GD.Print($"[{Name}] Mining {CurrentTarget.Name}...");
+			} else {
+				CurrentState = DroneState.Idle;
+				CurrentTarget = null;
+				GD.Print($"[{Name}] Mining target out of range. Idling.");
+			}
+		}
+
+		Vector2 velocity = Velocity;
+		if (velocity.Length() > 200.0f) velocity = velocity.Normalized() * 200.0f;
+		if (!move) velocity = Vector2.Zero;
+		
+		Velocity = MaxVelocity(velocity);
+		MoveAndSlide();
+	}
+
+	private int HostMine(int targetId) 
+	{
+		MineTarget(targetId);
+		return 1; 
+	}
+
+	private int HostScan(int targetType, float radius) 
+	{
+		return Scan(targetType, radius);
+	}
+
+	public int Scan(int targetType, float radius)
+	{	
+		// TODO: add droneScan functionality
+		LastScanResults.Clear();
+		string groupName = targetType == 1 ? "asteroids" : "enemies";
+		var nodes = GetTree().GetNodesInGroup(groupName);
+		
+		foreach (Node node in nodes)
+		{
+			if (node is Node2D node2d)
+			{
+				float distance = GlobalPosition.DistanceTo(node2d.GlobalPosition);
+				if (distance <= radius)
+				{
+					LastScanResults.Add(node2d);
+				}
+			}
+		}
+
+		GD.Print($"[{Name}] SCAN: Found {LastScanResults.Count} objects of type {targetType}.");
+		return LastScanResults.Count;
+	}
+
+	public void MineTarget(int index)
+	{
+		if (index >= 0 && index < LastScanResults.Count)
+		{
+			Node2D target = LastScanResults[index];
+			GD.Print($"[{Name}] MINE: Accepted command to mine {target.Name}!");
+			
+			// TODO: Define droneMine or implement here
+			// droneMine(target); 
+			CurrentState = DroneState.Mining;
+			CurrentTarget = target;
+		}
+		else
+		{
+			GD.PrintErr($"[{Name}] MINE: Invalid target index {index}.");
+		}
+	}
+
+	public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx) {
+		if (@event is InputEventMouseButton mouseEvent) {
+			if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed) {
+				GetTree().CallGroup("drones", "Deselect");
+				IsSelected = true;
+				GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneClicked);
+			}
+		}
+	}
+	
+	public void Deselect() {
+		IsSelected = false;
+	}
 }

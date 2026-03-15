@@ -5,7 +5,11 @@
 #include <memory>
 #include <exception>
 
-#define WASM extern "C" __attribute__((visibility("default"))) __attribute__((used))
+#if defined(_MSC_VER)
+    #define EXPORT extern "C" __declspec(dllexport)
+#else
+    #define EXPORT extern "C" __attribute__((visibility("default")))
+#endif
 
 std::string source;
 std::vector<Token> tokens;
@@ -13,19 +17,27 @@ std::vector<std::unique_ptr<Statement>> ast;
 std::unique_ptr<Interpreter> interpreter = nullptr;
 std::string lastError = "";
 
-WASM char* allocString(int length) {
+int (*host_mine_ptr)(int) = nullptr;
+int (*host_scan_ptr)(int, float) = nullptr;
+
+EXPORT void init_callbacks(int (*mine_cb)(int), int (*scan_cb)(int, float)) {
+    host_mine_ptr = mine_cb;
+    host_scan_ptr = scan_cb;
+}
+
+EXPORT char* allocString(int length) {
     return new char[length + 1];
 }
 
-WASM void freeString(char* str) {
+EXPORT void freeString(char* str) {
     delete[] str;
 }
 
-WASM const char* getError() {
+EXPORT const char* getError() {
     return lastError.c_str();
 }
 
-WASM bool load(const char* sourceString) {
+EXPORT bool load(const char* sourceString) {
     try {
         lastError = "";
         source = std::string(sourceString);
@@ -60,7 +72,7 @@ WASM bool load(const char* sourceString) {
     }
 }
 
-WASM bool tick(float delta) {
+EXPORT bool tick(float delta) {
     if (!interpreter) {
         lastError = "No entry point found. Please include a main() function.";
         return false;
