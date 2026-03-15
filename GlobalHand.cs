@@ -3,8 +3,8 @@ using System;
 
 public partial class GlobalHand : CanvasLayer
 {
-	private ItemInSlot _heldStack;
-	private Label _countLabel;
+	private ItemInSlot _held_stack;
+	private Label _count_label;
 	private TextureRect _icon;
 
 	public static GlobalHand Instance {get; private set;}
@@ -12,21 +12,21 @@ public partial class GlobalHand : CanvasLayer
 	public override void _Ready() {
 		Instance = this;
 		_icon = GetNode<TextureRect>("TextureRect");
-		_countLabel = GetNode<Label>("TextureRect/Label");
+		_count_label = GetNode<Label>("TextureRect/Label");
 		
 		_updateVisuals();
 	}
 	
 	public override void _Process(double delta) {
-		if (_heldStack != null) {
+		if (_held_stack != null) {
 			_icon.GlobalPosition = GetViewport().GetMousePosition() - (_icon.Size/2);
 		}
 	}
 	
 	private void _updateVisuals() {
-		if (_heldStack?.item != null) {
-			_icon.Texture = _heldStack.item.sprite; // Assuming InventoryItem has an Icon
-			_countLabel.Text = _heldStack.amount.ToString();
+		if (_held_stack?.item != null) {
+			_icon.Texture = _held_stack.item.sprite;
+			_count_label.Text = _held_stack.amount.ToString();
 			_icon.Visible = true;
 		} else {
 			_icon.Visible = false;
@@ -37,8 +37,8 @@ public partial class GlobalHand : CanvasLayer
 		_icon.CustomMinimumSize = icon_size;
 		_icon.Size = icon_size;
 		
-		ItemInSlot temp = _heldStack;
-		_heldStack = incoming?.Duplicate() as ItemInSlot;
+		ItemInSlot temp = _held_stack;
+		_held_stack = incoming?.Duplicate() as ItemInSlot;
 		
 		_updateVisuals();
 		
@@ -46,6 +46,17 @@ public partial class GlobalHand : CanvasLayer
 	}
 
 	public bool isHolding() {
-		return (_heldStack != null) && (_heldStack.item != null);
+		return (_held_stack != null) && (_held_stack.item != null);
+	}
+	
+	public ItemInSlot getHeldStack() {
+		return _held_stack;
+	}
+	
+	public void updateHeldStack() {
+		if (_held_stack != null && _held_stack.amount <= 0) {
+			_held_stack = null;
+		}
+		_updateVisuals();
 	}
 }

@@ -7,6 +7,7 @@ public partial class InventorySlot : Panel
 	private Label _amount_text;
 	private ColorRect _highlight;
 	private ItemInSlot _current_slot_data;
+	private const int MAX_STACK_SIZE = 256;
 	
 	private int _index_in_array;
 	private string _name = "";
@@ -88,13 +89,37 @@ public partial class InventorySlot : Panel
 				if (mouseButtonEvent.ButtonIndex == MouseButton.Left) {
 					_hideTooltip();
 					
-					inventory.slots[_index_in_array] = GlobalHand.Instance.swap(
-						inventory.slots[_index_in_array],
-						_item_texture.Size
-					);
+					ItemInSlot held_item = GlobalHand.Instance.getHeldStack();
+					ItemInSlot current_item = inventory.slots[_index_in_array];
+					
+					// Check if both items are of the same type
+					if (held_item != null &&
+						held_item.item != null &&
+						held_item.item.name != "" &&
+						current_item != null &&
+						current_item.item != null &&
+						held_item.item.name == current_item.item.name &&
+						current_item.amount < MAX_STACK_SIZE) {
+						
+						int space_remaining = MAX_STACK_SIZE - current_item.amount;
+						int amount_to_transfer = 
+							(held_item.amount < space_remaining) ? held_item.amount : space_remaining;
+						
+						current_item.amount += amount_to_transfer;
+						held_item.amount -= amount_to_transfer;
+						
+						update(current_item);
+						GlobalHand.Instance.updateHeldStack();
+					} else {
+					
+						inventory.slots[_index_in_array] = GlobalHand.Instance.swap(
+							inventory.slots[_index_in_array],
+							_item_texture.Size
+						);
 
-					update(inventory.slots[_index_in_array]);
-					inventory.EmitSignal(Inventory.SignalName.Update);
+						update(inventory.slots[_index_in_array]);
+						inventory.EmitSignal(Inventory.SignalName.Update);
+					}
 				} else if (mouseButtonEvent.ButtonIndex == MouseButton.Right) {
 				}
 			}
