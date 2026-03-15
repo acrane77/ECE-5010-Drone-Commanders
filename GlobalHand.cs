@@ -46,6 +46,6 @@ public partial class GlobalHand : CanvasLayer
 	}
 
 	public bool isHolding() {
-		return (_heldStack != null);
+		return (_heldStack != null) && (_heldStack.item != null);
 	}
 }
