@@ -8,7 +8,11 @@ public partial class InventorySlot : Panel
 	private ColorRect _highlight;
 	private ItemInSlot _current_slot_data;
 	
+	private int _index_in_array;
 	private string _name = "";
+	
+	[Export]
+	public Inventory inventory;
 	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -57,6 +61,10 @@ public partial class InventorySlot : Panel
 		TooltipSystem.Instance.HideTooltip();
 	}
 	
+	public void setSlotIndex(int index) {
+		_index_in_array = index;
+	}
+	
 	public void update(ItemInSlot slot) {
 		_current_slot_data = slot;
 		
@@ -79,8 +87,14 @@ public partial class InventorySlot : Panel
 			if (mouseButtonEvent.Pressed) {
 				if (mouseButtonEvent.ButtonIndex == MouseButton.Left) {
 					_hideTooltip();
-					_current_slot_data = GlobalHand.Instance.swap(_current_slot_data, _item_texture.Size);
-					update(_current_slot_data);
+					
+					inventory.slots[_index_in_array] = GlobalHand.Instance.swap(
+						inventory.slots[_index_in_array],
+						_item_texture.Size
+					);
+
+					update(inventory.slots[_index_in_array]);
+					inventory.EmitSignal(Inventory.SignalName.Update);
 				} else if (mouseButtonEvent.ButtonIndex == MouseButton.Right) {
 				}
 			}

@@ -8,6 +8,8 @@ public partial class InventoryUi : Control
 	
 	private void _updateSlots() {
 		for (int i = 0; i < _slots.Length; i++) {
+			_slots[i].inventory = _inventory;
+			_slots[i].setSlotIndex(i);
 			_slots[i].update(_inventory.slots[i]);
 		}
 	}
