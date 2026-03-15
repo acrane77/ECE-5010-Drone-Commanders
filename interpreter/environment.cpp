@@ -62,7 +62,6 @@ CValue Environment::get(const std::string& name) {
         return enclosing->get(name);
     }
     
-    std::cerr << "Undefined variable/function: " << name << std::endl;
     throw std::runtime_error("Undefined variable or function '" + name + "'.");
 }
 

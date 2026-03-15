@@ -5,15 +5,12 @@
 #include "expr.hpp"
 #include "memory.hpp"
 #include "native.hpp"
-#include <iostream> 
 
 class RuntimeError : public std::runtime_error {
     public:
     const Token& token;
 
-    RuntimeError(const Token& token, std::string_view message) : std::runtime_error(message.data()), token(token) {
-        std::cerr << "[C++ Parser X-Ray] " << message << std::endl; 
-    }
+    RuntimeError(const Token& token, std::string_view message) : std::runtime_error(message.data()), token(token) {}
 };
 
 // Manages variable bindings and scopes during execution
