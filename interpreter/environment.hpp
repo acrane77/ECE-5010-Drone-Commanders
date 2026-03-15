@@ -6,10 +6,9 @@
 #include "memory.hpp"
 #include "native.hpp"
 
-// Custom exception thrown when an error occurs 
 class RuntimeError : public std::runtime_error {
     public:
-    const Token& token; // Token that caused the error
+    const Token& token;
 
     RuntimeError(const Token& token, std::string_view message) : std::runtime_error(message.data()), token(token) {}
 };
@@ -36,6 +35,7 @@ class Environment {
 
         // Retrieve a variable's value
         CValue get(Token name);
+        CValue get(const std::string& name);
 
         // Retrieve a variable's value (by address)
         int getAddress(Token name);

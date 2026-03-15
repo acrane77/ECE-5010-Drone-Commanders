@@ -1,49 +1,205 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Reflection;
+
+public enum DroneState { Idle, Mining, Moving }
 
 public partial class Drone : MoveableBody
 {
 	public Planet planet;
 	public Minimap minimap;
 	private bool move = false;
+
+	public bool IsSelected = false;
+	public DroneState CurrentState = DroneState.Idle;
+	public Node2D CurrentTarget = null;
+	
+	public float ScanRadius = 500.0f;
+	public float MineRange = 100.0f;
+	public List<Node2D> LastScanResults = new List<Node2D>();
+
+	private bool _isScriptLoaded = false;
+	
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate int MineDelegate(int targetId);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate int ScanDelegate(int targetType, float radius);
+
+	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
+	public static extern void init_callbacks(MineDelegate mine, ScanDelegate scan);
+
+	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+	public static extern bool load(string sourceString);
+
+	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
+	public static extern bool tick(float delta);
+
+	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
+	public static extern IntPtr getError();
+
+	// Keep references to delegates so C# doesnt delete them
+	private MineDelegate _mineCallback;
+	private ScanDelegate _scanCallback;
+	
+	// This static constructor runs once the moment the Drone script loads in the game
+	static Drone()
+	{
+		NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), ResolveLibrary);
+	}
+
+	private static IntPtr ResolveLibrary(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
+	{
+		if (libraryName == "c_interpreter")
+		{
+			// Determine the correct file extension for whoever is running the game
+			string fileName = "c_interpreter.so"; 
+			if (OperatingSystem.IsWindows()) fileName = "c_interpreter.dll";
+			else if (OperatingSystem.IsMacOS()) fileName = "c_interpreter.dylib";
+
+			// convert "res://" into a dynamic absolute path
+			string absolutePath = ProjectSettings.GlobalizePath($"res://{fileName}");
+
+			if (NativeLibrary.TryLoad(absolutePath, out IntPtr handle))
+			{
+				return handle;
+			}
+		}
+		
+		return IntPtr.Zero;
+	}
 	
 	public override void _Ready()
 	{
 		base._Ready();
-		
 		AddToGroup("drones");
 		
 		minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
 		if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
 
 		InputPickable = true;
+
+		// Initialize Native C++ Callbacks
+		_mineCallback = HostMine;
+		_scanCallback = HostScan;
+		init_callbacks(_mineCallback, _scanCallback);
 	}
-	
-	protected override void Die()
+
+	public void ReceiveScriptBroadcast(string code)
 	{
-		if (minimap != null) minimap.Delete_Body(this);
-		QueueFree();
+		if (!IsSelected) return; 
+
+		// Load the script natively
+		bool success = load(code);
+		
+		if (!success) {
+			// read the C++ error string from memory
+			string error = Marshal.PtrToStringAnsi(getError());
+			GD.PrintErr($"[{Name}] C++ Load Error: {error}");
+			_isScriptLoaded = false;
+		} else {
+			GD.Print($"[{Name}] Script loaded natively!");
+			_isScriptLoaded = true;
+		}
 	}
-	
+
 	public override void _PhysicsProcess(double delta)
 	{
-		base._PhysicsProcess(delta);
-		
+		// Tick the native C++ script
+		if (_isScriptLoaded) 
+		{
+			bool success = tick((float)delta);
+			if (!success) {
+				string error = Marshal.PtrToStringAnsi(getError());
+				GD.PrintErr($"[{Name}] C++ Runtime Error: {error}");
+				_isScriptLoaded = false; 
+			}
+		}
+
+		if (CurrentState == DroneState.Mining && CurrentTarget != null) 
+		{
+			if (GlobalPosition.DistanceTo(CurrentTarget.GlobalPosition) <= MineRange) {
+				GD.Print($"[{Name}] Mining {CurrentTarget.Name}...");
+			} else {
+				CurrentState = DroneState.Idle;
+				CurrentTarget = null;
+				GD.Print($"[{Name}] Mining target out of range. Idling.");
+			}
+		}
+
 		Vector2 velocity = Velocity;
-		float Delta = (float)delta;
-		
 		if (velocity.Length() > 200.0f) velocity = velocity.Normalized() * 200.0f;
 		if (!move) velocity = Vector2.Zero;
 		
-		Velocity = Velocity = MaxVelocity(velocity);
+		Velocity = MaxVelocity(velocity);
 		MoveAndSlide();
 	}
-	
+
+	private int HostMine(int targetId) 
+	{
+		MineTarget(targetId);
+		return 1; 
+	}
+
+	private int HostScan(int targetType, float radius) 
+	{
+		return Scan(targetType, radius);
+	}
+
+	public int Scan(int targetType, float radius)
+	{	
+		// TODO: add droneScan functionality
+		LastScanResults.Clear();
+		string groupName = targetType == 1 ? "asteroids" : "enemies";
+		var nodes = GetTree().GetNodesInGroup(groupName);
+		
+		foreach (Node node in nodes)
+		{
+			if (node is Node2D node2d)
+			{
+				float distance = GlobalPosition.DistanceTo(node2d.GlobalPosition);
+				if (distance <= radius)
+				{
+					LastScanResults.Add(node2d);
+				}
+			}
+		}
+
+		GD.Print($"[{Name}] SCAN: Found {LastScanResults.Count} objects of type {targetType}.");
+		return LastScanResults.Count;
+	}
+
+	public void MineTarget(int index)
+	{
+		if (index >= 0 && index < LastScanResults.Count)
+		{
+			Node2D target = LastScanResults[index];
+			GD.Print($"[{Name}] MINE: Accepted command to mine {target.Name}!");
+			
+			// TODO: Define droneMine or implement here
+			// droneMine(target); 
+			CurrentState = DroneState.Mining;
+			CurrentTarget = target;
+		}
+		else
+		{
+			GD.PrintErr($"[{Name}] MINE: Invalid target index {index}.");
+		}
+	}
+
 	public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx) {
 		if (@event is InputEventMouseButton mouseEvent) {
 			if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed) {
+				GetTree().CallGroup("drones", "Deselect");
+				IsSelected = true;
 				GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneClicked);
 			}
 		}
+	}
+	
+	public void Deselect() {
+		IsSelected = false;
 	}
 }

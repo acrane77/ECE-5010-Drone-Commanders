@@ -6,7 +6,8 @@ public partial class Planet : Area2D
 	public int resource = 0;
 	
 	public override void _Ready()
-	{
+	{	
+		AddToGroup("planets");
 		this.BodyEntered += on_body_entered;
 		this.BodyExited += on_body_exited;
 	}
