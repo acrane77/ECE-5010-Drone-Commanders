@@ -203,3 +203,4 @@ theme_override_colors/font_uneditable_color = Color(0.875, 0.875, 0.875, 0.5)
 theme_override_colors/caret_color = Color(0.95, 0.95, 0.95, 1)
 theme_override_fonts/font = SubResource("SystemFont_tvtyy")
 theme_override_styles/normal = SubResource("StyleBoxEmpty_li43i")
+keep_editing_on_text_submit = true
