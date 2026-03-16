@@ -28,8 +28,11 @@ public partial class Drone : MoveableBody
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public delegate int ScanDelegate(int targetType, float radius);
 
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate void PrintDelegate(string message);
+
 	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
-	public static extern void init_callbacks(MineDelegate mine, ScanDelegate scan);
+	public static extern void init_callbacks(MineDelegate mine, ScanDelegate scan, PrintDelegate print);
 
 	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
 	public static extern bool load(string sourceString);
@@ -43,6 +46,7 @@ public partial class Drone : MoveableBody
 	// Keep references to delegates so C# doesnt delete them
 	private MineDelegate _mineCallback;
 	private ScanDelegate _scanCallback;
+	private PrintDelegate _printCallback;
 	
 	// This static constructor runs once the moment the Drone script loads in the game
 	static Drone()
@@ -84,7 +88,9 @@ public partial class Drone : MoveableBody
 		// Initialize Native C++ Callbacks
 		_mineCallback = HostMine;
 		_scanCallback = HostScan;
-		init_callbacks(_mineCallback, _scanCallback);
+		_printCallback = HostPrint;
+
+		init_callbacks(_mineCallback, _scanCallback, _printCallback);
 	}
 
 	public void ReceiveScriptBroadcast(string code)
@@ -148,6 +154,11 @@ public partial class Drone : MoveableBody
 		return Scan(targetType, radius);
 	}
 
+	private void HostPrint(string message)
+	{
+		GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.PrintToTerminal, message);
+	}
+
 	public int Scan(int targetType, float radius)
 	{	
 		// TODO: add droneScan functionality
@@ -189,7 +200,8 @@ public partial class Drone : MoveableBody
 		}
 	}
 
-	public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx) {
+	public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx) 
+	{
 		if (@event is InputEventMouseButton mouseEvent) {
 			if (mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed) {
 				GetTree().CallGroup("drones", "Deselect");
@@ -199,7 +211,15 @@ public partial class Drone : MoveableBody
 		}
 	}
 	
-	public void Deselect() {
+	public void Deselect() 
+	{
 		IsSelected = false;
 	}
+	public override void _ExitTree()
+	{
+		base._ExitTree();
+	}
 }
+
+
+

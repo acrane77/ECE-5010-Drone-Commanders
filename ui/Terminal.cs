@@ -31,7 +31,7 @@ public partial class Terminal : CanvasLayer
 		_title.GuiInput += OnTitleInput;
 		_output.GuiInput += OnTerminalClicked;
 
-		PrintMessage("C:\\DroneOS\\System32> Initializing terminal...");
+		PrintMessage("C:\\DroneOS\\System32> Initializing terminal...\n");
 	}
 	
 	private void OnTitleInput(InputEvent @event)
@@ -78,14 +78,26 @@ public partial class Terminal : CanvasLayer
 
 	private void PrintMessage(string message) 
 	{
-		_output.AppendText($"\n{message}");
+
+		message = message.Replace("\\n", "\n");
+		message = message.Replace("\\t", "\t");
+		
+		if (message.StartsWith("Parse Error") || message.StartsWith("Runtime Error") || message.StartsWith("Fatal Load Error")) 
+		{
+			_output.AppendText($"[color=red]{message}[/color]");
+		}
+
+		else 
+		{
+			_output.AppendText(message);	
+		}
 	}
 
 	private void OnInputSubmitted(string text)
 	{
 		if (!string.IsNullOrWhiteSpace(text)) 
 		{
-			PrintMessage($"\nC:\\DroneOS\\System32> {text}");
+			PrintMessage($"\nC:\\DroneOS\\System32> {text}\n");
 			
 			// TODO interpreter call
 		}
