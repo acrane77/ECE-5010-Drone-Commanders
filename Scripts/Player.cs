@@ -23,6 +23,8 @@ public partial class Player : MoveableBody
 
 		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
 		spawnpoint = GlobalPosition;
+		
+		GlobalHand.Instance.player_inventory = inventory;
 	}
 	
 	public void Respawn()

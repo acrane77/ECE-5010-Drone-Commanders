@@ -12,6 +12,7 @@ public partial class CanvasLayer1 : CanvasLayer
 	private PauseMenuOverlay _pause_menu_overlay_script;
 	
 	private void _SetPauseMenuVisibility(bool is_visible) {
+		GlobalHand.Instance.dropHeldItem();
 		_pause_menu.SetVisible(is_visible);
 	}
 	
@@ -20,7 +21,11 @@ public partial class CanvasLayer1 : CanvasLayer
 	}
 	
 	private void _SetInventoryUIVisibility(bool is_visible) {
+		if (!is_visible) {
+			GlobalHand.Instance.dropHeldItem();
+		}
 		_inventory_ui.SetVisible(is_visible);
+		
 	}
 	
 	private bool _GetInventoryUIVisibility() {

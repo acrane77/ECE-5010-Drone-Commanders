@@ -33,6 +33,9 @@ public partial class InventorySlot : Panel
 		
 	}
 	
+	//////////////////////////////////////////
+	/// PRIVATE METHODS
+	//////////////////////////////////////////
 	private void _labelInit() {
 		double height = GetParent<Control>().Size.Y;
 		
@@ -62,6 +65,16 @@ public partial class InventorySlot : Panel
 		TooltipSystem.Instance.HideTooltip();
 	}
 	
+	private bool _isStackable(ItemInSlot held, ItemInSlot target) {
+		if (held == null || target == null) return false;
+		if (held.item == null || target.item == null) return false;
+		
+		return (held.item.name == target.item.name) && (target.amount < MAX_STACK_SIZE);
+	}
+	
+	//////////////////////////////////////////
+	/// PUBLIC METHODS
+	//////////////////////////////////////////
 	public void setSlotIndex(int index) {
 		_index_in_array = index;
 	}
@@ -93,13 +106,7 @@ public partial class InventorySlot : Panel
 					ItemInSlot current_item = inventory.slots[_index_in_array];
 					
 					// Check if both items are of the same type
-					if (held_item != null &&
-						held_item.item != null &&
-						held_item.item.name != "" &&
-						current_item != null &&
-						current_item.item != null &&
-						held_item.item.name == current_item.item.name &&
-						current_item.amount < MAX_STACK_SIZE) {
+					if (_isStackable(held_item, current_item)) {
 						
 						int space_remaining = MAX_STACK_SIZE - current_item.amount;
 						int amount_to_transfer = 

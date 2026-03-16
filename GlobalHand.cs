@@ -6,7 +6,8 @@ public partial class GlobalHand : CanvasLayer
 	private ItemInSlot _held_stack;
 	private Label _count_label;
 	private TextureRect _icon;
-
+	
+	public Inventory player_inventory {get; set;}
 	public static GlobalHand Instance {get; private set;}
 	
 	public override void _Ready() {
@@ -41,7 +42,6 @@ public partial class GlobalHand : CanvasLayer
 		_held_stack = incoming?.Duplicate() as ItemInSlot;
 		
 		_updateVisuals();
-		
 		return temp;
 	}
 
@@ -57,6 +57,19 @@ public partial class GlobalHand : CanvasLayer
 		if (_held_stack != null && _held_stack.amount <= 0) {
 			_held_stack = null;
 		}
+		_updateVisuals();
+	}
+	
+	public void dropHeldItem() {
+		if (_held_stack == null || _held_stack.item == null) {
+			// Not holding an item
+			return;
+		}
+		for (int i = 0; i < _held_stack.amount; i++) {
+			player_inventory.insert(_held_stack.item);
+		}
+		
+		_held_stack = null;
 		_updateVisuals();
 	}
 }
