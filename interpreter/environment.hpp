@@ -6,10 +6,9 @@
 #include "memory.hpp"
 #include "native.hpp"
 
-// Custom exception thrown when an error occurs 
 class RuntimeError : public std::runtime_error {
     public:
-    const Token& token; // Token that caused the error
+    const Token& token;
 
     RuntimeError(const Token& token, std::string_view message) : std::runtime_error(message.data()), token(token) {}
 };
@@ -36,15 +35,17 @@ class Environment {
 
         // Retrieve a variable's value
         CValue get(Token name);
+        CValue get(const std::string& name);
 
         // Retrieve a variable's value (by address)
         int getAddress(Token name);
 
         // Global environment constructor (unenclosed)
         explicit Environment(Memory& memory, std::string_view source) : enclosing(nullptr), memory(memory), source(source) {
-            // WASM native function definitions in global environment
+            // Native function definitions in global environment
             define("mine", std::make_shared<NativeMineFunction>());
             define("scan", std::make_shared<NativeScanFunction>());
+            define("printf", std::make_shared<NativePrintfFunction>());
         }
 
         // Local environment constructor (enclosed by parent `enclosing`)

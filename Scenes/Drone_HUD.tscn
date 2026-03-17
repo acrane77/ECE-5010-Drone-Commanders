@@ -1,8 +1,9 @@
-[gd_scene load_steps=7 format=3 uid="uid://cs1nm8qjvtbel"]
+[gd_scene load_steps=8 format=3 uid="uid://cs1nm8qjvtbel"]
 
 [ext_resource type="Script" uid="uid://cde78qm1oo011" path="res://ui/DroneOptionsContainer.cs" id="1_b4m6e"]
 [ext_resource type="Script" uid="uid://tfxheio8f8qr" path="res://ui/DroneHud.cs" id="2_v7s4a"]
 [ext_resource type="Script" uid="uid://83wfv6eh15t0" path="res://ui/DroneCodeWindow.cs" id="2_wvuqj"]
+[ext_resource type="FontFile" uid="uid://b1301rfplrlf6" path="res://ui/Fonts/JetBrainsMono-Medium.ttf" id="4_v7s4a"]
 
 [sub_resource type="Theme" id="Theme_v7s4a"]
 
@@ -15,8 +16,11 @@ layer = 2
 
 [node name="DroneHUD" type="Control" parent="."]
 layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_v7s4a")
 
@@ -70,7 +74,7 @@ text = "Open Inventory"
 oversampling_override = 1.0
 title = "Drone X Window"
 initial_position = 1
-size = Vector2i(300, 200)
+size = Vector2i(550, 750)
 visible = false
 script = ExtResource("2_wvuqj")
 
@@ -94,19 +98,37 @@ layout_mode = 2
 theme_override_constants/separation = 5
 
 [node name="CodeSave" type="Button" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(71, 0)
 layout_mode = 2
 text = "Save
 "
 
-[node name="RunScript" type="Button" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer"]
+[node name="CodeRun" type="Button" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(71, 0)
 layout_mode = 2
 text = "Run"
+
+[node name="CodeStop" type="Button" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/ButtonsPanel/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(71, 0)
+layout_mode = 2
+text = "Stop"
 
 [node name="CodePanel" type="PanelContainer" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 
 [node name="CodeEditor" type="CodeEdit" parent="DroneHUD/DroneCodeWindow/MarginContainer/VBoxContainer/CodePanel"]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.67058825, 0.69803923, 0.7490196, 1)
+theme_override_colors/background_color = Color(0.15686275, 0.17254902, 0.20392157, 1)
+theme_override_colors/current_line_color = Color(0.17254902, 0.19215687, 0.22745098, 1)
+theme_override_fonts/font = ExtResource("4_v7s4a")
+theme_override_colors/line_number_color = Color(0.36078432, 0.3882353, 0.4392157, 1)
+gutters_draw_line_numbers = true
+indent_automatic = true
+auto_brace_completion_enabled = true
+auto_brace_completion_highlight_matching = true

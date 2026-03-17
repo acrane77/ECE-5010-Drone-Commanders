@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="Inventory" load_steps=27 format=3 uid="uid://cd7ry24bobjas"]
+
+[ext_resource type="Script" uid="uid://dmsase7kdokgg" path="res://ui/Inventory/Inventory.cs" id="2_0cr0v"]
+[ext_resource type="Script" uid="uid://calbxksu150dn" path="res://ui/Inventory/ItemInSlot.cs" id="2_ipnhx"]
+
+[sub_resource type="Resource" id="Resource_0cr0v"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_pt7f7"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_iwbae"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_4yge6"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_411e8"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_gx88g"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_n4l5a"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_h00lv"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_piqbm"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_defwy"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_0dea2"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_qo6kl"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_nramo"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_svecv"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_p2lj4"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_7j8ag"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_euhru"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_dueb8"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_s1oog"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_2dgrd"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_bxduk"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_plcgl"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_xai5r"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_cxkxc"]
+script = ExtResource("2_ipnhx")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[resource]
+script = ExtResource("2_0cr0v")
+slots = Array[Object]([SubResource("Resource_0cr0v"), SubResource("Resource_pt7f7"), SubResource("Resource_iwbae"), SubResource("Resource_4yge6"), SubResource("Resource_411e8"), SubResource("Resource_gx88g"), SubResource("Resource_n4l5a"), SubResource("Resource_h00lv"), SubResource("Resource_piqbm"), SubResource("Resource_defwy"), SubResource("Resource_0dea2"), SubResource("Resource_qo6kl"), SubResource("Resource_nramo"), SubResource("Resource_svecv"), SubResource("Resource_p2lj4"), SubResource("Resource_7j8ag"), SubResource("Resource_euhru"), SubResource("Resource_dueb8"), SubResource("Resource_s1oog"), SubResource("Resource_2dgrd"), SubResource("Resource_bxduk"), SubResource("Resource_plcgl"), SubResource("Resource_xai5r"), SubResource("Resource_cxkxc")])
+metadata/_custom_type_script = "uid://dmsase7kdokgg"

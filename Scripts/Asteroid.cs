@@ -9,7 +9,7 @@ public partial class Asteroid : Area2D
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		AddToGroup("asteroid");
+		AddToGroup("asteroids");
 		
 		enabled = false;
 		this.BodyEntered += OnBodyEntered;

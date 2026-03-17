@@ -1,4 +1,6 @@
 #include "callable.hpp"
+#include "environment.hpp"
+#include "interpreter.hpp"
 
 int CFunction::arity() {
     return declaration->params.size();

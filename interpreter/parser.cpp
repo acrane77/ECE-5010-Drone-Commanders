@@ -1,4 +1,7 @@
+#include <cstdio>
 #include "parser.hpp"
+
+extern void (*host_printf_ptr)(const char*);
 
 // Public entry point: Begin parsing tokens
 // Returns an optional vector of pointers to Statements on success, std::nullopt on failure (error)
@@ -55,7 +58,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
     std::optional<Expr> arraySize = std::nullopt;
 
     // Check if the varDec is an array
-    if (match({TokenType::OPEN_SQ_BRACE})) {
+    if (match(TokenType::OPEN_SQ_BRACE)) {
         isArray = true;
         
         if (!check(TokenType::CLOSE_SQ_BRACE)) {
@@ -66,7 +69,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
 
     // Check for initializer 
     std::optional<Expr> initializer = std::nullopt;
-    if (match({TokenType::EQUAL})) {
+    if (match(TokenType::EQUAL)) {
         initializer = assignment();
     }
 
@@ -159,6 +162,20 @@ std::unique_ptr<Statement> Parser::whileStatement() {
     consume(TokenType::CLOSE_PAREN, "Expect ')' after condition.");
 
     std::unique_ptr<Statement> body = statement();
+
+    // Fail basic infinite loops fast. (while true or while 1)
+    if(std::holds_alternative<Literal>(condition)) {
+        Literal l = std::get<Literal>(condition);
+
+        if (std::holds_alternative<int>(l.value)) {
+            int val = std::get<int>(l.value);
+            if (val == 1) throw error(previous(), "`while(1)` is not allowed, use void tick() {} instead for an infinite loop.");
+        }
+        else if (std::holds_alternative<bool>(l.value)) {
+            bool val = std::get<bool>(l.value);
+            if (val == true) throw error(previous(), "`while(true)` is not allowed, use void tick() {} instead for an infinite loop.");
+        }
+    }
 
     return std::make_unique<While>(std::move(condition), std::move(body));
 }
@@ -377,7 +394,9 @@ Expr Parser::assignment() {
             case TokenType::MUL_EQUALS: op.type = TokenType::STAR; op.length = 1; break;
             case TokenType::DIV_EQUALS: op.type = TokenType::SLASH; op.length = 1; break;
             case TokenType::MOD_EQUALS: op.type = TokenType::PERCENT; op.length = 1; break;
+            default: break;
         }
+        
 
         // Variable compound assignment (a += 1)
         if (std::holds_alternative<Variable>(expr)) {
@@ -600,14 +619,15 @@ Expr Parser::primary() {
     // Float literal
     if (match(TokenType::FLOAT_LITERAL)) {
         std::string_view lexeme = getLexeme(previous());
-        float value = 0.0f;
 
-        // Parse numbers until 'f' suffix or end of numbers
-        auto [ptr, ec] = std::from_chars(lexeme.data(), lexeme.data() + lexeme.size(), value);
-
-        if (ec == std::errc()) return Literal(value);
-
-        throw error(previous(), "Invalid float literal.");
+        try {
+            // String to float
+            float value = std::stof(std::string(lexeme));
+            return Literal(value);
+        }
+        catch (std::exception& e) {
+            throw error(previous(), "Invalid float literal.");
+        }
     }
 
     // String literals
@@ -705,6 +725,7 @@ void Parser::synchronize() {
             case TokenType::STRING :
             case TokenType::VOID :
                 return;
+            default: break;
         }
 
         advance();
@@ -741,12 +762,17 @@ bool Parser::check(TokenType type) const {
 
 // Throw a Parser error
 ParseError Parser::error(Token token, std::string_view message) {
+    char buffer[512];
+
     if (token.type == TokenType::END_OF_FILE) {
-        fprintf(stderr, "[line %d] Error at end: %*s\n", token.pos.line, (int)message.size(), message.data());
-    } 
-    else {
-        fprintf(stderr, "[line %d] Error at '%.*s': %.*s\n", token.pos.line, (int)token.length, getLexeme(token).data(), (int)message.size(), message.data());
+        snprintf(buffer, sizeof(buffer), "\nParse Error (%d, %d) at end: %.*s\n", token.pos.line, token.pos.col, (int)message.size(), message.data());
     }
+    else {
+        snprintf(buffer, sizeof(buffer), "\nParse Error (%d, %d) at '%.*s': %.*s\n", token.pos.line, token.pos.col, (int)token.length, getLexeme(token).data(), (int)message.size(), message.data());
+    }
+
+    if (host_printf_ptr != nullptr) host_printf_ptr(buffer);
+    else fprintf(stderr, "%s", buffer);
 
     return ParseError();
 }

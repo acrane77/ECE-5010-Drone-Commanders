@@ -1,18 +1,58 @@
-[gd_scene load_steps=8 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=22 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
 [ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
 [ext_resource type="Texture2D" uid="uid://dm6v6tli1xsxm" path="res://ui/HUD Icons/Inventory Icon.png" id="2_jd13s"]
 [ext_resource type="Script" uid="uid://r8f1bqfo60s7" path="res://ui/MainHud.cs" id="2_wxbmk"]
 [ext_resource type="Script" uid="uid://5s6o82q16i67" path="res://ui/PauseMenuOverlay.cs" id="5_pom5v"]
+[ext_resource type="PackedScene" uid="uid://b0mxixf0jr5w7" path="res://Scenes/inventory_ui.tscn" id="6_pfnlp"]
+[ext_resource type="Texture2D" uid="uid://d0ew8c5rwfq2m" path="res://ui/HUD Icons/icons8-close-window-20.png" id="7_3q2by"]
+[ext_resource type="Script" uid="uid://b60pq8rnf4fev" path="res://ui/Terminal.cs" id="7_tvtyy"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jd13s"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3q2by"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tvtyy"]
+bg_color = Color(0.8784314, 0.8784314, 0.8784314, 1)
+
+[sub_resource type="SystemFont" id="SystemFont_li43i"]
+font_names = PackedStringArray("Monospace")
+subpixel_positioning = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a33y5"]
+bg_color = Color(0.8784314, 0.8784314, 0.8784314, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_37bek"]
+bg_color = Color(0.8784314, 0.8784314, 0.8784314, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_28i83"]
+bg_color = Color(0.8784314, 0.8784314, 0.8784314, 1)
+
+[sub_resource type="SystemFont" id="SystemFont_pfnlp"]
+font_names = PackedStringArray("Monospace")
+subpixel_positioning = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_li43i"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[sub_resource type="SystemFont" id="SystemFont_3q2by"]
+font_names = PackedStringArray("Monospace")
+subpixel_positioning = 0
+
+[sub_resource type="SystemFont" id="SystemFont_tvtyy"]
+font_names = PackedStringArray("Monospace")
+subpixel_positioning = 0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_li43i"]
+
 [node name="HUD" type="Node"]
 
 [node name="UI" type="CanvasLayer" parent="."]
+layer = 2
 script = ExtResource("1_jd13s")
 
 [node name="MainHUD" type="Control" parent="UI"]
@@ -27,23 +67,41 @@ mouse_filter = 1
 script = ExtResource("2_wxbmk")
 
 [node name="PauseMenuButton" type="Button" parent="UI/MainHUD"]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 tooltip_text = "Open Pause Menu [ESC]"
 mouse_default_cursor_shape = 2
 theme_override_styles/focus = SubResource("StyleBoxEmpty_aaqae")
-icon = ExtResource("1_aaqae")
+
+[node name="TextureRect" type="TextureRect" parent="UI/MainHUD/PauseMenuButton"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 59.0
+offset_bottom = 59.0
+texture = ExtResource("1_aaqae")
 
 [node name="InventoryButton" type="Button" parent="UI/MainHUD"]
 layout_mode = 0
-offset_top = 41.0
-offset_right = 40.0
-offset_bottom = 81.0
+offset_top = 65.0
+offset_right = 64.0
+offset_bottom = 129.0
 tooltip_text = "Open Inventory [I]"
 mouse_default_cursor_shape = 2
 theme_override_styles/focus = SubResource("StyleBoxEmpty_jd13s")
-icon = ExtResource("2_jd13s")
+
+[node name="TextureRect" type="TextureRect" parent="UI/MainHUD/InventoryButton"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 59.0
+offset_bottom = 59.0
+texture = ExtResource("2_jd13s")
+
+[node name="InventoryUI" parent="UI" instance=ExtResource("6_pfnlp")]
+visible = false
 
 [node name="PauseMenuOverlay" type="Control" parent="UI"]
 visible = false
@@ -62,7 +120,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.50980395)
+color = Color(0, 0, 0, 0.627451)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UI/PauseMenuOverlay"]
 layout_mode = 1
@@ -96,3 +154,77 @@ text = "Settings"
 [node name="Exit" type="Button" parent="UI/PauseMenuOverlay/VBoxContainer"]
 layout_mode = 2
 text = "Exit"
+
+[node name="Terminal" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("7_tvtyy")
+
+[node name="TerminalWindow" type="PanelContainer" parent="Terminal"]
+unique_name_in_owner = true
+offset_top = 331.0
+offset_right = 800.0
+offset_bottom = 831.0
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_3q2by")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Terminal/TerminalWindow"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="PanelContainer" type="PanelContainer" parent="Terminal/TerminalWindow/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tvtyy")
+
+[node name="Title" type="HBoxContainer" parent="Terminal/TerminalWindow/VBoxContainer/PanelContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Terminal/TerminalWindow/VBoxContainer/PanelContainer/Title"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = SubResource("SystemFont_li43i")
+theme_override_font_sizes/font_size = 13
+text = "C:\\DroneOS\\System32\\cmd.exe"
+
+[node name="CloseButton" type="Button" parent="Terminal/TerminalWindow/VBoxContainer/PanelContainer/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_a33y5")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_37bek")
+theme_override_styles/hover = SubResource("StyleBoxFlat_28i83")
+icon = ExtResource("7_3q2by")
+
+[node name="Output" type="RichTextLabel" parent="Terminal/TerminalWindow/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 0
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_fonts/normal_font = SubResource("SystemFont_pfnlp")
+theme_override_styles/normal = SubResource("StyleBoxFlat_li43i")
+bbcode_enabled = true
+scroll_following = true
+autowrap_mode = 2
+
+[node name="InputRow" type="HBoxContainer" parent="Terminal/TerminalWindow/VBoxContainer"]
+layout_mode = 2
+
+[node name="Prompt" type="Label" parent="Terminal/TerminalWindow/VBoxContainer/InputRow"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("SystemFont_3q2by")
+theme_override_font_sizes/font_size = 13
+text = "C:\\DroneOS\\System32>"
+
+[node name="Input" type="LineEdit" parent="Terminal/TerminalWindow/VBoxContainer/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_uneditable_color = Color(0.875, 0.875, 0.875, 0.5)
+theme_override_colors/caret_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_fonts/font = SubResource("SystemFont_tvtyy")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_li43i")
+keep_editing_on_text_submit = true

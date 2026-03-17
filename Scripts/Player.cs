@@ -7,10 +7,15 @@ public partial class Player : MoveableBody
 	
 	public Asteroid asteroid;
 	public Planet planet;
+	[Export]
+	public Inventory inventory;
+	
 	private bool free_cam = false;
 	private Vector2 spawnpoint;
 	private Timer Rocket_Timer;
 	private bool _is_input_available = true;
+	
+	public Planet planet;
 	
 	public override void _Ready()
 	{
@@ -23,16 +28,18 @@ public partial class Player : MoveableBody
 		
 		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
 		spawnpoint = GlobalPosition;
+		
+		GlobalHand.Instance.player_inventory = inventory;
 	}
 	
 	protected override void OnAreaEntered(Area2D area) 
 	{
-		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Add(area);
+		if (area.IsInGroup("planets") || area.IsInGroup("asteroids")) scanned.Add(area);
 	}
 	
 	protected override void OnAreaExited(Area2D area) 
 	{
-		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Remove(area);
+		if (area.IsInGroup("planets") || area.IsInGroup("asteroids")) scanned.Remove(area);
 	}
 	
 	public void Respawn()
@@ -48,13 +55,36 @@ public partial class Player : MoveableBody
 		Respawn();
 	}
 	
+	public void sendItemToInventory(InventoryItem inv_item) {
+		inventory.insert(inv_item);
+	}
+	
+	// DELETE THIS FUNCTION!
+	public override void _UnhandledInput(InputEvent @event) {
+		if (@event.IsEcho()) {
+			// Key is counted twice, return.
+			return;
+		}
+		
+		if (@event.IsActionPressed("test_add_iron")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Iron.tres");
+			sendItemToInventory(test_item);
+		} else if (@event.IsActionPressed("test_add_water")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Liquids/Water.tres");
+			sendItemToInventory(test_item);
+		} else if (@event.IsActionPressed("test_add_hydrogen")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Gases/Hydrogen.tres");
+			sendItemToInventory(test_item);
+		}
+	}
+	
 	public override void _PhysicsProcess(double delta)
 	{
 		base._PhysicsProcess(delta);
 
 		// Is input available
 		_is_input_available = (GetViewport().GuiGetFocusOwner() == null)
-			&& GlobalEvents.Instance.is_player_input_available;
+			&& GlobalEvents.Instance.objects_blocking_player_input == 0;
 		
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;

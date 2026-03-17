@@ -1,5 +1,9 @@
 #include "interpreter.hpp"
+#include "environment.hpp"
 #include "callable.hpp"
+#include <cstdio>
+
+extern void (*host_printf_ptr)(const char*);
 
 void Interpreter::interpret(std::vector<std::unique_ptr<Statement>>& statements)  {
     try {
@@ -9,7 +13,11 @@ void Interpreter::interpret(std::vector<std::unique_ptr<Statement>>& statements)
     } 
     // Catch errors and print them to stdout
     catch (const RuntimeError& e) {
-        std::cerr << "[line " << e.token.pos.line << "] " << e.what() << "\n";
+        char buffer[512];
+        snprintf(buffer, sizeof(buffer), "\nRuntime Error (%d, %d): %s\n", e.token.pos.line, e.token.pos.col, e.what());
+
+        if (host_printf_ptr != nullptr) host_printf_ptr(buffer);
+        else fprintf(stderr, "%s", buffer);
     }
 }
 
@@ -142,8 +150,14 @@ void Interpreter::visit(If& stmt) {
 }
 
 void Interpreter::visit(While& stmt) {
+    // Count num of iterations to prevent complex infinite while loops like while 1 + 1 == 2
+    const int MAX_ITER = 10000;
+    int iter = 0;
+    
     // Continue aslong as the condition is truthy
     while (isTruthy(evaluate(stmt.condition))) {
+
+        if (++iter > MAX_ITER) throw std::runtime_error("Loop exceeded 10,000 iterations. Please use void tick() {} for an infinite loop.");
         execute(*stmt.body);
 
         // Handle break statements
@@ -267,7 +281,7 @@ CValue Interpreter::operator()(const std::unique_ptr<UnaryPrefix>& expr) {
             }
             throw RuntimeError(expr->op, "Cannot dereference a non-pointer.");
         }
-
+        default: break;
     }
     throw RuntimeError(expr->op, "Unknown unary operation");
 }
@@ -320,6 +334,7 @@ CValue Interpreter::operator()(const std::unique_ptr<Binary>& expr) {
             case TokenType::GREATER_EQUAL: return l >= r;
             case TokenType::LESS_THAN: return l < r;
             case TokenType::LESS_EQUAL: return l <= r;
+            default: break;
         }
     }
     
@@ -332,14 +347,15 @@ CValue Interpreter::operator()(const std::unique_ptr<Binary>& expr) {
         case TokenType::PLUS: return l + r;
         case TokenType::MINUS: return l - r;
         case TokenType::STAR: return l * r;
-        case TokenType::SLASH:
+        case TokenType::SLASH: {
             if (r == 0) throw RuntimeError(expr->op, "Division by zero.");
             return l / r; // Float division (5/2 = 2.5)
-        
-            case TokenType::GREATER_THAN: return l > r;
-            case TokenType::GREATER_EQUAL: return l >= r;
-            case TokenType::LESS_THAN: return l < r;
-            case TokenType::LESS_EQUAL: return l <= r;
+        }
+        case TokenType::GREATER_THAN: return l > r;
+        case TokenType::GREATER_EQUAL: return l >= r;
+        case TokenType::LESS_THAN: return l < r;
+        case TokenType::LESS_EQUAL: return l <= r;
+        default: break;
     }
 
     throw RuntimeError(expr->op, "Unknown Token");
@@ -527,7 +543,7 @@ CValue Interpreter::operator()(const std::unique_ptr<Call>& expr) {
     auto function = std::get<std::shared_ptr<Callable>>(callee);
 
     // Ensure the number of args matches the definition
-    if (arguments.size() != function->arity()) {
+    if (function->arity() != -1 && arguments.size() != function->arity()) {
         throw RuntimeError(expr->paren, "Expected " + std::to_string(function->arity()) + " arguments but got " + std::to_string(arguments.size()) + ".");
     }
 
@@ -620,3 +636,33 @@ CValue Interpreter::operator()(const Variable& expr) {
         throw RuntimeError(expr.name, e.what());
     }
 }
+
+bool Interpreter::containsfn(const std::string& name) {
+    try {
+        CValue value = environment->get(name);
+        return std::holds_alternative<std::shared_ptr<Callable>>(value);
+    }
+    catch (...) {
+        return false;
+    }
+}
+
+bool Interpreter::callfn(const std::string& name, float delta) {
+    try {
+        CValue value = environment->get(name);
+        auto callable = std::get<std::shared_ptr<Callable>>(value);
+        std::vector<CValue> args;
+
+        if (callable->arity() > 0) {
+            args.push_back(delta);
+        }
+
+        callable->call(*this, args);
+        return true;
+    }
+    catch (std::exception& e) {
+        throw;
+    }
+}
+
+Interpreter::Interpreter(std::string_view source) : memory(), environment(std::make_shared<Environment>(memory, source)), source(source) {}
