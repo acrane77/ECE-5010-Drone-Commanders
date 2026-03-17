@@ -1,4 +1,7 @@
+#include <cstdio>
 #include "parser.hpp"
+
+extern void (*host_printf_ptr)(const char*);
 
 // Public entry point: Begin parsing tokens
 // Returns an optional vector of pointers to Statements on success, std::nullopt on failure (error)
@@ -745,12 +748,17 @@ bool Parser::check(TokenType type) const {
 
 // Throw a Parser error
 ParseError Parser::error(Token token, std::string_view message) {
+    char buffer[512];
+
     if (token.type == TokenType::END_OF_FILE) {
-        fprintf(stderr, "[line %d] Error at end: %*s\n", token.pos.line, (int)message.size(), message.data());
-    } 
-    else {
-        fprintf(stderr, "[line %d] Error at '%.*s': %.*s\n", token.pos.line, (int)token.length, getLexeme(token).data(), (int)message.size(), message.data());
+        snprintf(buffer, sizeof(buffer), "\nParse Error (%d, %d) at end: %.*s\n", token.pos.line, token.pos.col, (int)message.size(), message.data());
     }
+    else {
+        snprintf(buffer, sizeof(buffer), "\nParse Error (%d, %d) at '%.*s': %.*s\n", token.pos.line, token.pos.col, (int)token.length, getLexeme(token).data(), (int)message.size(), message.data());
+    }
+
+    if (host_printf_ptr != nullptr) host_printf_ptr(buffer);
+    else fprintf(stderr, "%s", buffer);
 
     return ParseError();
 }

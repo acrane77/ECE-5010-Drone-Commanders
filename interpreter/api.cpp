@@ -19,10 +19,12 @@ std::string lastError = "";
 
 int (*host_mine_ptr)(int) = nullptr;
 int (*host_scan_ptr)(int, float) = nullptr;
+void (*host_printf_ptr)(const char*) = nullptr;
 
-EXPORT void init_callbacks(int (*mine_cb)(int), int (*scan_cb)(int, float)) {
+EXPORT void init_callbacks(int (*mine_cb)(int), int (*scan_cb)(int, float), void (*printf_cb)(const char*)) {
     host_mine_ptr = mine_cb;
     host_scan_ptr = scan_cb;
+    host_printf_ptr = printf_cb;
 }
 
 EXPORT char* allocString(int length) {
@@ -49,7 +51,7 @@ EXPORT bool load(const char* sourceString) {
         auto ast_opt = parser.parse();
 
         if (!ast_opt.has_value()) {
-            lastError = "Parsing failed. Check syntax";
+            lastError = "Parse Error: Parsing failed. Check syntax";
             return false;
         }
 
@@ -64,17 +66,18 @@ EXPORT bool load(const char* sourceString) {
     }   
     catch (std::exception& e) {
         lastError = e.what();
-        return false;
-    }
-    catch (...) {
-        lastError = "Unknown fatal error during script load.";
+        
+        if (host_printf_ptr) {
+            std::string err = std::string("\nFatal Load Error: ") + lastError + "\n";
+            host_printf_ptr(err.c_str());
+        }
         return false;
     }
 }
 
 EXPORT bool tick(float delta) {
     if (!interpreter) {
-        lastError = "No entry point found. Please include a main() function.";
+        lastError = "\nFatal Load Error: No entry point found. Please include a main() function.";
         return false;
     }
 
@@ -88,7 +91,7 @@ EXPORT bool tick(float delta) {
         return false;
     }
     catch (...) {
-    lastError = "Unknown fatal error during script load.";
+    lastError = "\nUnknown Fatal Load Error during script load.";
     return false;
     }
 }

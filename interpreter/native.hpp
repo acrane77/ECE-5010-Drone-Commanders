@@ -3,11 +3,13 @@
 #include "expr.hpp"
 #include <vector>
 #include <variant>
+#include <cstdio>
 
 class Interpreter;
 
 extern int (*host_mine_ptr)(int);
 extern int (*host_scan_ptr)(int, float);
+extern void (*host_printf_ptr)(const char*);
 
 // Safely extract an integer from CValue
 inline int getIntSafe(const CValue& val) {
@@ -21,6 +23,27 @@ inline float getFloatSafe(const CValue& val) {
     if (std::holds_alternative<float>(val)) return std::get<float>(val);
     if (std::holds_alternative<int>(val)) return static_cast<float>(std::get<int>(val));
     return 0.0f; 
+}
+
+// Safely extract a string from CValue
+inline std::string getStringSafe(const CValue& val) {
+    if (std::holds_alternative<std::string>(val)) return std::get<std::string>(val);
+    if (std::holds_alternative<int>(val)) return std::to_string(std::get<int>(val));
+    if (std::holds_alternative<float>(val)) return std::to_string(std::get<float>(val));
+    return "<unknown_type>"; 
+}
+
+// Safely extract a char
+inline char getCharSafe(const CValue& val) {
+    if (std::holds_alternative<char>(val)) return std::get<char>(val);
+    if (std::holds_alternative<int>(val)) return static_cast<char>(std::get<int>(val));
+    return '?'; 
+}
+
+// Safely extract a pointer
+inline CPointer getPointerSafe(const CValue& val) {
+    if (std::holds_alternative<CPointer>(val)) return std::get<CPointer>(val);
+    return CPointer{0}; // Return Address 0 as a nullptr fallback
 }
 
 // Defines ship function mine(Asteroid asteroid);
@@ -47,31 +70,79 @@ class NativeScanFunction : public Callable {
         }
 };
 
-// HOW TO IMPLEMENT CUSTOM FUNCTIONS
-// 1. Define the WASM function host_{fn} for example host_mine or host_scan
-// You do not have to provide an implementation here, they just need to be declared for WASM.
-// 2. Define a Native{fn}Function class. This is what will be used when the function is converted into a Callable.
-// Ensure the function inherits from public Callable as shown above.
-// 3. Define function arity. Arity is the number of arguments the function expects.
-// 4. Implement call() method. The call() signature must match exactly as shown:
-// CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override { /* your implementation */ }
-// In the call method you should get<> the arguments from the CValue passed, and call your WASM function defined in step 1.
-// 5. Go to environment.hpp and add your function name to the global constructor.
-// Add: define("{fn}", std::make_shared<Native{fn}Function>());
-// 6. Implement function in C#
+class NativePrintfFunction : public Callable {
+    public:
+    int arity() override { return -1; } // printf has a variadic arity
+    
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override {
+        if (args.empty()) throw std::runtime_error("printf() requires at least 1 argument but got none");
 
-// WASM notes:
-// WASM (Web Assembly) will be used to host communication between the interpreter and Godot.
-// WASM only understands primitive C types, like int/float/char etc. so we cannot pass structs (like ships)
-// Therefore, each ship or entity will have a number attached, or ID (hence targetID in mine() function)
-// So, we could say Asteroids = 1, Planets = 2, Friendly ships = 3, Enemy ships = 4 (example) 
-// Then, when we see a 1 we know the player wants to mine an Asteroid.
+        std::string format = getStringSafe(args[0]);
+        std::string result = "";
 
-// Function notes:
-// There will be two functions defined in Godot, main() and tick()
-// main() will run once when the player presses the "run" button
-// tick() will run every ingame tick (like a while loop) like many other games do it.
-// Native ship functions must be provided here so the interpreter recognizes them and knows C# will have an implementation.
-// User defined functions will work regularly.
+        int argi = 1;
 
-// Any questions shoot me a txt.
+        for (size_t i = 0; i < format.length(); i++) {
+            if (format[i] == '%') {
+                size_t start = i;
+
+                i++;
+
+                if (i < format.length() && format[i] == '%') {
+                    result += '%';
+                    continue;
+                }
+                
+                std::string validSpecifiers = "cdifspuxX";
+                while (i < format.length() && validSpecifiers.find(format[i]) == std::string::npos) { 
+                    i++;
+                }
+
+                if (i >= format.length()) {
+                    result += format.substr(start);
+                    break;
+                }
+
+                std::string token = format.substr(start, i - start + 1);
+                char specifier = format[i];
+                char buffer[256];
+
+                if (argi >= args.size()) throw std::runtime_error("Not enough arguments provided for format string in printf()");
+                
+                if (specifier == 'd' || specifier == 'i') {
+                    snprintf(buffer, sizeof(buffer), token.c_str(), getIntSafe(args[argi]));
+                    result += buffer;
+                }
+                else if (specifier == 'u' || specifier == 'x' || specifier == 'X') {
+                    unsigned int uval = static_cast<unsigned int>(getIntSafe(args[argi]));
+                    snprintf(buffer, sizeof(buffer), token.c_str(), uval);
+                    result += buffer;
+                }
+                else if (specifier == 'f') {
+                    snprintf(buffer, sizeof(buffer), token.c_str(), getFloatSafe(args[argi]));
+                    result += buffer;
+                }
+                else if (specifier == 'c') {
+                    snprintf(buffer, sizeof(buffer), token.c_str(), getCharSafe(args[argi]));
+                    result += buffer;
+                }
+                else if (specifier == 's') {
+                    snprintf(buffer, sizeof(buffer), token.c_str(), getStringSafe(args[argi]).c_str());
+                    result += buffer;
+                }
+                else if (specifier == 'p') {
+                    CPointer ptr = getPointerSafe(args[argi]);
+                    snprintf(buffer, sizeof(buffer), "0x%04X", ptr.address);
+                    result += buffer;
+                }
+
+                argi++;
+            }
+            else result += format[i];
+        }
+        if (host_printf_ptr != nullptr) host_printf_ptr(result.c_str());
+        if (argi < args.size()) throw std::runtime_error("Too many arguments provided for format string in printf()");
+
+        return static_cast<int>(result.length());
+    }
+};

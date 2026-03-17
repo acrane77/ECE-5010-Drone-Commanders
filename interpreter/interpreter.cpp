@@ -1,6 +1,9 @@
 #include "interpreter.hpp"
 #include "environment.hpp"
 #include "callable.hpp"
+#include <cstdio>
+
+extern void (*host_printf_ptr)(const char*);
 
 void Interpreter::interpret(std::vector<std::unique_ptr<Statement>>& statements)  {
     try {
@@ -10,7 +13,11 @@ void Interpreter::interpret(std::vector<std::unique_ptr<Statement>>& statements)
     } 
     // Catch errors and print them to stdout
     catch (const RuntimeError& e) {
-        std::cerr << "[line " << e.token.pos.line << "] " << e.what() << "\n";
+        char buffer[512];
+        snprintf(buffer, sizeof(buffer), "\nRuntime Error (%d, %d): %s\n", e.token.pos.line, e.token.pos.col, e.what());
+
+        if (host_printf_ptr != nullptr) host_printf_ptr(buffer);
+        else fprintf(stderr, "%s", buffer);
     }
 }
 
@@ -530,7 +537,7 @@ CValue Interpreter::operator()(const std::unique_ptr<Call>& expr) {
     auto function = std::get<std::shared_ptr<Callable>>(callee);
 
     // Ensure the number of args matches the definition
-    if (arguments.size() != function->arity()) {
+    if (function->arity() != -1 && arguments.size() != function->arity()) {
         throw RuntimeError(expr->paren, "Expected " + std::to_string(function->arity()) + " arguments but got " + std::to_string(arguments.size()) + ".");
     }
 

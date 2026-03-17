@@ -7,6 +7,9 @@ public partial class GlobalEvents : Node
 	[Signal] 
 	public delegate void DroneClickedEventHandler();
 
+	[Signal]
+	public delegate void PrintToTerminalEventHandler(string message);
+	
 	public static GlobalEvents Instance { get; private set; }
 	
 	public bool is_player_input_available = true;

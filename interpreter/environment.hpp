@@ -42,9 +42,10 @@ class Environment {
 
         // Global environment constructor (unenclosed)
         explicit Environment(Memory& memory, std::string_view source) : enclosing(nullptr), memory(memory), source(source) {
-            // WASM native function definitions in global environment
+            // Native function definitions in global environment
             define("mine", std::make_shared<NativeMineFunction>());
             define("scan", std::make_shared<NativeScanFunction>());
+            define("printf", std::make_shared<NativePrintfFunction>());
         }
 
         // Local environment constructor (enclosed by parent `enclosing`)
