@@ -12,7 +12,7 @@ public partial class GlobalEvents : Node
 	
 	public static GlobalEvents Instance { get; private set; }
 	
-	public bool is_player_input_available = true;
+	public int objects_blocking_player_input = 0;
 	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()

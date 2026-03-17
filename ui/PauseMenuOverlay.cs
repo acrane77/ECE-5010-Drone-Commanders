@@ -6,7 +6,8 @@ public partial class PauseMenuOverlay : Control
 	private Button _continue_button;
 	
 	private void _OnVisibilityChanged() {
-		GlobalEvents.Instance.is_player_input_available = !Visible;
+		GlobalEvents.Instance.objects_blocking_player_input += 
+			Visible ? 1 : -1;
 	}
 	
 	[Signal]

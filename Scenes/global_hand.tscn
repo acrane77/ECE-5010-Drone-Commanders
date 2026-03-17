@@ -1,8 +1,9 @@
 [gd_scene load_steps=2 format=3 uid="uid://q4wse42vm76w"]
 
-[ext_resource type="Script" uid="uid://b4s4j0q0pw3ps" path="res://GlobalHand.cs" id="1_kbsgg"]
+[ext_resource type="Script" uid="uid://b4s4j0q0pw3ps" path="res://Scripts/GlobalHand.cs" id="1_kbsgg"]
 
 [node name="GlobalHand" type="CanvasLayer"]
+layer = 3
 script = ExtResource("1_kbsgg")
 
 [node name="TextureRect" type="TextureRect" parent="."]

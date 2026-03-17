@@ -15,7 +15,8 @@ public partial class InventoryUi : Control
 	}
 	
 	private void _OnVisibilityChanged() {
-		GlobalEvents.Instance.is_player_input_available = !Visible;
+		GlobalEvents.Instance.objects_blocking_player_input += 
+			Visible ? 1 : -1;
 	}
 	
 	// Called when the node enters the scene tree for the first time.
