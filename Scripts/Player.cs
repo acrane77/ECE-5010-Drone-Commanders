@@ -5,6 +5,7 @@ public partial class Player : MoveableBody
 {
 	[Export] public PackedScene rocket {get; set;}
 	
+	public Asteroid asteroid;
 	public Planet planet;
 	private bool free_cam = false;
 	private Vector2 spawnpoint;
@@ -16,9 +17,22 @@ public partial class Player : MoveableBody
 		base._Ready();
 		
 		AddToGroup("player");
-
+		
+		Scanner.AreaEntered += OnAreaEntered;
+		Scanner.AreaExited += OnAreaExited;
+		
 		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
 		spawnpoint = GlobalPosition;
+	}
+	
+	protected override void OnAreaEntered(Area2D area) 
+	{
+		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Add(area);
+	}
+	
+	protected override void OnAreaExited(Area2D area) 
+	{
+		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Remove(area);
 	}
 	
 	public void Respawn()
@@ -87,7 +101,7 @@ public partial class Player : MoveableBody
 			if (new_attack != null) Attack(new_attack);
 		}
 		
-		Velocity = Velocity = MaxVelocity(velocity);
+		Velocity = MaxVelocity(velocity);
 		MoveAndSlide();
 	}
 }

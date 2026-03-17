@@ -19,17 +19,35 @@ speed_scale = 0.2
 shape = SubResource("CircleShape2D_0isnd")
 
 [node name="Planet_Orbit" parent="." instance=ExtResource("2_mk77b")]
-orbit_radius = -10000.0
+orbit_speed = 0.06
+orbit_radius = -5000.0
 size = 175.0
 sprite = ExtResource("3_a044r")
 
 [node name="Planet_Orbit2" parent="." instance=ExtResource("2_mk77b")]
+orbit_radius = -10000.0
+size = 175.0
+sprite = ExtResource("3_a044r")
+
+[node name="Planet_Orbit3" parent="." instance=ExtResource("2_mk77b")]
+orbit_speed = 0.013
+orbit_radius = -15000.0
+size = 175.0
+sprite = ExtResource("3_a044r")
+
+[node name="Planet_Orbit4" parent="." instance=ExtResource("2_mk77b")]
 orbit_speed = 0.01
 orbit_radius = -20000.0
 size = 175.0
 sprite = ExtResource("3_a044r")
 
-[node name="Planet_Orbit3" parent="." instance=ExtResource("2_mk77b")]
+[node name="Planet_Orbit5" parent="." instance=ExtResource("2_mk77b")]
+orbit_speed = 0.004
+orbit_radius = -25000.0
+size = 175.0
+sprite = ExtResource("3_a044r")
+
+[node name="Planet_Orbit6" parent="." instance=ExtResource("2_mk77b")]
 orbit_speed = 0.003
 orbit_radius = -30000.0
 size = 175.0

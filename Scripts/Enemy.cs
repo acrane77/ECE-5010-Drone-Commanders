@@ -5,8 +5,8 @@ public partial class Enemy : MoveableBody
 {
 	public Node2D player = null;
 	public Minimap minimap;
+	public SpawnArea spawner;
 	private bool move = false;
-	private Area2D Enemy_Detection;
 	private Area2D Enemy_Inner;
 	
 	public override void _Ready()
@@ -15,11 +15,10 @@ public partial class Enemy : MoveableBody
 		
 		AddToGroup("enemies");
 		
-		Enemy_Detection = GetNode<Area2D>("Enemy_Detection");
 		Enemy_Inner = GetNode<Area2D>("Enemy_Inner");
 		
-		Enemy_Detection.BodyEntered += on_body_entered;
-		Enemy_Detection.BodyExited += on_body_exited;
+		Scanner.BodyEntered += OnBodyEntered;
+		Scanner.BodyExited += OnBodyExited;
 		Enemy_Inner.BodyEntered += on_inner_body_entered;
 		Enemy_Inner.BodyExited += on_inner_body_exited;
 		
@@ -27,7 +26,7 @@ public partial class Enemy : MoveableBody
 		if (minimap != null) minimap = minimap.Add_Body(this, false) as Minimap;
 	}
 	
-	private void on_body_entered(Node2D body)
+	protected override void OnBodyEntered(Node2D body)
 	{
 		if (body.IsInGroup("player")) 
 		{
@@ -36,7 +35,7 @@ public partial class Enemy : MoveableBody
 		}
 	}
 	
-	private void on_body_exited(Node2D body)
+	protected override void OnBodyExited(Node2D body)
 	{
 		if (body.IsInGroup("player")) 
 		{
@@ -58,6 +57,7 @@ public partial class Enemy : MoveableBody
 	protected override void Die()
 	{
 		if (minimap != null) minimap.Delete_Body(this);
+		if (spawner != null) spawner.created -= 1;
 		QueueFree();
 	}
 	

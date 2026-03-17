@@ -12,13 +12,14 @@ public partial class SpawnArea : Area2D
 	
 	public Node2D player_body = null;
 	public bool spawn = false;
+	public int created = 0;
 	public RandomNumberGenerator random = new RandomNumberGenerator();
 	
 	private CollisionShape2D Spawn_Collision;
 	private Timer Spawn_Timer;
 	private Area2D Spawn_Inner;
 	private CollisionShape2D Inner_Collision;
-	private Node2D Asteroid_Orbits = null;
+	private Node2D Asteroid_Orbits;
 	
 	public override void _Ready()
 	{
@@ -26,10 +27,13 @@ public partial class SpawnArea : Area2D
 		Spawn_Timer = GetNode<Timer>("Spawn_Timer");
 		Spawn_Inner = GetNodeOrNull<Area2D>("Spawn_Inner");
 		
+		Asteroid_Orbits = null;
 		if (entity_group == "asteroids") Asteroid_Orbits = GetNode<Node2D>("Asteroid_Orbits");
+		if (Asteroid_Orbits != null) spawn = true;
 		
 		Spawn_Collision.Shape = new CircleShape2D { Radius = size };
 		
+		if (width == size) Spawn_Inner = null;
 		if (Spawn_Inner != null)
 		{
 			Inner_Collision = Spawn_Inner.GetNode<CollisionShape2D>("Inner_Collision");
@@ -74,10 +78,13 @@ public partial class SpawnArea : Area2D
 	
 	private void on_timer_timeout()
 	{
-		if (player_body != null && spawn && GetTree().GetNodesInGroup(entity_group).Count < spawn_cap)
+		if (spawn && created < spawn_cap)
 		{
+			
 			// Creates a new instance of the entity on spawn timer
 			Node2D new_entity = entity.Instantiate<Node2D>();
+			created += 1;
+			new_entity.Set("spawner", this);
 			
 			// Sets the position of the new entity randomly
 			random.Randomize();
@@ -92,7 +99,7 @@ public partial class SpawnArea : Area2D
 				new_entity.Rotation = direction.Angle();
 				Asteroid_Orbits.CallDeferred("add_child", new_entity);
 			}
-			else 
+			else if (player_body != null)
 			{
 				new_entity.GlobalPosition = player_body.GlobalPosition + direction * 400;
 				GetTree().Root.CallDeferred("add_child", new_entity);

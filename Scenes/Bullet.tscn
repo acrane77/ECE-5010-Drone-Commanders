@@ -23,4 +23,4 @@ wait_time = 5.0
 autostart = true
 
 [connection signal="body_entered" from="." to="." method="onBodyEntered"]
-[connection signal="timeout" from="Despawn_Timer" to="." method="onTimerTimeout"]
+[connection signal="timeout" from="Despawn_Timer" to="." method="OnTimerTimeout"]
