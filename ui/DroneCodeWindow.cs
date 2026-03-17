@@ -39,6 +39,7 @@ public partial class DroneCodeWindow : Window
 		
 		_code_save_button.Pressed += _WhenCodeSaveButtonPressed;
 		_code_run_button.Pressed += _WhenCodeRunButtonPressed;
+		VisibilityChanged += _OnVisibilityChanged;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
