@@ -62,6 +62,7 @@ public partial class Terminal : CanvasLayer
 			GD.Print("Tried to open terminal");
 			if (!_window.Visible)
 			{
+				GD.Print("Here");
 				_window.Visible = true;
 				_input.GrabFocus();
 				_input.Clear();
