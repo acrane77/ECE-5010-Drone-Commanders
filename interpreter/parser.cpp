@@ -163,6 +163,20 @@ std::unique_ptr<Statement> Parser::whileStatement() {
 
     std::unique_ptr<Statement> body = statement();
 
+    // Fail basic infinite loops fast. (while true or while 1)
+    if(std::holds_alternative<Literal>(condition)) {
+        Literal l = std::get<Literal>(condition);
+
+        if (std::holds_alternative<int>(l.value)) {
+            int val = std::get<int>(l.value);
+            if (val == 1) throw error(previous(), "`while(1)` is not allowed, use void tick() {} instead for an infinite loop.");
+        }
+        else if (std::holds_alternative<bool>(l.value)) {
+            bool val = std::get<bool>(l.value);
+            if (val == true) throw error(previous(), "`while(true)` is not allowed, use void tick() {} instead for an infinite loop.");
+        }
+    }
+
     return std::make_unique<While>(std::move(condition), std::move(body));
 }
 

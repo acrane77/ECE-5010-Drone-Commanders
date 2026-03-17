@@ -150,8 +150,14 @@ void Interpreter::visit(If& stmt) {
 }
 
 void Interpreter::visit(While& stmt) {
+    // Count num of iterations to prevent complex infinite while loops like while 1 + 1 == 2
+    const int MAX_ITER = 10000;
+    int iter = 0;
+    
     // Continue aslong as the condition is truthy
     while (isTruthy(evaluate(stmt.condition))) {
+
+        if (++iter > MAX_ITER) throw std::runtime_error("Loop exceeded 10,000 iterations. Please use void tick() {} for an infinite loop.");
         execute(*stmt.body);
 
         // Handle break statements
