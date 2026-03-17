@@ -10,6 +10,9 @@ public partial class GlobalEvents : Node
 	[Signal]
 	public delegate void PrintToTerminalEventHandler(string message);
 	
+	[Signal]
+	public delegate void HideCodeWindowEventHandler();
+	
 	public static GlobalEvents Instance { get; private set; }
 	
 	public int objects_blocking_player_input = 0;
@@ -20,8 +23,4 @@ public partial class GlobalEvents : Node
 		Instance = this;
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
 }

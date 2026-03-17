@@ -31,6 +31,10 @@ public partial class DroneCodeWindow : Window
 			Visible ? 1 : -1;
 	}
 	
+	private void _hideWindow() {
+		Visible = false;
+	}
+	
 	public override void _Ready()
 	{
 		_code_save_button = GetNode<Button>("%CodeSave"); 
@@ -39,11 +43,8 @@ public partial class DroneCodeWindow : Window
 		
 		_code_save_button.Pressed += _WhenCodeSaveButtonPressed;
 		_code_run_button.Pressed += _WhenCodeRunButtonPressed;
+		GlobalEvents.Instance.HideCodeWindow += _hideWindow;
 		VisibilityChanged += _OnVisibilityChanged;
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
 }

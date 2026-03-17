@@ -13,6 +13,9 @@ public partial class CanvasLayer1 : CanvasLayer
 	
 	private void _SetPauseMenuVisibility(bool is_visible) {
 		GlobalHand.Instance.dropHeldItem();
+		if (is_visible) {
+			GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.HideCodeWindow);
+		}
 		_pause_menu.SetVisible(is_visible);
 	}
 	
@@ -23,6 +26,8 @@ public partial class CanvasLayer1 : CanvasLayer
 	private void _SetInventoryUIVisibility(bool is_visible) {
 		if (!is_visible) {
 			GlobalHand.Instance.dropHeldItem();
+		} else {
+			GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.HideCodeWindow);
 		}
 		_player_inventory_ui.SetVisible(is_visible);
 		
