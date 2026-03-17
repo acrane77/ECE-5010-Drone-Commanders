@@ -83,7 +83,7 @@ public partial class Terminal : CanvasLayer
 		message = message.Replace("\\n", "\n");
 		message = message.Replace("\\t", "\t");
 		
-		if (message.StartsWith("Parse Error") || message.StartsWith("Runtime Error") || message.StartsWith("Fatal Load Error")) 
+		if (message.Contains("Parse Error") || message.Contains("Runtime Error") || message.Contains("Fatal Load Error")) 
 		{
 			_output.AppendText($"[color=red]{message}[/color]");
 		}

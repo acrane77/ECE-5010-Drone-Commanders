@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=22 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
 [ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://5s6o82q16i67" path="res://ui/PauseMenuOverlay.cs" id="5_pom5v"]
 [ext_resource type="PackedScene" uid="uid://b0mxixf0jr5w7" path="res://Scenes/inventory_ui.tscn" id="6_pfnlp"]
 [ext_resource type="Texture2D" uid="uid://d0ew8c5rwfq2m" path="res://ui/HUD Icons/icons8-close-window-20.png" id="7_3q2by"]
+[ext_resource type="Script" uid="uid://b60pq8rnf4fev" path="res://ui/Terminal.cs" id="7_tvtyy"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
 
@@ -156,7 +157,7 @@ text = "Exit"
 
 [node name="Terminal" type="CanvasLayer" parent="."]
 layer = 2
-visible = false
+script = ExtResource("7_tvtyy")
 
 [node name="TerminalWindow" type="PanelContainer" parent="Terminal"]
 unique_name_in_owner = true

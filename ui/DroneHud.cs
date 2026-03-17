@@ -29,6 +29,11 @@ public partial class DroneHud : Control
 	{
 		GetTree().CallGroup("drones", "ReceiveScriptBroadcast", code);
 	}
+
+	private void _OnStopScriptRequested()
+	{
+		GetTree().CallGroup("drones", "ReceiveStopBroadcast");
+	}
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -41,6 +46,8 @@ public partial class DroneHud : Control
 		_drone_code_window.CloseRequested += _OnWindowXPressed;
 		
 		_drone_code_window.RunScriptRequested += _OnRunScriptRequested;
+		_drone_code_window.StopScriptRequested += _OnStopScriptRequested;
+		
 		// Route DroneClicked Signal from Drone object
 		GlobalEvents.Instance.DroneClicked += _OnDroneClicked;
 		

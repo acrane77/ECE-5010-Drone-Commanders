@@ -106,8 +106,25 @@ public partial class Drone : MoveableBody
 			GD.PrintErr($"[{Name}] C++ Load Error: {error}");
 			_isScriptLoaded = false;
 		} else {
-			GD.Print($"[{Name}] Script loaded natively!");
 			_isScriptLoaded = true;
+		}
+	}
+
+	public void ReceiveStopBroadcast()
+	{
+		if (!IsSelected) return;
+
+		if (_isScriptLoaded)
+		{
+			_isScriptLoaded = false; 
+			
+			// Reset the drone's physical state
+			CurrentState = DroneState.Idle;
+			CurrentTarget = null;
+			move = false;
+			Velocity = Vector2.Zero;
+
+			HostPrint($"\nC:\\DroneOS\\System32> [{Name}] Script Terminated by User \n");
 		}
 	}
 
