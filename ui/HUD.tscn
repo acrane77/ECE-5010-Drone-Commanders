@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=9 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
 [ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://5s6o82q16i67" path="res://ui/PauseMenuOverlay.cs" id="5_pom5v"]
 [ext_resource type="Script" uid="uid://b60pq8rnf4fev" path="res://ui/Terminal.cs" id="6_pfnlp"]
 [ext_resource type="Texture2D" uid="uid://d0ew8c5rwfq2m" path="res://ui/HUD Icons/icons8-close-window-20.png" id="7_3q2by"]
+[ext_resource type="PackedScene" uid="uid://b0mxixf0jr5w7" path="res://Scenes/inventory_ui.tscn" id="6_pfnlp"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
 
@@ -47,6 +48,7 @@ font_names = PackedStringArray("Monospace")
 [node name="HUD" type="Node"]
 
 [node name="UI" type="CanvasLayer" parent="."]
+layer = 2
 script = ExtResource("1_jd13s")
 
 [node name="MainHUD" type="Control" parent="UI"]
@@ -61,23 +63,41 @@ mouse_filter = 1
 script = ExtResource("2_wxbmk")
 
 [node name="PauseMenuButton" type="Button" parent="UI/MainHUD"]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 0
 offset_right = 32.0
 offset_bottom = 32.0
 tooltip_text = "Open Pause Menu [ESC]"
 mouse_default_cursor_shape = 2
 theme_override_styles/focus = SubResource("StyleBoxEmpty_aaqae")
-icon = ExtResource("1_aaqae")
+
+[node name="TextureRect" type="TextureRect" parent="UI/MainHUD/PauseMenuButton"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 59.0
+offset_bottom = 59.0
+texture = ExtResource("1_aaqae")
 
 [node name="InventoryButton" type="Button" parent="UI/MainHUD"]
 layout_mode = 0
-offset_top = 41.0
-offset_right = 40.0
-offset_bottom = 81.0
+offset_top = 65.0
+offset_right = 64.0
+offset_bottom = 129.0
 tooltip_text = "Open Inventory [I]"
 mouse_default_cursor_shape = 2
 theme_override_styles/focus = SubResource("StyleBoxEmpty_jd13s")
-icon = ExtResource("2_jd13s")
+
+[node name="TextureRect" type="TextureRect" parent="UI/MainHUD/InventoryButton"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 59.0
+offset_bottom = 59.0
+texture = ExtResource("2_jd13s")
+
+[node name="InventoryUI" parent="UI" instance=ExtResource("6_pfnlp")]
+visible = false
 
 [node name="PauseMenuOverlay" type="Control" parent="UI"]
 visible = false
@@ -96,7 +116,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.50980395)
+color = Color(0, 0, 0, 0.627451)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UI/PauseMenuOverlay"]
 layout_mode = 1

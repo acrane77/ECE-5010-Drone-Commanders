@@ -1,0 +1,75 @@
+[gd_scene load_steps=4 format=3 uid="uid://dxhmhciyt5pow"]
+
+[ext_resource type="Script" uid="uid://qn237ts2oubc" path="res://ui/Inventory/InventorySlot.cs" id="1_0cu6i"]
+[ext_resource type="Texture2D" uid="uid://calh3ppi22eup" path="res://Sprites/inventory-slot.png" id="1_0v82l"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_0cu6i"]
+
+[node name="InventorySlot" type="Panel"]
+self_modulate = Color(1, 1, 1, 0)
+clip_contents = true
+custom_minimum_size = Vector2(16, 16)
+offset_right = 16.0
+offset_bottom = 16.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_0cu6i")
+
+[node name="ItemBox" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_0v82l")
+expand_mode = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 1
+theme_override_constants/margin_top = 1
+theme_override_constants/margin_right = 1
+theme_override_constants/margin_bottom = 1
+
+[node name="ItemTexture" type="TextureRect" parent="MarginContainer"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AmountText" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -21.0
+offset_top = -26.0
+offset_right = -5.0
+offset_bottom = -3.0
+grow_horizontal = 0
+grow_vertical = 0
+label_settings = SubResource("LabelSettings_0cu6i")
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="Highlight" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.062
+anchor_top = 0.062
+anchor_right = 0.938
+anchor_bottom = 0.938
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.29411766)
