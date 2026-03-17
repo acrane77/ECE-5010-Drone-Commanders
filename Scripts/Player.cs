@@ -69,7 +69,7 @@ public partial class Player : MoveableBody
 
 		// Is input available
 		_is_input_available = (GetViewport().GuiGetFocusOwner() == null)
-			&& GlobalEvents.Instance.is_player_input_available;
+			&& GlobalEvents.Instance.objects_blocking_player_input == 0;
 		
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;

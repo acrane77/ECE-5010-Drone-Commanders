@@ -52,24 +52,25 @@ public partial class Terminal : CanvasLayer
 	private void OnWindowClosed()
 	{
 		_window.Visible = false;
-		GlobalEvents.Instance.is_player_input_available = true;
+		GlobalEvents.Instance.objects_blocking_player_input -= 1;
 	}
 
 	public override void _Input(InputEvent @event) 
 	{
 		if (@event.IsActionPressed("toggle_terminal")) 
 		{
+			GD.Print("Tried to open terminal");
 			if (!_window.Visible)
 			{
 				_window.Visible = true;
 				_input.GrabFocus();
 				_input.Clear();
-				GlobalEvents.Instance.is_player_input_available = false;			
+				GlobalEvents.Instance.objects_blocking_player_input += 1;
 			}
 			else 
 			{
 				_window.Visible = false;
-				GlobalEvents.Instance.is_player_input_available = true;
+				GlobalEvents.Instance.objects_blocking_player_input -= 1;
 				_input.Clear();
 			}
 			GetViewport().SetInputAsHandled();
