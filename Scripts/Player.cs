@@ -5,11 +5,15 @@ public partial class Player : MoveableBody
 {
 	[Export] public PackedScene rocket {get; set;}
 	
-	public Planet planet;
+	[Export]
+	public Inventory inventory;
+	
 	private bool free_cam = false;
 	private Vector2 spawnpoint;
 	private Timer Rocket_Timer;
 	private bool _is_input_available = true;
+	
+	public Planet planet;
 	
 	public override void _Ready()
 	{
@@ -19,6 +23,8 @@ public partial class Player : MoveableBody
 
 		Rocket_Timer = GetNode<Timer>("Rocket_Timer");
 		spawnpoint = GlobalPosition;
+		
+		GlobalHand.Instance.player_inventory = inventory;
 	}
 	
 	public void Respawn()
@@ -32,6 +38,29 @@ public partial class Player : MoveableBody
 	protected override void Die()
 	{
 		Respawn();
+	}
+	
+	public void sendItemToInventory(InventoryItem inv_item) {
+		inventory.insert(inv_item);
+	}
+	
+	// DELETE THIS FUNCTION!
+	public override void _UnhandledInput(InputEvent @event) {
+		if (@event.IsEcho()) {
+			// Key is counted twice, return.
+			return;
+		}
+		
+		if (@event.IsActionPressed("test_add_iron")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Iron.tres");
+			sendItemToInventory(test_item);
+		} else if (@event.IsActionPressed("test_add_water")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Liquids/Water.tres");
+			sendItemToInventory(test_item);
+		} else if (@event.IsActionPressed("test_add_hydrogen")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Gases/Hydrogen.tres");
+			sendItemToInventory(test_item);
+		}
 	}
 	
 	public override void _PhysicsProcess(double delta)

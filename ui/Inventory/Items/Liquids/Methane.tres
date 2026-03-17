@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="InventoryItem" load_steps=3 format=3 uid="uid://dwxvb735swqsi"]
+
+[ext_resource type="Script" uid="uid://dyob8258l42hb" path="res://ui/Inventory/InventoryItem.cs" id="1_cfc2x"]
+[ext_resource type="Texture2D" uid="uid://n81y8w2pspg3" path="res://Sprites/Items/Liquids/LiquidMethane.png" id="2_8jqsv"]
+
+[resource]
+script = ExtResource("1_cfc2x")
+name = "Methane"
+sprite = ExtResource("2_8jqsv")
+metadata/_custom_type_script = "uid://dyob8258l42hb"
