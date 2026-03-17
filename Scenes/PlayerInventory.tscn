@@ -8,6 +8,7 @@
 font_size = 32
 
 [node name="PlayerInventoryUI" type="Control"]
+visible = false
 custom_minimum_size = Vector2(1152, 648)
 layout_mode = 3
 anchors_preset = 15
