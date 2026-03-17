@@ -67,8 +67,6 @@ public partial class CanvasLayer1 : CanvasLayer
 			_SetPauseMenuVisibility(!_GetPauseMenuVisibility());
 		} else if (@event.IsActionPressed("ui_open_inventory")) {
 			_SetInventoryUIVisibility(!_GetInventoryUIVisibility());
-		} else {
-			// do nothing
 		}
 		
 	}
