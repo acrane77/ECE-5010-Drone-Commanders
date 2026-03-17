@@ -5,7 +5,7 @@ public partial class CanvasLayer1 : CanvasLayer
 {
 	// Private members
 	private Control _pause_menu;
-	private Control _inventory_ui;
+	private Control _player_inventory_ui;
 	
 	// Scripts
 	private MainHud _main_hud_script;
@@ -24,12 +24,12 @@ public partial class CanvasLayer1 : CanvasLayer
 		if (!is_visible) {
 			GlobalHand.Instance.dropHeldItem();
 		}
-		_inventory_ui.SetVisible(is_visible);
+		_player_inventory_ui.SetVisible(is_visible);
 		
 	}
 	
 	private bool _GetInventoryUIVisibility() {
-		return _inventory_ui.IsVisible();
+		return _player_inventory_ui.IsVisible();
 	}
 	private void _OnPauseButtonPressed() {
 		_SetPauseMenuVisibility(true);
@@ -45,7 +45,7 @@ public partial class CanvasLayer1 : CanvasLayer
 	public override void _Ready()
 	{
 		_pause_menu = GetNode<Control>("PauseMenuOverlay");
-		_inventory_ui = GetNode<Control>("InventoryUI");
+		_player_inventory_ui = GetNode<Control>("PlayerInventoryUI");
 		
 		// Get MainHUD script and route signals
 		_main_hud_script = GetNode<MainHud>("MainHUD");

@@ -1,0 +1,144 @@
+[gd_scene load_steps=5 format=3 uid="uid://b0mxixf0jr5w7"]
+
+[ext_resource type="Script" uid="uid://cjv8emaxsv0lq" path="res://ui/Inventory/PlayerInventoryUI.cs" id="1_pes0b"]
+[ext_resource type="Texture2D" uid="uid://cc2acfh0b3y2r" path="res://Sprites/inventory-background.png" id="2_7e4bq"]
+[ext_resource type="PackedScene" uid="uid://dxhmhciyt5pow" path="res://Scenes/inventory_slot.tscn" id="3_6t0ml"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_vr5og"]
+font_size = 32
+
+[node name="PlayerInventoryUI" type="Control"]
+custom_minimum_size = Vector2(1152, 648)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pes0b")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.50980395)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+text = "Inventory"
+label_settings = SubResource("LabelSettings_vr5og")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NinePatchRect" type="NinePatchRect" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(756, 516)
+layout_mode = 2
+texture = ExtResource("2_7e4bq")
+patch_margin_left = 24
+patch_margin_top = 24
+patch_margin_right = 24
+patch_margin_bottom = 24
+
+[node name="GridContainer" type="GridContainer" parent="CenterContainer/VBoxContainer/NinePatchRect"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -355.0
+offset_top = -239.0
+offset_right = 355.0
+offset_bottom = 237.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 28
+columns = 6
+
+[node name="InventorySlot1" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot2" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot3" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot4" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot5" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot6" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot7" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot8" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot9" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot10" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot11" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot12" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot13" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot14" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot15" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot16" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot17" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot18" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot19" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot20" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot21" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot22" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot23" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2
+
+[node name="InventorySlot24" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_6t0ml")]
+layout_mode = 2

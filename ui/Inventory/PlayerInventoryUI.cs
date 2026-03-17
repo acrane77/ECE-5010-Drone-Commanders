@@ -1,7 +1,7 @@
 using Godot;
 using System.Linq;
 
-public partial class InventoryUi : Control
+public partial class PlayerInventoryUI : Control
 {
 	private Inventory _inventory;
 	private InventorySlot[] _slots;

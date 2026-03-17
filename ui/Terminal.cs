@@ -59,10 +59,8 @@ public partial class Terminal : CanvasLayer
 	{
 		if (@event.IsActionPressed("toggle_terminal")) 
 		{
-			GD.Print("Tried to open terminal");
 			if (!_window.Visible)
 			{
-				GD.Print("Here");
 				_window.Visible = true;
 				_input.GrabFocus();
 				_input.Clear();
