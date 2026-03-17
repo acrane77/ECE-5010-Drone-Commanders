@@ -1,13 +1,12 @@
-[gd_scene load_steps=9 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=21 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
 [ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
 [ext_resource type="Texture2D" uid="uid://dm6v6tli1xsxm" path="res://ui/HUD Icons/Inventory Icon.png" id="2_jd13s"]
 [ext_resource type="Script" uid="uid://r8f1bqfo60s7" path="res://ui/MainHud.cs" id="2_wxbmk"]
 [ext_resource type="Script" uid="uid://5s6o82q16i67" path="res://ui/PauseMenuOverlay.cs" id="5_pom5v"]
-[ext_resource type="Script" uid="uid://b60pq8rnf4fev" path="res://ui/Terminal.cs" id="6_pfnlp"]
-[ext_resource type="Texture2D" uid="uid://d0ew8c5rwfq2m" path="res://ui/HUD Icons/icons8-close-window-20.png" id="7_3q2by"]
 [ext_resource type="PackedScene" uid="uid://b0mxixf0jr5w7" path="res://Scenes/inventory_ui.tscn" id="6_pfnlp"]
+[ext_resource type="Texture2D" uid="uid://d0ew8c5rwfq2m" path="res://ui/HUD Icons/icons8-close-window-20.png" id="7_3q2by"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
 
@@ -21,6 +20,7 @@ bg_color = Color(0.8784314, 0.8784314, 0.8784314, 1)
 
 [sub_resource type="SystemFont" id="SystemFont_li43i"]
 font_names = PackedStringArray("Monospace")
+subpixel_positioning = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a33y5"]
 bg_color = Color(0.8784314, 0.8784314, 0.8784314, 1)
@@ -33,15 +33,18 @@ bg_color = Color(0.8784314, 0.8784314, 0.8784314, 1)
 
 [sub_resource type="SystemFont" id="SystemFont_pfnlp"]
 font_names = PackedStringArray("Monospace")
+subpixel_positioning = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_li43i"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 
 [sub_resource type="SystemFont" id="SystemFont_3q2by"]
 font_names = PackedStringArray("Monospace")
+subpixel_positioning = 0
 
 [sub_resource type="SystemFont" id="SystemFont_tvtyy"]
 font_names = PackedStringArray("Monospace")
+subpixel_positioning = 0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_li43i"]
 
@@ -153,7 +156,7 @@ text = "Exit"
 
 [node name="Terminal" type="CanvasLayer" parent="."]
 layer = 2
-script = ExtResource("6_pfnlp")
+visible = false
 
 [node name="TerminalWindow" type="PanelContainer" parent="Terminal"]
 unique_name_in_owner = true

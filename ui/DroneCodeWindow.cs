@@ -27,7 +27,8 @@ public partial class DroneCodeWindow : Window
 	}
 	
 	private void _OnVisibilityChanged() {
-		GlobalEvents.Instance.is_player_input_available = !Visible;
+		GlobalEvents.Instance.objects_blocking_player_input += 
+			Visible ? 1 : -1;
 	}
 	
 	public override void _Ready()
@@ -38,6 +39,7 @@ public partial class DroneCodeWindow : Window
 		
 		_code_save_button.Pressed += _WhenCodeSaveButtonPressed;
 		_code_run_button.Pressed += _WhenCodeRunButtonPressed;
+		VisibilityChanged += _OnVisibilityChanged;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

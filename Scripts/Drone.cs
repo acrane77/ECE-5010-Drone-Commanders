@@ -220,6 +220,3 @@ public partial class Drone : MoveableBody
 		base._ExitTree();
 	}
 }
-
-
-
