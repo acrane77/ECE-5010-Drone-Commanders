@@ -72,7 +72,7 @@ public partial class Minimap : Camera2D
 		if (scroll != 0 )
 		{
 			if (scroll == 1 && this.Zoom.X < 2.0f) this.Zoom += zoom_dif;
-			else if (scroll == -1 && this.Zoom.X > 0.25f) this.Zoom -= zoom_dif;
+			else if (scroll == -1 && this.Zoom.X > 0.15f) this.Zoom -= zoom_dif;
 		}
 		if (Player_Body != null)
 		{
