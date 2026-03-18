@@ -27,6 +27,8 @@ public partial class Drone : MoveableBody
 	
 	private bool _isScriptLoaded = false;
 	
+	public int drone_id;
+	
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public delegate int MineDelegate(int targetId);
 
@@ -280,9 +282,18 @@ public partial class Drone : MoveableBody
 	
 	public void OpenDroneInventory()
 	{
-		InventoryUI droneUI = GetTree().Root.FindChild("DroneInventoryUI", true, false) as InventoryUI;
+		InventoryUI drone_inv_ui = GetTree().Root.FindChild("DroneInventoryUI", true, false) as InventoryUI;
+		Label drone_inv_label = drone_inv_ui.GetNode<Label>("CenterContainer/VBoxContainer/Label");
+		CanvasLayer drone_hud_layer = GetTree().Root.FindChild("DroneHUDCanvasLayer", true, false) as CanvasLayer;
+		Label drone_options_label = drone_hud_layer.GetNode<Label>(
+			"DroneHUD/DroneOptionsContainer/DroneOptionsElements/Label");
 		
-		if (droneUI != null)
-			droneUI.setInventory(this.inventory);
+		if (drone_inv_ui != null) {
+			drone_inv_ui.setInventory(this.inventory);
+			if (drone_id != null) {
+				drone_inv_label.Text = $"Drone {drone_id} Inventory";
+				drone_options_label.Text = $"Drone {drone_id} Options";
+			}
+		}
 	}
 }
