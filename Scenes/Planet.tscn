@@ -5,7 +5,6 @@
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_f8uwt"]
 resource_local_to_scene = true
-radius = 175.0
 
 [node name="Planet_Orbit" type="Node2D"]
 script = ExtResource("1_r86au")

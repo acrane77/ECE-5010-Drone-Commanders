@@ -45,7 +45,7 @@ Booster_Texture = ExtResource("3_mo1ky")
 Idle_Texture = ExtResource("4_6bs3c")
 max_health = 5
 turning_speed = 3.142
-movement_speed = 125.0
+movement_speed = 175.0
 
 [node name="Enemy_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_mo1ky")
@@ -53,12 +53,12 @@ shape = SubResource("CircleShape2D_mo1ky")
 [node name="Sprite" type="Sprite2D" parent="."]
 rotation = 1.5707964
 
-[node name="Enemy_Detection" type="Area2D" parent="."]
+[node name="Scanner" type="Area2D" parent="."]
 visible = false
 collision_layer = 0
 collision_mask = 5
 
-[node name="Detection_Collision" type="CollisionShape2D" parent="Enemy_Detection"]
+[node name="Detection_Collision" type="CollisionShape2D" parent="Scanner"]
 shape = SubResource("CircleShape2D_56auw")
 
 [node name="Enemy_Inner" type="Area2D" parent="."]
@@ -87,7 +87,5 @@ script = ExtResource("4_1exfc")
 wait_time = 3.0
 one_shot = true
 
-[connection signal="body_entered" from="Enemy_Detection" to="." method="on_body_entered"]
-[connection signal="body_exited" from="Enemy_Detection" to="." method="on_body_exited"]
 [connection signal="body_entered" from="Enemy_Inner" to="." method="on_inner_body_entered"]
 [connection signal="body_exited" from="Enemy_Inner" to="." method="on_inner_body_exited"]
