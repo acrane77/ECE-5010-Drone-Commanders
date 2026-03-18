@@ -110,7 +110,7 @@ public partial class Drone : MoveableBody
 	protected override void Die() 
 	{
 		if (minimap != null) minimap.Delete_Body(this);
--       QueueFree();
+        QueueFree();
 	}
 
 	public void ReceiveScriptBroadcast(string code)
