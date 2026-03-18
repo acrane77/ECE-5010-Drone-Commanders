@@ -17,36 +17,36 @@ std::vector<std::unique_ptr<Statement>> ast;
 std::unique_ptr<Interpreter> interpreter = nullptr;
 std::string lastError = "";
 
+// Function callbacks for C#
 int (*host_mine_ptr)(int) = nullptr;
 int (*host_scan_ptr)(int, float) = nullptr;
 void (*host_printf_ptr)(const char*) = nullptr;
 
+// Function callbacks
 EXPORT void init_callbacks(int (*mine_cb)(int), int (*scan_cb)(int, float), void (*printf_cb)(const char*)) {
     host_mine_ptr = mine_cb;
     host_scan_ptr = scan_cb;
     host_printf_ptr = printf_cb;
 }
 
-EXPORT char* allocString(int length) {
-    return new char[length + 1];
-}
-
-EXPORT void freeString(char* str) {
-    delete[] str;
-}
-
 EXPORT const char* getError() {
     return lastError.c_str();
 }
 
+// Load & run source code
 EXPORT bool load(const char* sourceString) {
     try {
         lastError = "";
-        source = std::string(sourceString);
 
+        // Prepend DroneState self-reference to allow user to read values of current drone
+        // Technically this could be wrote to (DroneState drone.health = 10000) but this will be prevented in C#
+        source = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; DroneState drone;\n" + std::string(sourceString);
+
+        // Lex the source string and return the tokens
         Lexer lexer(source);
         tokens = lexer.tokenize();
 
+        // Parse those tokens into the AST
         Parser parser(source, tokens);
         auto ast_opt = parser.parse();
 
@@ -55,6 +55,7 @@ EXPORT bool load(const char* sourceString) {
             return false;
         }
 
+        // Finally run the interpreter over the AST 
         ast = std::move(ast_opt.value());
 
         interpreter = std::make_unique<Interpreter>(source);
@@ -75,9 +76,10 @@ EXPORT bool load(const char* sourceString) {
     }
 }
 
+// Called every frame in Godot to replace infinite loops, which crash the game when using PInvoke
 EXPORT bool tick(float delta) {
     if (!interpreter) {
-        lastError = "\nFatal Load Error: No entry point found. Please include a main() function.";
+        lastError = "\nFatal Load Error: No entry point found.";
         return false;
     }
 
