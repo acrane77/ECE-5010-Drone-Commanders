@@ -48,4 +48,8 @@ public partial class InventoryUI : Control
 		_inventory.Update += _updateSlots;
 		_updateSlots();
 	}
+	
+	public Inventory getInventory(){
+		return _inventory;
+	}
 }

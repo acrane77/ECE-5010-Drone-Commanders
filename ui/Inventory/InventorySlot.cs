@@ -15,6 +15,8 @@ public partial class InventorySlot : Panel
 	[Export]
 	public Inventory inventory;
 	
+	public Inventory shift_target_inventory;
+	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -32,7 +34,7 @@ public partial class InventorySlot : Panel
 		MouseExited += _hideTooltip;
 		
 	}
-	
+
 	//////////////////////////////////////////
 	/// PRIVATE METHODS
 	//////////////////////////////////////////
@@ -72,6 +74,32 @@ public partial class InventorySlot : Panel
 		return (held.item.name == target.item.name) && (target.amount < MAX_STACK_SIZE);
 	}
 	
+	private void _shiftTransfer() {
+		ItemInSlot current_slot_data = inventory.slots[_index_in_array];
+		if (current_slot_data.item == null) {
+			return;
+		}
+
+		Inventory target_inv = null;
+
+		if (inventory == GlobalHand.Instance.player_inventory) {
+			target_inv = GlobalHand.Instance.second_active_inventory; 
+		} else {
+			target_inv = GlobalHand.Instance.player_inventory;
+		}
+
+		if (target_inv != null) {
+			for (int i = 0; i < current_slot_data.amount; i++) {
+				target_inv.insert(current_slot_data.item);
+			}
+			
+			current_slot_data.item = null;
+			current_slot_data.amount = 0;
+			
+			inventory.EmitSignal(Inventory.SignalName.Update);
+			target_inv.EmitSignal(Inventory.SignalName.Update);
+		}
+	}
 	//////////////////////////////////////////
 	/// PUBLIC METHODS
 	//////////////////////////////////////////
@@ -99,7 +127,12 @@ public partial class InventorySlot : Panel
 	public override void _GuiInput(InputEvent @event) {
 		if (@event is InputEventMouseButton mouseButtonEvent) {
 			if (mouseButtonEvent.Pressed) {
-				if (mouseButtonEvent.ButtonIndex == MouseButton.Left) {
+				if (mouseButtonEvent.ButtonIndex == MouseButton.Left &&
+				Input.IsKeyPressed(Key.Shift)) {
+					_shiftTransfer();
+					return;
+				}
+				if (mouseButtonEvent.ButtonIndex == MouseButton.Left ) {
 					_hideTooltip();
 					
 					ItemInSlot held_item = GlobalHand.Instance.getHeldStack();

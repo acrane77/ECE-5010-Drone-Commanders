@@ -40,6 +40,8 @@ public partial class CanvasLayer1 : CanvasLayer
 	private void _openDroneInventory() {
 		_SetInventoryUIVisibility(_drone_inventory_ui, true);
 		_SetInventoryUIVisibility(_player_inventory_ui, true);
+		GlobalHand.Instance.second_active_inventory = 
+			(Inventory)(((InventoryUI)_drone_inventory_ui).getInventory());
 	}
 	
 	private void _OnPauseButtonPressed() {
