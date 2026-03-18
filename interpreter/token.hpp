@@ -9,6 +9,7 @@ enum class TokenType {
     STR_LITERAL,
 
     IDENTIFIER, // User-defined vars
+    CONST,
 
     INT, // Type declarations (int, float, char, str, void)
     FLOAT,

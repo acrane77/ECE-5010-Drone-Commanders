@@ -58,8 +58,8 @@ static const std::unordered_map<std::string_view, TokenType> validToType = {
     {"false", TokenType::FALSE},
 
     {"sizeof", TokenType::SIZEOF},
-
-    {"struct", TokenType::STRUCT}
+    {"struct", TokenType::STRUCT},
+    {"const", TokenType::CONST},
 };
 
 // Constructor
