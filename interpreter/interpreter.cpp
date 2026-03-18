@@ -683,3 +683,17 @@ bool Interpreter::callfn(const std::string& name, float delta) {
 }
 
 Interpreter::Interpreter(std::string_view source) : memory(), environment(std::make_shared<Environment>(memory, source)), source(source) {}
+
+void Interpreter::syncDroneState(float x, float y, float dx, float dy, int health, float battery, int cargo, int max_cargo) {
+    CValue droneVal = environment->get(std::string("drone"));
+    auto instance = std::get<std::shared_ptr<CInstance>>(droneVal);
+
+    instance->setNative("x", x);
+    instance->setNative("y", y);
+    instance->setNative("dx", dx);
+    instance->setNative("dy", dy);
+    instance->setNative("health", health);
+    instance->setNative("battery", battery);
+    instance->setNative("cargo", cargo);
+    instance->setNative("max_cargo", max_cargo);
+}

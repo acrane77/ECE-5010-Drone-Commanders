@@ -15,3 +15,6 @@ extern int (*host_mine_ptr)(int);
 extern int (*host_scan_count_ptr)(float);
 extern void (*host_scan_fill_ptr)(FfiScanResults*);
 extern void (*host_printf_ptr)(const char*);
+extern void (*host_move_ptr)(float, float);
+extern void (*host_stop_ptr)();
+extern int (*host_is_moving_ptr)();

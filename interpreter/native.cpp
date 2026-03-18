@@ -112,3 +112,20 @@ CValue NativePrintfFunction::call(Interpreter& interpreter, const std::vector<CV
 
     return static_cast<int>(result.length());
 }
+
+CValue NativeMoveFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    float x = getFloatSafe(args[0]);
+    float y = getFloatSafe(args[1]);
+    if (host_move_ptr) host_move_ptr(x, y);
+    return 0;
+}
+
+CValue NativeStopFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    if (host_stop_ptr) host_stop_ptr();
+    return 0;
+}
+
+CValue NativeIsMovingFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    if (host_is_moving_ptr) return host_is_moving_ptr();
+    return 0;
+}

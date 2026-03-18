@@ -39,6 +39,8 @@ class Interpreter : public StatementVisitor {
 
     CValue readMemory(int address) { return memory.read(address); }
 
+    void syncDroneState(float x, float y, float dx, float dy, int health, float battery, int cargo, int max_cargo);
+
     std::string_view getSource() const { return source; }
 
     // Visitor methods for executing statements

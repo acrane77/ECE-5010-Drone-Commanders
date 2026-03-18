@@ -16,22 +16,63 @@ int (*host_mine_ptr)(int) = nullptr;
 int (*host_scan_count_ptr)(float) = nullptr;
 void (*host_scan_fill_ptr)(FfiScanResults*) = nullptr;
 void (*host_printf_ptr)(const char*) = nullptr;
+void (*host_move_ptr)(float, float) = nullptr;
+void (*host_stop_ptr)() = nullptr;
+int (*host_is_moving_ptr)() = nullptr;
 
 // Function callbacks
 EXPORT void init_callbacks(
         int (*mine_cb)(int), 
         int (*scan_count_cb)(float), 
         void (*scan_fill_cb)(FfiScanResults*),
-        void (*printf_cb)(const char*)) {
+        void (*printf_cb)(const char*),
+        void (*move_cb)(float, float),
+        void (*stop_cb)(),
+        int (*is_moving_cb)()) {
 
     host_mine_ptr = mine_cb;
     host_scan_fill_ptr = scan_fill_cb;
     host_scan_count_ptr = scan_count_cb;
     host_printf_ptr = printf_cb;
+    host_move_ptr = move_cb;
+    host_stop_ptr = stop_cb;
+    host_is_moving_ptr = is_moving_cb;
+}
+
+// Called every tick() to keep drone struct up to date
+EXPORT void sync_drone_state(float x, float y, float dx, float dy, int health, float battery, int cargo, int max_cargo) {
+    if (!interpreter) return;
+
+    try {
+        interpreter->syncDroneState(x, y, dx, dy, health, battery, cargo, max_cargo);
+    }
+    catch (std::exception& e) {
+        lastError = e.what();
+        if (host_printf_ptr) {
+            std::string err = std::string("\nFatal Load Error: ") + lastError + "\n";
+            host_printf_ptr(err.c_str());
+        }
+    }
+    catch(...) {
+        lastError = "Unknown fatal error during drone sync.";
+        if (host_printf_ptr) host_printf_ptr(lastError.c_str());
+    }
 }
 
 EXPORT const char* getError() {
     return lastError.c_str();
+}
+
+// Abstract main outside of load for syncing drone state properly.
+EXPORT void execute_main() {
+    if (!interpreter) return;
+    try {
+        if (interpreter->containsfn("main")) interpreter->callfn("main");
+    }
+    catch (std::exception& e) {
+        lastError = e.what();
+        if (host_printf_ptr) host_printf_ptr(lastError.c_str());
+    }
 }
 
 // Load & run source code
@@ -62,10 +103,29 @@ EXPORT bool load(const char* sourceString) {
         // Finally run the interpreter over the AST 
         ast = std::move(ast_opt.value());
 
+        // Ensure the script has an entry point (or weird behaviour)
+        bool hasMain = false;
+        bool hasTick = false;
+
+        for (const auto& stmt : ast) {
+            if (Function* fn = dynamic_cast<Function*>(stmt.get())) {
+                std::string_view name = source.substr(fn->name.start, fn->name.length);
+                if (name == "main") hasMain = true;
+                if (name == "tick") hasTick = true;
+            }
+        }
+
+        if (!hasMain && !hasTick) {
+            lastError = "Entry point missing: script must define void main() or void tick().";
+            if (host_printf_ptr) {
+                std::string err = std::string("\nFatal Load Error: ") + lastError + "\n";
+                host_printf_ptr(err.c_str());
+            }
+            return false;
+        }
+
         interpreter = std::make_unique<Interpreter>(source);
         interpreter->interpret(ast);
-
-        if (interpreter->containsfn("main")) interpreter->callfn("main");
 
         return true;
     }   
@@ -92,12 +152,19 @@ EXPORT bool tick(float delta) {
         
         return true;
     }
-    catch (std::exception e) {
+    catch (std::exception& e) {
         lastError = e.what();
+        if (host_printf_ptr) {
+            std::string err = std::string("\nFatal Runtime Error: ") + lastError + "\n";
+            host_printf_ptr(err.c_str());
+        }
+
         return false;
     }
     catch (...) {
     lastError = "\nUnknown Fatal Load Error during script load.";
+    if (host_printf_ptr) host_printf_ptr(lastError.c_str());
+    
     return false;
     }
 }

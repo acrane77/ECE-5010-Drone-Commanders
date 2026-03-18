@@ -54,6 +54,9 @@ class Environment {
             define("mine", std::make_shared<NativeMineFunction>());
             define("scan", std::make_shared<NativeScanFunction>());
             define("printf", std::make_shared<NativePrintfFunction>());
+            define("move", std::make_shared<NativeMoveFunction>());
+            define("stop", std::make_shared<NativeStopFunction>());
+            define("is_moving", std::make_shared<NativeIsMovingFunction>());
         }
 
         // Local environment constructor (enclosed by parent `enclosing`)
