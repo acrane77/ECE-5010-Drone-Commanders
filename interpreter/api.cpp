@@ -4,12 +4,7 @@
 #include <string>
 #include <memory>
 #include <exception>
-
-#if defined(_MSC_VER)
-    #define EXPORT extern "C" __declspec(dllexport)
-#else
-    #define EXPORT extern "C" __attribute__((visibility("default")))
-#endif
+#include "api.hpp"
 
 std::string source;
 std::vector<Token> tokens;
@@ -17,15 +12,21 @@ std::vector<std::unique_ptr<Statement>> ast;
 std::unique_ptr<Interpreter> interpreter = nullptr;
 std::string lastError = "";
 
-// Function callbacks for C#
 int (*host_mine_ptr)(int) = nullptr;
-int (*host_scan_ptr)(int, float) = nullptr;
+int (*host_scan_count_ptr)(float) = nullptr;
+void (*host_scan_fill_ptr)(FfiScanResults*) = nullptr;
 void (*host_printf_ptr)(const char*) = nullptr;
 
 // Function callbacks
-EXPORT void init_callbacks(int (*mine_cb)(int), int (*scan_cb)(int, float), void (*printf_cb)(const char*)) {
+EXPORT void init_callbacks(
+        int (*mine_cb)(int), 
+        int (*scan_count_cb)(float), 
+        void (*scan_fill_cb)(FfiScanResults*),
+        void (*printf_cb)(const char*)) {
+
     host_mine_ptr = mine_cb;
-    host_scan_ptr = scan_cb;
+    host_scan_fill_ptr = scan_fill_cb;
+    host_scan_count_ptr = scan_count_cb;
     host_printf_ptr = printf_cb;
 }
 
@@ -40,7 +41,10 @@ EXPORT bool load(const char* sourceString) {
 
         // Prepend DroneState self-reference to allow user to read values of current drone
         // Technically this could be wrote to (DroneState drone.health = 10000) but this will be prevented in C#
-        source = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; DroneState drone;\n" + std::string(sourceString);
+        std::string droneState = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; DroneState drone;\n";
+        std::string scanResult = "struct ScanResult { int id; int type; float distance; };";
+
+        source = scanResult + droneState + std::string(sourceString);
 
         // Lex the source string and return the tokens
         Lexer lexer(source);

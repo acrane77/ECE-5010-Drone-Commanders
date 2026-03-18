@@ -62,6 +62,10 @@ void CInstance::set(Token name, CValue value) {
     else throw RuntimeError(name, "Undefined property '" + std::string(lexeme) + "' on struct instance.");
 }
 
+void CInstance::setNative(std::string_view name, CValue value) {
+    values[name] = value;
+}
+
 void CInstance::define(Token name, CValue value) {
     std::string_view lexeme = getLexeme(name);
     values[lexeme] = value;
