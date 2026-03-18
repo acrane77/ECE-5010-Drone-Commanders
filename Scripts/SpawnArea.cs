@@ -78,7 +78,7 @@ public partial class SpawnArea : Area2D
 	
 	private void on_timer_timeout()
 	{
-		if (spawn && created < spawn_cap && false)
+		if (spawn && created < spawn_cap)
 		{
 			
 			// Creates a new instance of the entity on spawn timer
