@@ -13,16 +13,14 @@ public partial class DroneCodeWindow : Window
 	private Button _code_run_button;
 	private Button _code_stop_button;
 	private CodeEdit _code_editor;
-	private void _SaveFile() {
+	
+	private void _saveCode() {
 		string code = _code_editor.GetText();
-		
-		using var file = FileAccess.Open("user://drone_code.c", FileAccess.ModeFlags.Write);
-		file.StoreString(code);
+		GlobalEvents.Instance.selected_drone.script_code = code;
 	}
 	
 	private void _WhenCodeSaveButtonPressed() {
-		// Save file
-		_SaveFile();
+		_saveCode();
 	}
 
 	private void _WhenCodeRunButtonPressed()
@@ -39,6 +37,9 @@ public partial class DroneCodeWindow : Window
 	private void _OnVisibilityChanged() {
 		GlobalEvents.Instance.objects_blocking_player_input += 
 			Visible ? 1 : -1;
+		if (Visible) {
+			_code_editor.Text = GlobalEvents.Instance.selected_drone.script_code;
+		}
 	}
 
 	private void HighlightSyntax()

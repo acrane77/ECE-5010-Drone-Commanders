@@ -20,6 +20,8 @@ public partial class GlobalEvents : Node
 	
 	public int objects_blocking_player_input = 0;
 	
+	public Drone selected_drone;
+	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{

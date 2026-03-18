@@ -28,6 +28,7 @@ public partial class Drone : MoveableBody
 	private bool _isScriptLoaded = false;
 	
 	public int drone_id;
+	public string script_code;
 	
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public delegate int MineDelegate(int targetId);
@@ -108,8 +109,6 @@ public partial class Drone : MoveableBody
 		_printCallback = HostPrint;
 
 		init_callbacks(_mineCallback, _scanCallback, _printCallback);
-		
-
 	}
 
 	protected override void OnAreaEntered(Area2D area) 
@@ -261,6 +260,7 @@ public partial class Drone : MoveableBody
 				GetTree().CallGroup("drones", "Deselect");
 				IsSelected = true;
 				GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneClicked);
+				GlobalEvents.Instance.selected_drone = this;
 				OpenDroneInventory();
 			}
 		}
@@ -290,10 +290,8 @@ public partial class Drone : MoveableBody
 		
 		if (drone_inv_ui != null) {
 			drone_inv_ui.setInventory(this.inventory);
-			if (drone_id != null) {
-				drone_inv_label.Text = $"Drone {drone_id} Inventory";
-				drone_options_label.Text = $"Drone {drone_id} Options";
-			}
+			drone_inv_label.Text = $"Drone {drone_id} Inventory";
+			drone_options_label.Text = $"Drone {drone_id} Options";
 		}
 	}
 }
