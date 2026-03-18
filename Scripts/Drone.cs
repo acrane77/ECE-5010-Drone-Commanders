@@ -8,6 +8,7 @@ public enum DroneState { Idle, Mining, Moving }
 
 public partial class Drone : MoveableBody
 {
+	public Asteroid asteroid;
 	public Planet planet;
 	public Minimap minimap;
 	private bool move = false;
@@ -91,6 +92,9 @@ public partial class Drone : MoveableBody
 		
 		AddToGroup("drones");
 		
+		Scanner.AreaEntered += OnAreaEntered;
+		Scanner.AreaExited += OnAreaExited;
+		
 		minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
 		if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
 
@@ -104,6 +108,22 @@ public partial class Drone : MoveableBody
 		init_callbacks(_mineCallback, _scanCallback, _printCallback);
 		
 
+	}
+
+	protected override void OnAreaEntered(Area2D area) 
+	{
+		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Add(area);
+	}
+	
+	protected override void OnAreaExited(Area2D area) 
+	{
+		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Remove(area);
+	}
+	
+	protected override void Die() 
+	{
+		if (minimap != null) minimap.Delete_Body(this);
+-       QueueFree();
 	}
 
 	public void ReceiveScriptBroadcast(string code)
@@ -166,6 +186,8 @@ public partial class Drone : MoveableBody
 		}
 
 		Vector2 velocity = Velocity;
+		float Delta = (float)delta;
+		
 		if (velocity.Length() > 200.0f) velocity = velocity.Normalized() * 200.0f;
 		if (!move) velocity = Vector2.Zero;
 		

@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public partial class MoveableBody : CharacterBody2D
 {
@@ -11,19 +12,23 @@ public partial class MoveableBody : CharacterBody2D
 	[Export] public float movement_speed;
 	
 	protected GpuParticles2D Particles;
-	protected Vector2 direction;
+	protected Area2D Scanner;
 	protected Timer Heal_Timer;
 	protected Timer Attack_Timer;
 	protected Sprite2D Sprite;
 	protected int health;
+	protected Vector2 direction;
+	protected List<Node2D> scanned;
 	
 	public override void _Ready()
 	{
 		Particles = GetNode<GpuParticles2D>("Particles");
+		Scanner = GetNode<Area2D>("Scanner");
 		Heal_Timer = GetNode<Timer>("Heal_Timer");
 		Attack_Timer = GetNode<Timer>("Attack_Timer");
 		Sprite = GetNode<Sprite2D>("Sprite");
 		
+		scanned = new List<Node2D>();
 		Rotation = Mathf.Pi / -2;
 		Particles.Emitting = false;
 		Sprite.Texture = Idle_Texture;
@@ -41,6 +46,14 @@ public partial class MoveableBody : CharacterBody2D
 	{
 		QueueFree();
 	}
+	
+	protected virtual void OnBodyEntered(Node2D body) {}
+	
+	protected virtual void OnBodyExited(Node2D body) {}
+	
+	protected virtual void OnAreaEntered(Area2D Area) {}
+	
+	protected virtual void OnAreaExited(Area2D Area) {}
 	
 	protected Vector2 MaxVelocity(Vector2 velocity)
 	{

@@ -1,7 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://dlk1gk5fgg2cr"]
+[gd_scene load_steps=4 format=3 uid="uid://dlk1gk5fgg2cr"]
 
 [ext_resource type="Script" uid="uid://p6krrthmv2o5" path="res://Scripts/SpawnArea.cs" id="1_hd314"]
-[ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="2_16nmn"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_16nmn"]
 resource_local_to_scene = true
@@ -13,7 +12,6 @@ resource_local_to_scene = true
 collision_layer = 0
 collision_mask = 5
 script = ExtResource("1_hd314")
-enemy = ExtResource("2_16nmn")
 
 [node name="Spawn_Timer" type="Timer" parent="."]
 wait_time = 5.0

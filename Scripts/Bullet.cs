@@ -9,12 +9,12 @@ public partial class Bullet : Area2D
 	
 	public override void _Ready()
 	{
-		this.BodyEntered += onBodyEntered;
+		this.BodyEntered += OnBodyEntered;
 	}
 	
 	// Collision detection deleting the bullet and collided body
 	// Need to implement health for collided body
-	private void onBodyEntered(Node2D body)
+	private void OnBodyEntered(Node2D body)
 	{
 		if (body == origin || hit) return;
 		hit = true;
@@ -25,7 +25,7 @@ public partial class Bullet : Area2D
 	}
 	
 	// Deletes the bullets after 2 secs
-	private void onTimerTimeout()
+	private void OnTimerTimeout()
 	{
 		QueueFree();
 	}
