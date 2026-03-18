@@ -87,7 +87,7 @@ public partial class Drone : MoveableBody
 		// Duplicate inventory resourcerather than using the .tres file itself 
 		// since there can be multiple drones.
 		if (inventory_template != null) {
-			inventory = (Inventory)inventory_template.Duplicate(true);
+			inventory = inventory_template.clone();
 		}
 		
 		AddToGroup("drones");
@@ -123,7 +123,7 @@ public partial class Drone : MoveableBody
 	protected override void Die() 
 	{
 		if (minimap != null) minimap.Delete_Body(this);
--       QueueFree();
+		QueueFree();
 	}
 
 	public void ReceiveScriptBroadcast(string code)
@@ -259,6 +259,7 @@ public partial class Drone : MoveableBody
 				GetTree().CallGroup("drones", "Deselect");
 				IsSelected = true;
 				GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneClicked);
+				OpenDroneInventory();
 			}
 		}
 	}
@@ -275,5 +276,13 @@ public partial class Drone : MoveableBody
 	
 	public void sendItemToInventory(InventoryItem inv_item) {
 		inventory.insert(inv_item);
+	}
+	
+	public void OpenDroneInventory()
+	{
+		InventoryUI droneUI = GetTree().Root.FindChild("DroneInventoryUI", true, false) as InventoryUI;
+		
+		if (droneUI != null)
+			droneUI.setInventory(this.inventory);
 	}
 }

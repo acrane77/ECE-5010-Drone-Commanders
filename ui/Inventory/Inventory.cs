@@ -45,4 +45,17 @@ public partial class Inventory : Resource
 			}
 		}
 	}
+	
+	public Inventory clone() {
+		Inventory copy = (Inventory)this.Duplicate();
+		copy.slots = new ItemInSlot[this.slots.Length];
+		
+		for (int i = 0; i < this.slots.Length; i++) {
+			if (this.slots[i] != null) 
+				copy.slots[i] = (ItemInSlot)this.slots[i].Duplicate();
+			else 
+				copy.slots[i] = new ItemInSlot();
+		}
+		return copy;
+	}
 }

@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://bd2s6qtdbrdkq"]
 
 [ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="1_7uj5m"]
-[ext_resource type="Script" uid="uid://vrdct0tvv4dd" path="res://TestDroneSpawner.cs" id="1_gg11r"]
+[ext_resource type="Script" uid="uid://vrdct0tvv4dd" path="res://Scripts/TestDroneSpawner.cs" id="1_gg11r"]
 [ext_resource type="PackedScene" uid="uid://c5jrorovachvm" path="res://ui/HUD.tscn" id="1_sdp0e"]
 [ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="2_7uj5m"]
 [ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="3_dom2t"]
