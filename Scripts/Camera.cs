@@ -13,10 +13,10 @@ public partial class Camera : Camera2D
 	
 	public override void _Ready()
 	{
-		this.Zoom = new Vector2(3.0f, 3.0f);
+		this.Zoom = new Vector2(2.0f, 2.0f);
 		free = false;
 		scroll = 0.0f;
-		zoom = new Vector2(3.0f, 3.0f);
+		zoom = new Vector2(2.0f, 2.0f);
 		zoom_dif = new Vector2(0.1f, 0.1f);
 	}
 
@@ -41,7 +41,7 @@ public partial class Camera : Camera2D
 				this.Zoom += zoom_dif;
 				zoom_speed /= 1.04f;
 			}
-			else if (scroll == -1 && this.Zoom.X > 1.0f) 
+			else if (scroll == -1 && this.Zoom.X > 0.7f) 
 			{
 				this.Zoom -= zoom_dif;
 				zoom_speed *= 1.04f;
