@@ -14,9 +14,7 @@ public partial class Player : MoveableBody
 	private Vector2 spawnpoint;
 	private Timer Rocket_Timer;
 	private bool _is_input_available = true;
-	
-	public Planet planet;
-	
+
 	public override void _Ready()
 	{
 		base._Ready();

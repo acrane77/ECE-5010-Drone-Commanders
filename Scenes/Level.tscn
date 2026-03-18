@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://bxpakruh22wlp"]
+[gd_scene load_steps=13 format=3 uid="uid://bxpakruh22wlp"]
 
 [ext_resource type="Script" uid="uid://bc0aoa8kfwkee" path="res://Scripts/Node2d.cs" id="1_fuudy"]
 [ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="2_5rrr5"]
@@ -8,7 +8,6 @@
 [ext_resource type="Resource" uid="uid://cd7ry24bobjas" path="res://ui/Inventory/PlayerInventory.tres" id="5_b10nm"]
 [ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="5_ienac"]
 [ext_resource type="Resource" uid="uid://6vxfeft0j0ep" path="res://ui/Inventory/DroneInventory.tres" id="7_fhlu0"]
-[ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="7_ienac"]
 [ext_resource type="PackedScene" uid="uid://bffnkgoy22q1x" path="res://Scenes/System.tscn" id="8_5rrr5"]
 [ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="9_133si"]
 [ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="10_b10nm"]
@@ -24,7 +23,7 @@ script = ExtResource("2_tj5wv")
 Player_Body = NodePath("../Player_Body")
 
 [node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
-position = Vector2(-31500, 0)
+position = Vector2(-1783, -1)
 inventory = ExtResource("5_b10nm")
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]
