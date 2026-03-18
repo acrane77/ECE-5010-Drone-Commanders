@@ -60,6 +60,7 @@ class CInstance {
     public:
     CValue get(Token name);
     void set(Token name, CValue value);
+    void setNative(std::string_view name, CValue value);
     void define(Token name, CValue value);
 
     CInstance(std::shared_ptr<CStruct> st, std::string_view source) : st(std::move(st)), source(source) {}

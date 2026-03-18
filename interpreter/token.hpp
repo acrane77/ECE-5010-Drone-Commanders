@@ -76,7 +76,7 @@ enum class TokenType {
 
 // Holds position of Token in source
 struct SourcePosition {
-    int line = 1;
+    int line = 0; // Line starts at 0 to make up for the prepended code in api.cpp
     int col = 0;
 };
 
