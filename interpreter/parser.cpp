@@ -31,8 +31,14 @@ std::unique_ptr<Statement> Parser::declaration() {
     // Built-in primitive types
     bool isPrimitive = match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL) || match(TokenType::VOID);
                      
-    // Custom struct types 
-    bool isCustom = !isPrimitive && check(TokenType::IDENTIFIER) && current + 1 < tokens.size() && tokens[current + 1].type == TokenType::IDENTIFIER;
+    // Custom types 
+    bool isCustom = !isPrimitive 
+    && check(TokenType::IDENTIFIER) 
+    && current + 1 < tokens.size() 
+    && (tokens[current + 1].type == TokenType::IDENTIFIER
+        || (tokens[current + 1].type == TokenType::STAR 
+            && current + 2 < tokens.size() 
+            && tokens[current + 2].type == TokenType::IDENTIFIER));
 
     if (isPrimitive || (isCustom && match(TokenType::IDENTIFIER))) {
         
@@ -52,6 +58,7 @@ std::unique_ptr<Statement> Parser::declaration() {
 
 std::unique_ptr<Statement> Parser::varDeclaration() {
     Token type = previous(); // Type of token in declaration()
+    bool isPointer = match(TokenType::STAR);
     Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
 
     bool isArray = false;
@@ -75,7 +82,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
 
     consume(TokenType::SEMICOLON, "Expect ';' after variable declaration.");
     
-    return std::make_unique<Declaration>(type, name, std::move(initializer), isArray, std::move(arraySize));
+    return std::make_unique<Declaration>(type, name, std::move(initializer), isArray, std::move(arraySize), isPointer);
 }
 
 std::unique_ptr<Statement> Parser::statement() {

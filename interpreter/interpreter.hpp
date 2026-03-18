@@ -33,6 +33,14 @@ class Interpreter : public StatementVisitor {
     // Evaluates an expression and returns its CValue
     CValue evaluate(const Expr& expr);
 
+    int allocMemory(CValue value) { return memory.allocate(value); }
+
+    void writeMemory(int address, CValue value) { memory.write(address, value); }
+
+    CValue readMemory(int address) { return memory.read(address); }
+
+    std::string_view getSource() const { return source; }
+
     // Visitor methods for executing statements
     void visit(Expression& stmt) override;
     void visit(Declaration& stmt) override;
@@ -67,9 +75,9 @@ class Interpreter : public StatementVisitor {
 
     explicit Interpreter(std::string_view source);
 
-    public:
     State currentState = State::NORMAL; // Current interpreter state
     CValue returnValue = 0; // Return value
+    int scanResultsAddress = -1; // For scan() function
 
     bool containsfn(const std::string& name);
     bool callfn(const std::string& name, float delta=0.0f);

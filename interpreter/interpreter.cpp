@@ -123,6 +123,7 @@ void Interpreter::visit(Declaration& stmt) {
         else {
             if (stmt.typeToken.type == TokenType::FLOAT) value = 0.0f;
             else if (stmt.typeToken.type == TokenType::BOOL) value = false;
+            else if (stmt.isPointer) value = CPointer{0};
             else value = 0;
         }
     }
@@ -475,6 +476,11 @@ CValue Interpreter::operator()(const std::unique_ptr<ArrayGet>& expr) {
     CValue left = evaluate(expr->left);
     CValue index = evaluate(expr->index);
 
+    if (std::holds_alternative<CPointer>(left)) {
+        int addr = std::get<CPointer>(left).address;
+        left = memory.read(addr);
+    }
+
     // Make sure its an array
     if (!std::holds_alternative<std::shared_ptr<CArray>>(left)) {
         throw RuntimeError(expr->bracket, "Only arrays can be subscripted.");
@@ -500,6 +506,11 @@ CValue Interpreter::operator()(const std::unique_ptr<ArraySet>& expr) {
     // Similar to ArrayGet but we assign a new value
     CValue left = evaluate(expr->left);
     CValue index = evaluate(expr->index);
+
+    if (std::holds_alternative<CPointer>(left)) {
+        int addr = std::get<CPointer>(left).address;
+        left = memory.read(addr);
+    }
 
     if (!std::holds_alternative<std::shared_ptr<CArray>>(left)) {
         throw RuntimeError(expr->bracket, "Only arrays can be subscripted.");

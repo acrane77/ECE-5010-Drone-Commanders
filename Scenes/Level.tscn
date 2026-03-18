@@ -22,7 +22,7 @@ script = ExtResource("2_tj5wv")
 Player_Body = NodePath("../Player_Body")
 
 [node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
-position = Vector2(-1783, -1)
+position = Vector2(-1518, 82)
 inventory = ExtResource("5_b10nm")
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]

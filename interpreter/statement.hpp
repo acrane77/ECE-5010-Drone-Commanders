@@ -27,6 +27,7 @@ struct Declaration : public Statement {
     std::optional<Expr> init; // Initializer is optional ( int x; )
     
     bool isArray = false; // Array flag
+    bool isPointer = false;
     std::optional<Expr> arraySize = std::nullopt;
 
     void accept(StatementVisitor& visitor) override {
@@ -37,7 +38,7 @@ struct Declaration : public Statement {
     Declaration(Token type, Token name, std::optional<Expr> initializer) : typeToken(std::move(type)), variableToken(std::move(name)), init(std::move(initializer)) {}
 
     // Array variable constructor
-    Declaration(Token type, Token name, std::optional<Expr> initializer, bool isArray, std::optional<Expr> arraySize) : typeToken(std::move(type)), variableToken(std::move(name)), init(std::move(initializer)), isArray(isArray), arraySize(std::move(arraySize)) {}
+    Declaration(Token type, Token name, std::optional<Expr> initializer, bool isArray, std::optional<Expr> arraySize, bool isPointer = false) : typeToken(std::move(type)), variableToken(std::move(name)), init(std::move(initializer)), isArray(isArray), arraySize(std::move(arraySize)), isPointer(isPointer) {}
 };
 
 // Block statement { /* ... */}
