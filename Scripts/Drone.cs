@@ -27,13 +27,16 @@ public partial class Drone : MoveableBody
 	public delegate int MineDelegate(int targetId);
 
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-	public delegate int ScanDelegate(int targetType, float radius);
+	public delegate int ScanCountDelegate(float radius);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	public delegate void ScanFillDelegate(IntPtr buffer);
 
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public delegate void PrintDelegate(string message);
 
 	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
-	public static extern void init_callbacks(MineDelegate mine, ScanDelegate scan, PrintDelegate print);
+	public static extern void init_callbacks(MineDelegate mine, ScanCountDelegate scanC, ScanFillDelegate scanF, PrintDelegate print);
 
 	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
 	public static extern bool load(string sourceString);
@@ -44,9 +47,18 @@ public partial class Drone : MoveableBody
 	[DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
 	public static extern IntPtr getError();
 
+	[StructLayout(LayoutKind.Sequential)]
+	public struct FfiScanResults
+	{
+		public int id;
+		public int type;
+		public float distance;
+	}
+
 	// Keep references to delegates so C# doesnt delete them
 	private MineDelegate _mineCallback;
-	private ScanDelegate _scanCallback;
+	private ScanCountDelegate _scanCountCallback;
+	private ScanFillDelegate _scanFillCallback;
 	private PrintDelegate _printCallback;
 	
 	// This static constructor runs once the moment the Drone script loads in the game
@@ -91,10 +103,11 @@ public partial class Drone : MoveableBody
 
 		// Initialize Native C++ Callbacks
 		_mineCallback = HostMine;
-		_scanCallback = HostScan;
+		_scanFillCallback = HostScanFill;
+		_scanCountCallback = HostScanCount;
 		_printCallback = HostPrint;
 
-		init_callbacks(_mineCallback, _scanCallback, _printCallback);
+		init_callbacks(_mineCallback, _scanCountCallback, _scanFillCallback, _printCallback);
 	}
 
 	protected override void OnAreaEntered(Area2D area) 
@@ -110,7 +123,7 @@ public partial class Drone : MoveableBody
 	protected override void Die() 
 	{
 		if (minimap != null) minimap.Delete_Body(this);
-        QueueFree();
+		QueueFree();
 	}
 
 	public void ReceiveScriptBroadcast(string code)
@@ -184,13 +197,32 @@ public partial class Drone : MoveableBody
 
 	private int HostMine(int targetId) 
 	{
-		MineTarget(targetId);
-		return 1; 
+		return MineTarget(targetId);
 	}
 
-	private int HostScan(int targetType, float radius) 
+	public unsafe void HostScanFill(IntPtr bufferPtr) 
 	{
-		return Scan(targetType, radius);
+		FfiScanResults* buffer = (FfiScanResults*)bufferPtr;
+
+		for (int i = 0; i < LastScanResults.Count; i++)
+		{
+			var node = LastScanResults[i];
+
+			buffer[i].id = unchecked((int)node.GetInstanceId());
+			buffer[i].distance = GlobalPosition.DistanceTo(node.GlobalPosition);
+
+			if (node.IsInGroup("asteroids")) buffer[i].type = 1;
+			else if (node.IsInGroup("enemies")) buffer[i].type = 2;
+			else if (node.IsInGroup("planets")) buffer[i].type = 3;
+			else if (node.IsInGroup("drones")) buffer[i].type = 4;
+			else if (node.IsInGroup("player")) buffer[i].type = 5;
+			else buffer[i].type = 0;
+		}
+	}
+
+	public int HostScanCount(float radius)
+	{
+		return Scan(radius);
 	}
 
 	private void HostPrint(string message)
@@ -198,30 +230,35 @@ public partial class Drone : MoveableBody
 		GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.PrintToTerminal, message);
 	}
 
-	public int Scan(int targetType, float radius)
+	public int Scan(float radius)
 	{	
-		// TODO: add droneScan functionality
-		LastScanResults.Clear();
-		string groupName = targetType == 1 ? "asteroids" : "enemies";
-		var nodes = GetTree().GetNodesInGroup(groupName);
 		
-		foreach (Node node in nodes)
+		LastScanResults.Clear();
+
+		string[] groups = { "asteroids", "enemies", "planets", "drones", "player" };
+		
+		foreach (string group in groups)
 		{
-			if (node is Node2D node2d)
+			var nodes = GetTree().GetNodesInGroup(group);
+			foreach (Node node in nodes)
 			{
-				float distance = GlobalPosition.DistanceTo(node2d.GlobalPosition);
-				if (distance <= radius)
+				if (node == this) continue;
+
+				if (node is Node2D node2d)
 				{
-					LastScanResults.Add(node2d);
+					float distance = GlobalPosition.DistanceTo(node2d.GlobalPosition);
+					if (distance <= radius)
+					{
+						LastScanResults.Add(node2d);
+					}
 				}
 			}
 		}
 
-		GD.Print($"[{Name}] SCAN: Found {LastScanResults.Count} objects of type {targetType}.");
 		return LastScanResults.Count;
 	}
 
-	public void MineTarget(int index)
+	public int MineTarget(int index)
 	{
 		if (index >= 0 && index < LastScanResults.Count)
 		{
@@ -232,10 +269,12 @@ public partial class Drone : MoveableBody
 			// droneMine(target); 
 			CurrentState = DroneState.Mining;
 			CurrentTarget = target;
+			return 1;
 		}
 		else
 		{
 			GD.PrintErr($"[{Name}] MINE: Invalid target index {index}.");
+			return 0;
 		}
 	}
 

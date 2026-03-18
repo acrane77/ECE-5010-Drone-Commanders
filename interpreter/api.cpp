@@ -4,12 +4,7 @@
 #include <string>
 #include <memory>
 #include <exception>
-
-#if defined(_MSC_VER)
-    #define EXPORT extern "C" __declspec(dllexport)
-#else
-    #define EXPORT extern "C" __attribute__((visibility("default")))
-#endif
+#include "api.hpp"
 
 std::string source;
 std::vector<Token> tokens;
@@ -18,35 +13,44 @@ std::unique_ptr<Interpreter> interpreter = nullptr;
 std::string lastError = "";
 
 int (*host_mine_ptr)(int) = nullptr;
-int (*host_scan_ptr)(int, float) = nullptr;
+int (*host_scan_count_ptr)(float) = nullptr;
+void (*host_scan_fill_ptr)(FfiScanResults*) = nullptr;
 void (*host_printf_ptr)(const char*) = nullptr;
 
-EXPORT void init_callbacks(int (*mine_cb)(int), int (*scan_cb)(int, float), void (*printf_cb)(const char*)) {
+// Function callbacks
+EXPORT void init_callbacks(
+        int (*mine_cb)(int), 
+        int (*scan_count_cb)(float), 
+        void (*scan_fill_cb)(FfiScanResults*),
+        void (*printf_cb)(const char*)) {
+
     host_mine_ptr = mine_cb;
-    host_scan_ptr = scan_cb;
+    host_scan_fill_ptr = scan_fill_cb;
+    host_scan_count_ptr = scan_count_cb;
     host_printf_ptr = printf_cb;
-}
-
-EXPORT char* allocString(int length) {
-    return new char[length + 1];
-}
-
-EXPORT void freeString(char* str) {
-    delete[] str;
 }
 
 EXPORT const char* getError() {
     return lastError.c_str();
 }
 
+// Load & run source code
 EXPORT bool load(const char* sourceString) {
     try {
         lastError = "";
-        source = std::string(sourceString);
 
+        // Prepend DroneState self-reference to allow user to read values of current drone
+        // Technically this could be wrote to (DroneState drone.health = 10000) but this will be prevented in C#
+        std::string droneState = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; DroneState drone;\n";
+        std::string scanResult = "struct ScanResult { int id; int type; float distance; };";
+
+        source = scanResult + droneState + std::string(sourceString);
+
+        // Lex the source string and return the tokens
         Lexer lexer(source);
         tokens = lexer.tokenize();
 
+        // Parse those tokens into the AST
         Parser parser(source, tokens);
         auto ast_opt = parser.parse();
 
@@ -55,6 +59,7 @@ EXPORT bool load(const char* sourceString) {
             return false;
         }
 
+        // Finally run the interpreter over the AST 
         ast = std::move(ast_opt.value());
 
         interpreter = std::make_unique<Interpreter>(source);
@@ -75,9 +80,10 @@ EXPORT bool load(const char* sourceString) {
     }
 }
 
+// Called every frame in Godot to replace infinite loops, which crash the game when using PInvoke
 EXPORT bool tick(float delta) {
     if (!interpreter) {
-        lastError = "\nFatal Load Error: No entry point found. Please include a main() function.";
+        lastError = "\nFatal Load Error: No entry point found.";
         return false;
     }
 
