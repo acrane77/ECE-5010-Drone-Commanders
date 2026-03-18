@@ -22,7 +22,7 @@ class Parser {
 
         // Each method handles the parsing of different statements
         std::unique_ptr<Statement> declaration();
-        std::unique_ptr<Statement> varDeclaration();
+        std::unique_ptr<Statement> varDeclaration(bool isConst=false);
         std::unique_ptr<Statement> statement();
         std::unique_ptr<Statement> expressionStatement();
         std::unique_ptr<Statement> block();

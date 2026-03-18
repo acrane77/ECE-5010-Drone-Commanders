@@ -41,7 +41,7 @@ EXPORT bool load(const char* sourceString) {
 
         // Prepend DroneState self-reference to allow user to read values of current drone
         // Technically this could be wrote to (DroneState drone.health = 10000) but this will be prevented in C#
-        std::string droneState = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; DroneState drone;\n";
+        std::string droneState = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; const DroneState drone = DroneState(0.0, 0.0, 0.0, 0.0, 100, 100.0, 0, 100);\n";
         std::string scanResult = "struct ScanResult { int id; int type; float distance; };";
 
         source = scanResult + droneState + std::string(sourceString);

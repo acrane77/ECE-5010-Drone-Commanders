@@ -129,7 +129,7 @@ void Interpreter::visit(Declaration& stmt) {
     }
 
     // Define the variable in the current scope
-    environment->define(stmt.variableToken, value);
+    environment->define(stmt.variableToken, value, stmt.isConst);
 }
 
 void Interpreter::visit(Block& stmt) {
@@ -575,6 +575,12 @@ CValue Interpreter::operator()(const std::unique_ptr<StructGet>& expr) {
 }
 
 CValue Interpreter::operator()(const std::unique_ptr<StructSet>& expr) {
+    if (std::holds_alternative<Variable>(expr->object)) {
+        Token name = std::get<Variable>(expr->object).name;
+        std::string_view lexeme = source.substr(name.start, name.length);
+        if (environment->isConst(lexeme)) throw RuntimeError(expr->name, "Assignment to const variable '" + std::string(lexeme) + "'.");
+    }
+    
     CValue object = evaluate(expr->object);
 
     if (!std::holds_alternative<std::shared_ptr<CInstance>>(object)) {
@@ -583,8 +589,8 @@ CValue Interpreter::operator()(const std::unique_ptr<StructSet>& expr) {
 
     auto instance = std::get<std::shared_ptr<CInstance>>(object);
     CValue value = evaluate(expr->value);
-
     instance->set(expr->name, value);
+    
     return value;
 }
 

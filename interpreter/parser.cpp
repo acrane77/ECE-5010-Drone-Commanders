@@ -24,13 +24,16 @@ std::optional<std::vector<std::unique_ptr<Statement>>> Parser::parse() {
 }
 
 std::unique_ptr<Statement> Parser::declaration() {
+    bool isConst = match(TokenType::CONST);
+
     if (match(TokenType::STRUCT)) {
+        if (isConst) throw error(previous(), "Structs cannot be declared constant.");
         return structDeclaration(); // Struct declaration
     }
 
     // Built-in primitive types
     bool isPrimitive = match(TokenType::INT) || match(TokenType::FLOAT) || match(TokenType::CHAR) || match(TokenType::STRING) || match(TokenType::BOOL) || match(TokenType::VOID);
-                     
+
     // Custom types 
     bool isCustom = !isPrimitive 
     && check(TokenType::IDENTIFIER) 
@@ -44,19 +47,20 @@ std::unique_ptr<Statement> Parser::declaration() {
         
         // Check if the current Token refers to a function
         if (current + 1 < tokens.size() && tokens[current + 1].type == TokenType::OPEN_PAREN) {
+            if (isConst) throw error(previous(), "Functions cannot be declared const.");
             if (depth > 0) throw error(previous(), "Nested function not allowed.");
             
             return function();
         }
         // Otherwise its variable declaration
-        return varDeclaration();
+        return varDeclaration(isConst);
     }
 
     // Otherwise its a standard statement
     return statement();
 }
 
-std::unique_ptr<Statement> Parser::varDeclaration() {
+std::unique_ptr<Statement> Parser::varDeclaration(bool isConst) {
     Token type = previous(); // Type of token in declaration()
     bool isPointer = match(TokenType::STAR);
     Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
@@ -82,7 +86,7 @@ std::unique_ptr<Statement> Parser::varDeclaration() {
 
     consume(TokenType::SEMICOLON, "Expect ';' after variable declaration.");
     
-    return std::make_unique<Declaration>(type, name, std::move(initializer), isArray, std::move(arraySize), isPointer);
+    return std::make_unique<Declaration>(type, name, std::move(initializer), isArray, std::move(arraySize), isPointer, isConst);
 }
 
 std::unique_ptr<Statement> Parser::statement() {
