@@ -20,8 +20,15 @@ public partial class Drone : MoveableBody
 	public float ScanRadius = 500.0f;
 	public float MineRange = 100.0f;
 	public List<Node2D> LastScanResults = new List<Node2D>();
-
+	
+	[Export]
+	public Inventory inventory_template;
+	public Inventory inventory;
+	
 	private bool _isScriptLoaded = false;
+	
+	public int drone_id;
+	public string script_code;
 	
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public delegate int MineDelegate(int targetId);
@@ -91,6 +98,13 @@ public partial class Drone : MoveableBody
 	public override void _Ready()
 	{
 		base._Ready();
+		
+		// Duplicate inventory resourcerather than using the .tres file itself 
+		// since there can be multiple drones.
+		if (inventory_template != null) {
+			inventory = inventory_template.clone();
+		}
+		
 		AddToGroup("drones");
 		
 		Scanner.AreaEntered += OnAreaEntered;
@@ -285,6 +299,8 @@ public partial class Drone : MoveableBody
 				GetTree().CallGroup("drones", "Deselect");
 				IsSelected = true;
 				GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneClicked);
+				GlobalEvents.Instance.selected_drone = this;
+				OpenDroneInventory();
 			}
 		}
 	}
@@ -293,8 +309,28 @@ public partial class Drone : MoveableBody
 	{
 		IsSelected = false;
 	}
+	
 	public override void _ExitTree()
 	{
 		base._ExitTree();
+	}
+	
+	public void sendItemToInventory(InventoryItem inv_item) {
+		inventory.insert(inv_item);
+	}
+	
+	public void OpenDroneInventory()
+	{
+		InventoryUI drone_inv_ui = GetTree().Root.FindChild("DroneInventoryUI", true, false) as InventoryUI;
+		Label drone_inv_label = drone_inv_ui.GetNode<Label>("CenterContainer/VBoxContainer/Label");
+		CanvasLayer drone_hud_layer = GetTree().Root.FindChild("DroneHUDCanvasLayer", true, false) as CanvasLayer;
+		Label drone_options_label = drone_hud_layer.GetNode<Label>(
+			"DroneHUD/DroneOptionsContainer/DroneOptionsElements/Label");
+		
+		if (drone_inv_ui != null) {
+			drone_inv_ui.setInventory(this.inventory);
+			drone_inv_label.Text = $"Drone {drone_id} Inventory";
+			drone_options_label.Text = $"Drone {drone_id} Options";
+		}
 	}
 }

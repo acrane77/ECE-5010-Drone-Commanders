@@ -22,6 +22,7 @@ public partial class DroneHud : Control
 	}
 	
 	private void _OnDroneClicked() {
+		_drone_code_window.Hide();
 		_drone_options_script.Show();
 	}
 	

@@ -7,9 +7,9 @@
 
 [node name="Game" type="Node"]
 
-[node name="HUD" parent="." instance=ExtResource("2_kldst")]
-
 [node name="DroneHUD" parent="." instance=ExtResource("3_b2bpf")]
+
+[node name="HUD" parent="." instance=ExtResource("2_kldst")]
 
 [node name="Node2D" parent="." instance=ExtResource("1_j5yw3")]
 
