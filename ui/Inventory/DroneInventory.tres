@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="Inventory" load_steps=12 format=3 uid="uid://6vxfeft0j0ep"]
+
+[ext_resource type="Script" uid="uid://dmsase7kdokgg" path="res://ui/Inventory/Inventory.cs" id="1_qxvlh"]
+[ext_resource type="Script" uid="uid://calbxksu150dn" path="res://ui/Inventory/ItemInSlot.cs" id="2_t3bsr"]
+
+[sub_resource type="Resource" id="Resource_0cr0v"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_pt7f7"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_iwbae"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_4yge6"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_411e8"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_gx88g"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_n4l5a"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_h00lv"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_piqbm"]
+script = ExtResource("2_t3bsr")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[resource]
+script = ExtResource("1_qxvlh")
+slots = Array[Object]([SubResource("Resource_0cr0v"), SubResource("Resource_pt7f7"), SubResource("Resource_iwbae"), SubResource("Resource_4yge6"), SubResource("Resource_411e8"), SubResource("Resource_gx88g"), SubResource("Resource_n4l5a"), SubResource("Resource_h00lv"), SubResource("Resource_piqbm")])
+metadata/_custom_type_script = "uid://dmsase7kdokgg"

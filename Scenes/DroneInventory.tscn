@@ -1,0 +1,96 @@
+[gd_scene load_steps=5 format=3 uid="uid://f7vgl4ss6nkj"]
+
+[ext_resource type="Script" uid="uid://cblp6efjji54u" path="res://ui/Inventory/DroneInventory.cs" id="1_bu7bm"]
+[ext_resource type="Texture2D" uid="uid://cc2acfh0b3y2r" path="res://Sprites/inventory-background.png" id="2_7ahph"]
+[ext_resource type="PackedScene" uid="uid://dxhmhciyt5pow" path="res://Scenes/inventory_slot.tscn" id="3_ocaqh"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_vr5og"]
+font_size = 32
+
+[node name="DroneInventoryUI" type="Control"]
+visible = false
+custom_minimum_size = Vector2(1152, 648)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_bu7bm")
+inventory_path = "res://ui/Inventory/DroneInventory.tres"
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 600.0
+offset_right = 600.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+text = "Drone X Inventory"
+label_settings = SubResource("LabelSettings_vr5og")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NinePatchRect" type="NinePatchRect" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(400, 400)
+layout_mode = 2
+texture = ExtResource("2_7ahph")
+patch_margin_left = 24
+patch_margin_top = 24
+patch_margin_right = 24
+patch_margin_bottom = 24
+
+[node name="GridContainer" type="GridContainer" parent="CenterContainer/VBoxContainer/NinePatchRect"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -168.0
+offset_top = -179.0
+offset_right = 173.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 28
+columns = 3
+
+[node name="InventorySlot1" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2
+
+[node name="InventorySlot2" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2
+
+[node name="InventorySlot3" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2
+
+[node name="InventorySlot4" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2
+
+[node name="InventorySlot5" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2
+
+[node name="InventorySlot6" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2
+
+[node name="InventorySlot7" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2
+
+[node name="InventorySlot8" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2
+
+[node name="InventorySlot9" parent="CenterContainer/VBoxContainer/NinePatchRect/GridContainer" instance=ExtResource("3_ocaqh")]
+layout_mode = 2

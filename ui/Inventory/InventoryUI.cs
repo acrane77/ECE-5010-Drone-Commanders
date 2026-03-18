@@ -1,8 +1,11 @@
 using Godot;
 using System.Linq;
 
-public partial class InventoryUi : Control
+public partial class InventoryUI : Control
 {
+	[Export]
+	public string inventory_path;
+	
 	private Inventory _inventory;
 	private InventorySlot[] _slots;
 	
@@ -14,18 +17,9 @@ public partial class InventoryUi : Control
 		}
 	}
 	
-	private void _OnVisibilityChanged() {
-		GlobalEvents.Instance.objects_blocking_player_input += 
-			Visible ? 1 : -1;
-	}
-	
-	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		
 		VisibilityChanged += _OnVisibilityChanged;
-		
-		_inventory = GD.Load<Inventory>("res://ui/Inventory/PlayerInventory.tres");
 		
 		// Get all child nodes of GridContainer and put them in the array
 		_slots = GetNode<GridContainer>("CenterContainer/VBoxContainer/NinePatchRect/GridContainer")
@@ -33,12 +27,29 @@ public partial class InventoryUi : Control
 			.Cast<InventorySlot>()
 			.ToArray();
 		
+		if (!string.IsNullOrEmpty(inventory_path))
+		{
+			setInventory(GD.Load<Inventory>(inventory_path));
+		}
+	}
+	
+	private void _OnVisibilityChanged() {
+		GlobalEvents.Instance.objects_blocking_player_input += 
+			Visible ? 1 : -1;
+	}
+
+	public void setInventory(Inventory newInventory)
+	{
+		if (_inventory != null) {
+			_inventory.Update -= _updateSlots;
+		}
+		
+		_inventory = newInventory;
 		_inventory.Update += _updateSlots;
 		_updateSlots();
 	}
-
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
+	
+	public Inventory getInventory(){
+		return _inventory;
 	}
 }

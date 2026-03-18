@@ -12,7 +12,7 @@ public partial class MainHud : Control
 		EmitSignal(SignalName.PauseButtonPressed);
 	}
 	
-	public override void _GuiInput(InputEvent @event)
+	public override void _UnhandledInput(InputEvent @event)
 	{
 		if (@event is InputEventMouseButton mb) {
 			if (mb.ButtonIndex == MouseButton.Left && mb.Pressed) {

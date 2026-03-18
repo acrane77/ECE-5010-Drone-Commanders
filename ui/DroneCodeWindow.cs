@@ -13,16 +13,14 @@ public partial class DroneCodeWindow : Window
 	private Button _code_run_button;
 	private Button _code_stop_button;
 	private CodeEdit _code_editor;
-	private void _SaveFile() {
+	
+	private void _saveCode() {
 		string code = _code_editor.GetText();
-		
-		using var file = FileAccess.Open("user://drone_code.c", FileAccess.ModeFlags.Write);
-		file.StoreString(code);
+		GlobalEvents.Instance.selected_drone.script_code = code;
 	}
 	
 	private void _WhenCodeSaveButtonPressed() {
-		// Save file
-		_SaveFile();
+		_saveCode();
 	}
 
 	private void _WhenCodeRunButtonPressed()
@@ -39,6 +37,9 @@ public partial class DroneCodeWindow : Window
 	private void _OnVisibilityChanged() {
 		GlobalEvents.Instance.objects_blocking_player_input += 
 			Visible ? 1 : -1;
+		if (Visible) {
+			_code_editor.Text = GlobalEvents.Instance.selected_drone.script_code;
+		}
 	}
 
 	private void HighlightSyntax()
@@ -65,6 +66,10 @@ public partial class DroneCodeWindow : Window
 		_code_editor.SyntaxHighlighter = highlighter;
 	}
 
+	private void _hideWindow() {
+		Visible = false;
+	}
+
 	public override void _Ready()
 	{
 		_code_save_button = GetNode<Button>("%CodeSave"); 
@@ -74,6 +79,7 @@ public partial class DroneCodeWindow : Window
 		
 		_code_save_button.Pressed += _WhenCodeSaveButtonPressed;
 		_code_run_button.Pressed += _WhenCodeRunButtonPressed;
+		GlobalEvents.Instance.HideCodeWindow += _hideWindow;
 		_code_stop_button.Pressed += _WhenCodeStopButtonPressed;
 		VisibilityChanged += _OnVisibilityChanged;
 

@@ -72,7 +72,7 @@ text = "Open Inventory"
 
 [node name="DroneCodeWindow" type="Window" parent="DroneHUD"]
 oversampling_override = 1.0
-title = "Drone X Window"
+title = "Drone Script Window"
 initial_position = 1
 size = Vector2i(550, 750)
 visible = false
