@@ -5,7 +5,7 @@ cd interpreter
 
 g++ -shared -o c_interpreter.dll api.cpp lexer.cpp parser.cpp interpreter.cpp environment.cpp callable.cpp memory.cpp native.cpp -O3 -std=c++17
 
-mv c_interpreter.so ../
+mv c_interpreter.dll ../
 
 ## Linux
 cd interpreter
@@ -19,4 +19,4 @@ cd interpreter
 
 g++ -dynamiclib -fPIC -o c_interpreter.dylib api.cpp lexer.cpp parser.cpp interpreter.cpp environment.cpp callable.cpp memory.cpp native.cpp -O3 -std=c++17
 
-mv c_interpreter.so ../
+mv c_interpreter.dylib ../
