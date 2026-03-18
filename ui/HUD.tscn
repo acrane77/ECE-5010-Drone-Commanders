@@ -1,10 +1,11 @@
-[gd_scene load_steps=22 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=23 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
 [ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
 [ext_resource type="Texture2D" uid="uid://dm6v6tli1xsxm" path="res://ui/HUD Icons/Inventory Icon.png" id="2_jd13s"]
 [ext_resource type="Script" uid="uid://r8f1bqfo60s7" path="res://ui/MainHud.cs" id="2_wxbmk"]
 [ext_resource type="Script" uid="uid://5s6o82q16i67" path="res://ui/PauseMenuOverlay.cs" id="5_pom5v"]
+[ext_resource type="PackedScene" uid="uid://f7vgl4ss6nkj" path="res://Scenes/DroneInventory.tscn" id="6_li43i"]
 [ext_resource type="PackedScene" uid="uid://b0mxixf0jr5w7" path="res://Scenes/PlayerInventory.tscn" id="6_pfnlp"]
 [ext_resource type="Texture2D" uid="uid://d0ew8c5rwfq2m" path="res://ui/HUD Icons/icons8-close-window-20.png" id="7_3q2by"]
 [ext_resource type="Script" uid="uid://b60pq8rnf4fev" path="res://ui/Terminal.cs" id="7_tvtyy"]
@@ -100,6 +101,8 @@ offset_bottom = 59.0
 texture = ExtResource("2_jd13s")
 
 [node name="PlayerInventoryUI" parent="UI" instance=ExtResource("6_pfnlp")]
+
+[node name="DroneInventoryUI" parent="UI" instance=ExtResource("6_li43i")]
 
 [node name="PauseMenuOverlay" type="Control" parent="UI"]
 visible = false

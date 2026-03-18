@@ -13,6 +13,9 @@ public partial class GlobalEvents : Node
 	[Signal]
 	public delegate void HideCodeWindowEventHandler();
 	
+	[Signal]
+	public delegate void DroneOpenInventoryEventHandler();
+	
 	public static GlobalEvents Instance { get; private set; }
 	
 	public int objects_blocking_player_input = 0;

@@ -6,6 +6,7 @@ public partial class CanvasLayer1 : CanvasLayer
 	// Private members
 	private Control _pause_menu;
 	private Control _player_inventory_ui;
+	private Control _drone_inventory_ui;
 	
 	// Scripts
 	private MainHud _main_hud_script;
@@ -23,19 +24,24 @@ public partial class CanvasLayer1 : CanvasLayer
 		return _pause_menu.IsVisible();
 	}
 	
-	private void _SetInventoryUIVisibility(bool is_visible) {
+	private void _SetInventoryUIVisibility(Control inv, bool is_visible) {
 		if (!is_visible) {
 			GlobalHand.Instance.dropHeldItem();
 		} else {
 			GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.HideCodeWindow);
 		}
-		_player_inventory_ui.SetVisible(is_visible);
-		
+		inv.SetVisible(is_visible);
 	}
 	
-	private bool _GetInventoryUIVisibility() {
-		return _player_inventory_ui.IsVisible();
+	private bool _GetInventoryUIVisibility(Control inv) {
+		return inv.IsVisible();
 	}
+	
+	private void _openDroneInventory() {
+		_SetInventoryUIVisibility(_drone_inventory_ui, true);
+		_SetInventoryUIVisibility(_player_inventory_ui, true);
+	}
+	
 	private void _OnPauseButtonPressed() {
 		_SetPauseMenuVisibility(true);
 	}
@@ -51,6 +57,7 @@ public partial class CanvasLayer1 : CanvasLayer
 	{
 		_pause_menu = GetNode<Control>("PauseMenuOverlay");
 		_player_inventory_ui = GetNode<Control>("PlayerInventoryUI");
+		_drone_inventory_ui = GetNode<Control>("DroneInventoryUI");
 		
 		// Get MainHUD script and route signals
 		_main_hud_script = GetNode<MainHud>("MainHUD");
@@ -60,6 +67,7 @@ public partial class CanvasLayer1 : CanvasLayer
 		_pause_menu_overlay_script = GetNode<PauseMenuOverlay>("PauseMenuOverlay");
 		_pause_menu_overlay_script.ContinueButtonPressed += _OnContinueButtonPressed;
 		
+		GlobalEvents.Instance.DroneOpenInventory += _openDroneInventory;
 	}
 
 	public override void _UnhandledInput(InputEvent @event) {
@@ -71,7 +79,9 @@ public partial class CanvasLayer1 : CanvasLayer
 		if (@event.IsActionPressed("ui_open_pause_menu")) {
 			_SetPauseMenuVisibility(!_GetPauseMenuVisibility());
 		} else if (@event.IsActionPressed("ui_open_inventory")) {
-			_SetInventoryUIVisibility(!_GetInventoryUIVisibility());
+			_SetInventoryUIVisibility(_player_inventory_ui,
+			 !_GetInventoryUIVisibility(_player_inventory_ui));
+			_SetInventoryUIVisibility(_drone_inventory_ui, false);
 		}
 		
 	}

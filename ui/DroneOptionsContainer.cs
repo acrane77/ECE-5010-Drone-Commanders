@@ -21,6 +21,9 @@ public partial class DroneOptionsContainer : PanelContainer
 		EmitSignal(SignalName.OpenScriptButtonPressed);
 	}
 	
+	private void _WhenOpenInventoryButtonPressed() {
+		GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.DroneOpenInventory);
+	}
 
 	
 	// Called when the node enters the scene tree for the first time.
@@ -31,6 +34,7 @@ public partial class DroneOptionsContainer : PanelContainer
 		_close_menu_button = GetNode<Button>("DroneOptionsElements/Label/CloseButton");
 		
 		_open_script_button.Pressed += _WhenScriptButtonPressed;
+		_open_inventory_button.Pressed += _WhenOpenInventoryButtonPressed;
 		_close_menu_button.Pressed += _WhenCloseMenuButtonPressed;
 	}
 

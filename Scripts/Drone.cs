@@ -19,7 +19,11 @@ public partial class Drone : MoveableBody
 	public float ScanRadius = 500.0f;
 	public float MineRange = 100.0f;
 	public List<Node2D> LastScanResults = new List<Node2D>();
-
+	
+	[Export]
+	public Inventory inventory_template;
+	public Inventory inventory;
+	
 	private bool _isScriptLoaded = false;
 	
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -78,6 +82,13 @@ public partial class Drone : MoveableBody
 	public override void _Ready()
 	{
 		base._Ready();
+		
+		// Duplicate inventory resourcerather than using the .tres file itself 
+		// since there can be multiple drones.
+		if (inventory_template != null) {
+			inventory = (Inventory)inventory_template.Duplicate(true);
+		}
+		
 		AddToGroup("drones");
 		
 		minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
@@ -91,6 +102,8 @@ public partial class Drone : MoveableBody
 		_printCallback = HostPrint;
 
 		init_callbacks(_mineCallback, _scanCallback, _printCallback);
+		
+
 	}
 
 	public void ReceiveScriptBroadcast(string code)
@@ -232,8 +245,13 @@ public partial class Drone : MoveableBody
 	{
 		IsSelected = false;
 	}
+	
 	public override void _ExitTree()
 	{
 		base._ExitTree();
+	}
+	
+	public void sendItemToInventory(InventoryItem inv_item) {
+		inventory.insert(inv_item);
 	}
 }
