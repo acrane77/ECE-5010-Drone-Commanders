@@ -129,7 +129,7 @@ void Interpreter::visit(Declaration& stmt) {
     }
 
     // Define the variable in the current scope
-    environment->define(stmt.variableToken, value);
+    environment->define(stmt.variableToken, value, stmt.isConst);
 }
 
 void Interpreter::visit(Block& stmt) {
@@ -575,6 +575,12 @@ CValue Interpreter::operator()(const std::unique_ptr<StructGet>& expr) {
 }
 
 CValue Interpreter::operator()(const std::unique_ptr<StructSet>& expr) {
+    if (std::holds_alternative<Variable>(expr->object)) {
+        Token name = std::get<Variable>(expr->object).name;
+        std::string_view lexeme = source.substr(name.start, name.length);
+        if (environment->isConst(lexeme)) throw RuntimeError(expr->name, "Assignment to const variable '" + std::string(lexeme) + "'.");
+    }
+    
     CValue object = evaluate(expr->object);
 
     if (!std::holds_alternative<std::shared_ptr<CInstance>>(object)) {
@@ -583,8 +589,8 @@ CValue Interpreter::operator()(const std::unique_ptr<StructSet>& expr) {
 
     auto instance = std::get<std::shared_ptr<CInstance>>(object);
     CValue value = evaluate(expr->value);
-
     instance->set(expr->name, value);
+    
     return value;
 }
 
@@ -677,3 +683,17 @@ bool Interpreter::callfn(const std::string& name, float delta) {
 }
 
 Interpreter::Interpreter(std::string_view source) : memory(), environment(std::make_shared<Environment>(memory, source)), source(source) {}
+
+void Interpreter::syncDroneState(float x, float y, float dx, float dy, int health, float battery, int cargo, int max_cargo) {
+    CValue droneVal = environment->get(std::string("drone"));
+    auto instance = std::get<std::shared_ptr<CInstance>>(droneVal);
+
+    instance->setNative("x", x);
+    instance->setNative("y", y);
+    instance->setNative("dx", dx);
+    instance->setNative("dy", dy);
+    instance->setNative("health", health);
+    instance->setNative("battery", battery);
+    instance->setNative("cargo", cargo);
+    instance->setNative("max_cargo", max_cargo);
+}

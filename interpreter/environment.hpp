@@ -1,6 +1,7 @@
 #pragma once
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <stdexcept>
 #include "expr.hpp"
 #include "memory.hpp"
@@ -19,16 +20,17 @@ class Environment {
     Memory& memory;
     std::string_view source;
     std::unordered_map<std::string_view, int> addresses; // Variable storage
+    std::unordered_set<std::string_view> constants;
 
     // Helper method to get the lexeme of a Token
     std::string_view getLexeme(Token token) const;
 
     public:
         // Defines a new variable using name
-        void define(std::string_view name, CValue value);
+        void define(std::string_view name, CValue value, bool isConst=false);
 
         // Defines a newly declared variable in the current scope
-        void define(Token name, CValue value);
+        void define(Token name, CValue value, bool isConst=false);
 
         // Updates an existing variable's value
         void assign(Token name, CValue value);
@@ -40,12 +42,25 @@ class Environment {
         // Retrieve a variable's value (by address)
         int getAddress(Token name);
 
+        // Bypasses const declaration for native values
+        void force(std::string_view name, CValue value);
+
+        // Returns if the struct is constant or not
+        bool isConst(std::string_view name) const;
+
         // Global environment constructor (unenclosed)
         explicit Environment(Memory& memory, std::string_view source) : enclosing(nullptr), memory(memory), source(source) {
             // Native function definitions in global environment
             define("mine", std::make_shared<NativeMineFunction>());
             define("scan", std::make_shared<NativeScanFunction>());
             define("printf", std::make_shared<NativePrintfFunction>());
+            define("move", std::make_shared<NativeMoveFunction>());
+            define("stop", std::make_shared<NativeStopFunction>());
+            define("is_moving", std::make_shared<NativeIsMovingFunction>());
+            define("cargo", std::make_shared<NativeCargoFunction>());
+            define("get_cargo_amount", std::make_shared<NativeGetCargoAmountFunction>());
+            define("fire_cannon",  std::make_shared<NativeFireCannonFunction>());
+            define("fire_missile", std::make_shared<NativeFireMissileFunction>());
         }
 
         // Local environment constructor (enclosed by parent `enclosing`)

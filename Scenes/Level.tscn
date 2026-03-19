@@ -24,7 +24,9 @@ Player_Body = NodePath("../Player_Body")
 position = Vector2(-31500, 0)
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]
-position = Vector2(-31500, -100)
+position = Vector2(-1436, 90)
+turning_speed = 3.142
+movement_speed = 200.0
 
 [node name="Sun" parent="." instance=ExtResource("8_5rrr5")]
 

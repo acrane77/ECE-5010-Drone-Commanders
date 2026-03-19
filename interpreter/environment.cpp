@@ -1,11 +1,13 @@
 #include "environment.hpp"
 
-void Environment::define(std::string_view name, CValue value) {
+void Environment::define(std::string_view name, CValue value, bool isConst) {
     int address = memory.allocate(value);
     addresses[name] = address;
+
+    if (isConst) constants.insert(name);
 }
 
-void Environment::define(Token name, CValue value) {
+void Environment::define(Token name, CValue value, bool isConst) {
     std::string_view lexeme = getLexeme(name);
 
     // C doesn't allow re-defining variables in the same scope
@@ -15,6 +17,8 @@ void Environment::define(Token name, CValue value) {
 
     int address = memory.allocate(value);
     addresses[lexeme] = address;
+
+    if (isConst) constants.insert(lexeme);
 }
 
 void Environment::assign(Token name, CValue value) {
@@ -22,6 +26,7 @@ void Environment::assign(Token name, CValue value) {
 
     // Check if the variable exists in the current scope
     if (addresses.count(lexeme)) {
+        if (constants.count(lexeme)) throw RuntimeError(name, "Assignment to const variable '" + std::string(lexeme) + "'.");
         memory.write(addresses[lexeme], value);
         return;
     }
@@ -34,6 +39,24 @@ void Environment::assign(Token name, CValue value) {
 
     // Variable wasn't declared in this scope
     throw RuntimeError(name, "Undefined variable '" + std::string(lexeme) + "'.");
+}
+
+void Environment::force(std::string_view name, CValue value) {
+    if (addresses.count(name)) {
+        memory.write(addresses[name], value);
+        return;
+    }
+    if (enclosing != nullptr) {
+        enclosing->force(name, value);
+        return;
+    }
+    throw std::runtime_error("force: variable '" + std::string(name) + "' not found.");
+}
+
+bool Environment::isConst(std::string_view name) const {
+    if (constants.count(name)) return true;
+    if (enclosing != nullptr) return enclosing->isConst(name);
+    return false;
 }
 
 CValue Environment::get(Token name) {
