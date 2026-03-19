@@ -39,6 +39,8 @@ class Interpreter : public StatementVisitor {
 
     CValue readMemory(int address) { return memory.read(address); }
 
+    void syncDroneState(float x, float y, float dx, float dy, int health, float battery, int cargo, int max_cargo);
+
     std::string_view getSource() const { return source; }
 
     // Visitor methods for executing statements
@@ -78,6 +80,7 @@ class Interpreter : public StatementVisitor {
     State currentState = State::NORMAL; // Current interpreter state
     CValue returnValue = 0; // Return value
     int scanResultsAddress = -1; // For scan() function
+    int cargoResultsAddress = -1;
 
     bool containsfn(const std::string& name);
     bool callfn(const std::string& name, float delta=0.0f);
