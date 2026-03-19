@@ -59,6 +59,8 @@ class Environment {
             define("is_moving", std::make_shared<NativeIsMovingFunction>());
             define("cargo", std::make_shared<NativeCargoFunction>());
             define("get_cargo_amount", std::make_shared<NativeGetCargoAmountFunction>());
+            define("fire_cannon",  std::make_shared<NativeFireCannonFunction>());
+            define("fire_missile", std::make_shared<NativeFireMissileFunction>());
         }
 
         // Local environment constructor (enclosed by parent `enclosing`)

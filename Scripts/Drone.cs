@@ -25,6 +25,9 @@ public partial class Drone : MoveableBody
 	[Export]
 	public Inventory inventory_template;
 	public Inventory inventory;
+
+	[Export] 
+	public PackedScene rocket { get; set; }
 	
 	public override void _Ready()
 	{
@@ -73,31 +76,82 @@ public partial class Drone : MoveableBody
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
 
-		if (move && _hasTarget) 
+		// Cannon rotation, rotate toward target then fire (auto aim)
+		if (_hasCannonTarget)
+		{
+			if (_cannonTarget >= 0 && _cannonTarget < LastScanResults.Count)
+			{
+				Node2D target = LastScanResults[_cannonTarget];
+				Vector2 cannonDirection = (target.GlobalPosition - GlobalPosition).Normalized();
+				float targetAngle = cannonDirection.Angle();
+				Rotation = Mathf.RotateToward(Rotation, targetAngle, turning_speed * Delta);
+
+				if (Mathf.Abs(Mathf.AngleDifference(Rotation, targetAngle)) < 0.05f)
+				{
+					if (Attack_Timer.IsStopped())
+					{
+						direction = cannonDirection;
+						Attack(bullet.Instantiate<Bullet>());
+						_hasCannonTarget = false;
+						_cannonTarget = -1;
+					}
+				}
+			}
+			else
+			{
+				// Target left scan range
+				_hasCannonTarget = false;
+				_cannonTarget = -1;
+			}
+		}
+
+		// Missile rotation, rotate toward manual target then fire
+		if (_hasMissileTarget)
+		{
+			Vector2 missileDirection = (_missileTarget - GlobalPosition).Normalized();
+			float targetAngle = missileDirection.Angle();
+			Rotation = Mathf.RotateToward(Rotation, targetAngle, turning_speed * Delta);
+
+			if (Mathf.Abs(Mathf.AngleDifference(Rotation, targetAngle)) < 0.05f)
+			{
+				if (Attack_Timer.IsStopped())
+				{
+					direction = missileDirection;
+					Attack(rocket.Instantiate<Rocket>());
+					_hasMissileTarget = false;
+				}
+			}
+		}
+
+		// Movement
+		if (move && _hasTarget)
 		{
 			Vector2 distance_to_target = _moveTarget - GlobalPosition;
 
-			if (distance_to_target.Length() <= 10.0f) 
+			if (distance_to_target.Length() <= 10.0f)
 			{
 				_hasTarget = false;
 				move = false;
 				Velocity = Vector2.Zero;
 				velocity = Vector2.Zero;
-
 				velocity = Idle(velocity, Vector2.Zero, Delta);
 			}
-			else 
+			else
 			{
 				direction = distance_to_target.Normalized();
-				Rotation = Mathf.RotateToward(Rotation, direction.Angle(), turning_speed * Delta);
+
+				// Only rotate toward movement if no weapon is currently aiming
+				if (!_hasCannonTarget && !_hasMissileTarget)
+					Rotation = Mathf.RotateToward(Rotation, direction.Angle(), turning_speed * Delta);
+
 				velocity = Booster(velocity, movement_speed * direction, Delta);
 			}
 		}
-		else 
+		else
 		{
 			velocity = Idle(velocity, Vector2.Zero, Delta);
 		}
-		
+
 		Velocity = MaxVelocity(velocity);
 		MoveAndSlide();
 	}

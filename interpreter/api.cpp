@@ -27,6 +27,9 @@ int (*host_cargo_count_ptr)() = nullptr;
 void (*host_cargo_fill_ptr)(FfiCargoSlot*) = nullptr;
 int (*host_get_cargo_amount_ptr)(int) = nullptr;
 
+int (*host_fire_cannon_ptr)(int) = nullptr;
+int (*host_fire_missile_ptr)(float, float) = nullptr;
+
 // Function callbacks
 EXPORT void init_callbacks(
     int (*mine_cb)(int),
@@ -38,7 +41,9 @@ EXPORT void init_callbacks(
     int (*is_moving_cb)(),
     int (*cargo_count_cb)(),
     void (*cargo_fill_cb)(FfiCargoSlot*),
-    int (*get_cargo_amount_cb)(int))
+    int (*get_cargo_amount_cb)(int),
+    int (*fire_cannon_cb)(int),
+    int (*fire_missile_cb)(float, float))
 {
 
     host_mine_ptr = mine_cb;
@@ -55,6 +60,8 @@ EXPORT void init_callbacks(
     host_cargo_count_ptr = cargo_count_cb;
     host_cargo_fill_ptr = cargo_fill_cb;
     host_get_cargo_amount_ptr = get_cargo_amount_cb;
+    host_fire_cannon_ptr = fire_cannon_cb;
+    host_fire_missile_ptr = fire_missile_cb;
 }
 
 // Called every tick() to keep drone struct up to date
@@ -102,7 +109,7 @@ EXPORT bool load(const char* sourceString) {
         // Technically this could be wrote to (DroneState drone.health = 10000) but this will be prevented in C#
         std::string droneState = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; const DroneState drone = DroneState(0.0, 0.0, 0.0, 0.0, 100, 100.0, 0, 100);\n";
         std::string cargoSlot = "struct CargoSlot { int amount; str name; };";
-        std::string scanResult = "struct ScanResult { int id; int type; float distance; };";
+        std::string scanResult = "struct ScanResult { int id; str type; float distance; float x; float y; };";
 
         source = cargoSlot + scanResult + droneState + std::string(sourceString);
 

@@ -1,9 +1,10 @@
-[gd_scene load_steps=15 format=3 uid="uid://tyeeoj5ckhmp"]
+[gd_scene load_steps=16 format=3 uid="uid://tyeeoj5ckhmp"]
 
 [ext_resource type="Script" uid="uid://bb22wu4pjg1cf" path="res://Scripts/Drone.cs" id="1_3gpqj"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_53wo0"]
 [ext_resource type="Resource" uid="uid://6vxfeft0j0ep" path="res://ui/Inventory/DroneInventory.tres" id="2_fcdqm"]
 [ext_resource type="Texture2D" uid="uid://8xx7aouudoo5" path="res://Sprites/Drone-Ship.png" id="2_p6pso"]
+[ext_resource type="PackedScene" uid="uid://dxoc3m8en805p" path="res://Scenes/Rocket.tscn" id="3_8nn5r"]
 [ext_resource type="Texture2D" uid="uid://bt8nnna1wx8td" path="res://Sprites/Drone-Ship-Booster.png" id="3_fcdqm"]
 [ext_resource type="Texture2D" uid="uid://bxgr12q5vrgfy" path="res://Sprites/Explosion_Particle.png" id="5_8nn5r"]
 [ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="6_rdhek"]
@@ -51,6 +52,7 @@ collision_mask = 7
 motion_mode = 1
 script = ExtResource("1_3gpqj")
 inventory_template = ExtResource("2_fcdqm")
+rocket = ExtResource("3_8nn5r")
 bullet = ExtResource("2_53wo0")
 Booster_Texture = ExtResource("3_fcdqm")
 Idle_Texture = ExtResource("2_p6pso")

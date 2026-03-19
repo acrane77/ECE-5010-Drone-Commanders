@@ -33,6 +33,8 @@ CValue NativeScanFunction::call(Interpreter& interpreter, const std::vector<CVal
             instance->setNative("id", (int)buffer[i].id);
             instance->setNative("type", typeName);
             instance->setNative("distance", buffer[i].distance);
+            instance->setNative("x", buffer[i].x); 
+            instance->setNative("y", buffer[i].y); 
             results.push_back(instance);
         }
     }
@@ -168,4 +170,17 @@ CValue NativeGetCargoAmountFunction::call(Interpreter& interpreter, const std::v
     int index = getIntSafe(args[0]);
     if (host_get_cargo_amount_ptr) return host_get_cargo_amount_ptr(index);
     return -1;   
+}
+
+CValue NativeFireCannonFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    int targetIndex = getIntSafe(args[0]);
+    if (host_fire_cannon_ptr) return host_fire_cannon_ptr(targetIndex);
+    return 0;
+}
+
+CValue NativeFireMissileFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    float x = getFloatSafe(args[0]);
+    float y = getFloatSafe(args[1]);
+    if (host_fire_missile_ptr) return host_fire_missile_ptr(x, y);
+    return 0;
 }

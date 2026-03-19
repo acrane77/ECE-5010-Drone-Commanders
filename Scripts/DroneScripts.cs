@@ -15,8 +15,13 @@ public partial class Drone
     public string script_code;
     private bool _isScriptLoaded = false;
     private Vector2 _velocity = Vector2.Zero;
-	private Vector2 _moveTarget = Vector2.Zero;
-	private bool _hasTarget = false;
+    private Vector2 _moveTarget = Vector2.Zero;
+    private bool _hasTarget = false;
+
+    private Vector2 _missileTarget = Vector2.Zero;
+    private bool _hasMissileTarget = false;
+    private int _cannonTarget = -1;
+    private bool _hasCannonTarget = false;
 
     // Delegates
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -49,13 +54,19 @@ public partial class Drone
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int GetCargoAmountDelegate(int index);
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int FireCannonDelegate(int targetIndex);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int FireMissileDelegate(float x, float y);
+
     // DllImports 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
     public static extern void init_callbacks(
         MineDelegate mine, ScanCountDelegate scanC, ScanFillDelegate scanF, 
         PrintDelegate print, MoveDelegate move, StopDelegate stop, 
         IsMovingDelegate is_moving, CargoCountDelegate cargoC, CargoFillDelegate cargoF,
-        GetCargoAmountDelegate getCargoAmount
+        GetCargoAmountDelegate getCargoAmount, FireCannonDelegate fireCannon, FireMissileDelegate fireMissile
     );
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
@@ -80,6 +91,8 @@ public partial class Drone
         public int id;
         public int type;
         public float distance;
+        public float x;
+        public float y;
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
@@ -100,6 +113,8 @@ public partial class Drone
     private CargoCountDelegate _cargoCountCallback;
     private CargoFillDelegate _cargoFillCallback;
     private GetCargoAmountDelegate _getCargoAmountCallback;
+    private FireCannonDelegate  _fireCannonCallback;
+    private FireMissileDelegate _fireMissileCallback;
 
     // Library resolver
     static Drone()
@@ -135,12 +150,14 @@ public partial class Drone
         _cargoCountCallback = HostCargoCount;
         _cargoFillCallback = HostCargoFill;
         _getCargoAmountCallback = HostGetCargoAmount;
+        _fireCannonCallback  = HostFireCannon;
+        _fireMissileCallback = HostFireMissile;
 
         init_callbacks(
             _mineCallback, _scanCountCallback, _scanFillCallback,
             _printCallback, _moveCallback, _stopCallback,
             _isMovingCallback, _cargoCountCallback, _cargoFillCallback,
-            _getCargoAmountCallback
+            _getCargoAmountCallback, _fireCannonCallback, _fireMissileCallback
         );
     }
 
@@ -228,10 +245,14 @@ public partial class Drone
     public unsafe void HostScanFill(IntPtr bufferPtr)
     {
         FfiScanResults* buffer = (FfiScanResults*)bufferPtr;
+
         for (int i = 0; i < LastScanResults.Count; i++) {
             var node = LastScanResults[i];
+
             buffer[i].id = unchecked((int)node.GetInstanceId());
             buffer[i].distance = GlobalPosition.DistanceTo(node.GlobalPosition);
+            buffer[i].x = node.GlobalPosition.X;
+            buffer[i].y = node.GlobalPosition.Y;
 
             if (node.IsInGroup("asteroids")) buffer[i].type = 1;
             else if (node.IsInGroup("enemies")) buffer[i].type = 2;
@@ -251,7 +272,7 @@ public partial class Drone
     {
         return _hasTarget ? 1 : 0;
     }
-    
+
     private int HostCargoCount() 
     {
         if (inventory == null) return 0;
@@ -299,4 +320,35 @@ public partial class Drone
         }
         return -1;
     }
+
+    private int HostFireCannon(int targetIndex)
+    {
+        if (_hasCannonTarget || _hasMissileTarget) return 0; // already rotating
+        if (!Attack_Timer.IsStopped()) return 0;
+
+        if (targetIndex < 0 || targetIndex >= LastScanResults.Count) {
+            HostPrint($"fire_cannon: invalid target index {targetIndex}\n");
+            return 0;
+        }
+
+        _cannonTarget = targetIndex;
+        _hasCannonTarget = true;
+        return 1;
+    }
+
+    private int HostFireMissile(float x, float y)
+    {
+        if (_hasMissileTarget || _hasCannonTarget) return 0; // already rotating
+        if (!Attack_Timer.IsStopped()) return 0;
+
+        if (rocket == null) {
+            HostPrint("fire_missile: no rocket PackedScene assigned\n");
+            return 0;
+        }
+
+        _missileTarget = new Vector2(x, y);
+        _hasMissileTarget = true;
+        return 1;
+    }
 }
+

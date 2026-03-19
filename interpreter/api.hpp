@@ -8,6 +8,8 @@ struct FfiScanResults {
     int id;
     int type;
     float distance;
+    float x;
+    float y;
 };
 
 struct FfiCargoSlot {
@@ -30,3 +32,6 @@ extern int (*host_is_moving_ptr)();
 extern int (*host_cargo_count_ptr)();
 extern void (*host_cargo_fill_ptr)(FfiCargoSlot*);
 extern int (*host_get_cargo_amount_ptr)(int);
+
+extern int (*host_fire_cannon_ptr)(int);
+extern int (*host_fire_missile_ptr)(float, float);
