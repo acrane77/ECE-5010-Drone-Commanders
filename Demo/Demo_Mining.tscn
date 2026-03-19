@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://drjunp4n6qf4g"]
+[gd_scene load_steps=18 format=3 uid="uid://drjunp4n6qf4g"]
 
 [ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="1_urh4x"]
 [ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="2_cba34"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="9_ltob4"]
 [ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="10_0uhfc"]
 [ext_resource type="Texture2D" uid="uid://b32pubm1kk5l2" path="res://Sprites/Planet_1.png" id="10_r5bpl"]
+[ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="11_ltob4"]
 [ext_resource type="Texture2D" uid="uid://blmjihvfwev40" path="res://Sprites/Sun_Sprite.png" id="11_rp75d"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_0isnd"]
@@ -83,6 +84,11 @@ shape = SubResource("CircleShape2D_0uhfc")
 
 [node name="Asteroid_Orbits" parent="Node2D2/Spawn_Area2" instance=ExtResource("10_0uhfc")]
 orbit_speed = 0.01
+
+[node name="Drone_Body" parent="Node2D2" instance=ExtResource("11_ltob4")]
+position = Vector2(-1000, 100)
+inventory_template = null
+rocket = null
 
 [node name="HUD" parent="." instance=ExtResource("5_0uhfc")]
 

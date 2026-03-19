@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://dgqel48tn4k54"]
+[gd_scene load_steps=16 format=3 uid="uid://dgqel48tn4k54"]
 
 [ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="1_qusy6"]
 [ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="2_2kykr"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://dit7eecwdjy8g" path="res://Scripts/Sun.cs" id="4_8sswf"]
 [ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="7_2qac4"]
 [ext_resource type="Texture2D" uid="uid://blmjihvfwev40" path="res://Sprites/Sun_Sprite.png" id="7_x4ibx"]
+[ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="8_2cb5l"]
+[ext_resource type="Script" uid="uid://d1k82d6nuhc53" path="res://Demo/VisibleCollisionCircle.cs" id="8_b5xga"]
 [ext_resource type="Script" uid="uid://p6krrthmv2o5" path="res://Scripts/SpawnArea.cs" id="8_qdn7k"]
 [ext_resource type="PackedScene" uid="uid://c5jrorovachvm" path="res://ui/HUD.tscn" id="11_ao5fm"]
 [ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="12_l1hkx"]
@@ -63,6 +65,7 @@ autostart = true
 
 [node name="Spawn_Collision" type="CollisionShape2D" parent="Node2D2/Spawn_Area2"]
 shape = SubResource("CircleShape2D_2cb5l")
+script = ExtResource("8_b5xga")
 
 [node name="Spawn_Inner" type="Area2D" parent="Node2D2/Spawn_Area2"]
 collision_layer = 0
@@ -70,6 +73,7 @@ collision_mask = 5
 
 [node name="Inner_Collision" type="CollisionShape2D" parent="Node2D2/Spawn_Area2/Spawn_Inner"]
 shape = SubResource("CircleShape2D_b5xga")
+script = ExtResource("8_b5xga")
 
 [node name="Spawn_Area3" type="Area2D" parent="Node2D2"]
 collision_layer = 0
@@ -94,6 +98,11 @@ collision_mask = 5
 
 [node name="Inner_Collision" type="CollisionShape2D" parent="Node2D2/Spawn_Area3/Spawn_Inner"]
 shape = SubResource("CircleShape2D_b5xga")
+
+[node name="Drone_Body" parent="Node2D2" instance=ExtResource("8_2cb5l")]
+position = Vector2(-1600, 100)
+inventory_template = null
+rocket = null
 
 [node name="HUD" parent="." instance=ExtResource("11_ao5fm")]
 
