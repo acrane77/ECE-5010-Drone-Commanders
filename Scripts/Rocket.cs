@@ -11,6 +11,7 @@ public partial class Rocket : Area2D
 	
 	public override void _Ready()
 	{
+		AddToGroup("rockets");
 		this.BodyEntered += onBodyEntered;
 	}
 	

@@ -1,12 +1,13 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public partial class Enemy : MoveableBody
 {
-	public Node2D player = null;
+	public Node2D target = null;
 	public Minimap minimap;
 	public SpawnArea spawner;
-	private bool move = false;
+	private List<Node2D> inner;
 	private Area2D Enemy_Inner;
 	
 	public override void _Ready()
@@ -16,6 +17,7 @@ public partial class Enemy : MoveableBody
 		AddToGroup("enemies");
 		
 		Enemy_Inner = GetNode<Area2D>("Enemy_Inner");
+		inner = new List<Node2D>();
 		
 		Scanner.BodyEntered += OnBodyEntered;
 		Scanner.BodyExited += OnBodyExited;
@@ -28,30 +30,37 @@ public partial class Enemy : MoveableBody
 	
 	protected override void OnBodyEntered(Node2D body)
 	{
-		if (body.IsInGroup("player")) 
+		if (body.IsInGroup("player") || body.IsInGroup("drones"))
 		{
-			player = body;
-			move = true;
+			if (!scanned.Contains(body)) scanned.Add(body);
+			UpdateTarget();
 		}
 	}
 	
 	protected override void OnBodyExited(Node2D body)
 	{
-		if (body.IsInGroup("player")) 
-		{
-			player = null;
-			move = false;
-		}
+		scanned.Remove(body);
+		UpdateTarget();
 	}
 	
 	private void on_inner_body_entered(Node2D body)
 	{
-		if (body.IsInGroup("player")) move = false;
+		if (body.IsInGroup("player") || body.IsInGroup("drones")) 
+		{
+			if (!inner.Contains(body))inner.Add(body);
+		}
 	}
 	
 	private void on_inner_body_exited(Node2D body)
 	{
-		if (body.IsInGroup("player")) move = true;
+		inner.Remove(body);
+	}
+	
+	private void UpdateTarget()
+	{
+		scanned.RemoveAll(t => !IsInstanceValid(t));
+		if (scanned.Count > 0) target = scanned[0];
+		else target = null;
 	}
 	
 	protected override void Die()
@@ -68,17 +77,21 @@ public partial class Enemy : MoveableBody
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
 		
+		inner.RemoveAll(t => !IsInstanceValid(t));
+		
+		if (target != null && !IsInstanceValid(target)) UpdateTarget();
+		
 		// Handles deceleration based on player detection
-		if (player != null)
+		if (target != null)
 		{
 			// Creates normalized direction vector
-			direction = (player.GlobalPosition - GlobalPosition).Normalized();
+			direction = (target.GlobalPosition - GlobalPosition).Normalized();
 			
 			// Handles enemy rotation
 			Rotation = Mathf.RotateToward(Rotation, direction.Angle(), turning_speed * Delta);
 			
 			// Updates enemy velocity if facing the player
-			if (Mathf.Abs(Rotation - direction.Angle()) < 0.05f && move) velocity = Booster(velocity, movement_speed * direction, Delta);
+			if (Mathf.Abs(Rotation - direction.Angle()) < 0.05f && inner.Count == 0) velocity = Booster(velocity, movement_speed * direction, Delta);
 			else velocity = Idle(velocity, Vector2.Zero, Delta);
 			
 			// Creates a new instance of the bullet on timer
@@ -86,7 +99,7 @@ public partial class Enemy : MoveableBody
 			if (Attack_Timer.IsStopped()) new_attack = bullet.Instantiate<Bullet>();
 			if (new_attack != null) Attack(new_attack);
 		}
-		if (!move) velocity = Idle(velocity, Vector2.Zero, Delta);
+		else velocity = Idle(velocity, Vector2.Zero, Delta);
 		
 		Velocity = MaxVelocity(velocity);
 		MoveAndSlide();

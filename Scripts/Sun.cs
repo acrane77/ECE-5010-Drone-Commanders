@@ -3,29 +3,28 @@ using System;
 
 public partial class Sun : Area2D
 {
-	private AnimatedSprite2D Sprite;
+	private Sprite2D Sprite;
 	
 	public override void _Ready()
 	{
-		Sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
-		this.BodyEntered += on_entity_entered;
+		Sprite = GetNode<Sprite2D>("Sun_Sprite");
+		this.BodyEntered += OnBodyEntered;
+		this.AreaEntered += OnAreaEntered;
 	}
 	
-	private void on_entity_entered(Node2D entity)
+	private void OnBodyEntered(Node2D body)
 	{
-		if (entity.HasMethod("respawn")) entity.Call("respawn");
-		else if (entity.HasMethod("damage")) entity.Call("damage", 100);
-		else 
-		{
-			if (entity.GetParent() != GetTree().Root) 
-			{
-				entity.QueueFree();
-			}
-		}
+		if (body.HasMethod("damage")) body.Call("damage", 100);
+		else if (body.GetParent() != GetTree().Root) body.QueueFree();
+	}
+	
+	private void OnAreaEntered(Area2D area)
+	{
+		if (area.IsInGroup("bullets") || area.IsInGroup("rockets")) area.QueueFree();
 	}
 	
 	public override void _Process(double delta)
 	{
-		Sprite.Rotation += 0.001f;
+		Sprite.Rotation += 1.0f;
 	}
 }

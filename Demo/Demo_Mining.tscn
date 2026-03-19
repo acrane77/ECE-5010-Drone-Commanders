@@ -1,0 +1,103 @@
+[gd_scene load_steps=18 format=3 uid="uid://drjunp4n6qf4g"]
+
+[ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="1_urh4x"]
+[ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="2_cba34"]
+[ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="3_2mc55"]
+[ext_resource type="PackedScene" uid="uid://c5jrorovachvm" path="res://ui/HUD.tscn" id="5_0uhfc"]
+[ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="6_gvkid"]
+[ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="7_vitud"]
+[ext_resource type="Script" uid="uid://p6krrthmv2o5" path="res://Scripts/SpawnArea.cs" id="8_2mc55"]
+[ext_resource type="Script" uid="uid://dit7eecwdjy8g" path="res://Scripts/Sun.cs" id="8_qaa2d"]
+[ext_resource type="PackedScene" uid="uid://cj63ca37kik" path="res://Scenes/Planet.tscn" id="9_dkgje"]
+[ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="9_ltob4"]
+[ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="10_0uhfc"]
+[ext_resource type="Texture2D" uid="uid://b32pubm1kk5l2" path="res://Sprites/Planet_1.png" id="10_r5bpl"]
+[ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="11_ltob4"]
+[ext_resource type="Texture2D" uid="uid://blmjihvfwev40" path="res://Sprites/Sun_Sprite.png" id="11_rp75d"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0isnd"]
+radius = 300.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ltob4"]
+resource_local_to_scene = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0uhfc"]
+resource_local_to_scene = true
+
+[node name="Node" type="Node"]
+
+[node name="Node2D2" type="Node2D" parent="."]
+
+[node name="CanvasModulate" parent="Node2D2" instance=ExtResource("1_urh4x")]
+visible = false
+
+[node name="Free_Cam" type="Camera2D" parent="Node2D2" node_paths=PackedStringArray("Player_Body")]
+script = ExtResource("2_cba34")
+Player_Body = NodePath("../Player_Body")
+
+[node name="Player_Body" parent="Node2D2" instance=ExtResource("3_2mc55")]
+position = Vector2(-1000, 0)
+
+[node name="Sun" type="Area2D" parent="Node2D2"]
+collision_mask = 31
+script = ExtResource("8_qaa2d")
+
+[node name="Sun_Collision" type="CollisionShape2D" parent="Node2D2/Sun"]
+shape = SubResource("CircleShape2D_0isnd")
+
+[node name="Planet_Orbit" parent="Node2D2/Sun" instance=ExtResource("9_dkgje")]
+orbit_radius = -800.0
+size = 175.0
+sprite = ExtResource("10_r5bpl")
+
+[node name="Sun_Sprite" type="Sprite2D" parent="Node2D2/Sun"]
+z_index = 2
+scale = Vector2(10, 10)
+texture = ExtResource("11_rp75d")
+
+[node name="Spawn_Area2" type="Area2D" parent="Node2D2"]
+collision_layer = 0
+collision_mask = 5
+script = ExtResource("8_2mc55")
+entity = ExtResource("9_ltob4")
+entity_group = "asteroids"
+spawn_cap = 25
+spawn_rate = 0.01
+size = 1500.0
+width = 200.0
+
+[node name="Spawn_Timer" type="Timer" parent="Node2D2/Spawn_Area2"]
+wait_time = 5.0
+autostart = true
+
+[node name="Spawn_Collision" type="CollisionShape2D" parent="Node2D2/Spawn_Area2"]
+visible = false
+shape = SubResource("CircleShape2D_ltob4")
+
+[node name="Spawn_Inner" type="Area2D" parent="Node2D2/Spawn_Area2"]
+collision_layer = 0
+collision_mask = 5
+
+[node name="Inner_Collision" type="CollisionShape2D" parent="Node2D2/Spawn_Area2/Spawn_Inner"]
+visible = false
+shape = SubResource("CircleShape2D_0uhfc")
+
+[node name="Asteroid_Orbits" parent="Node2D2/Spawn_Area2" instance=ExtResource("10_0uhfc")]
+orbit_speed = 0.01
+
+[node name="Drone_Body" parent="Node2D2" instance=ExtResource("11_ltob4")]
+position = Vector2(-1000, 100)
+inventory_template = null
+rocket = null
+
+[node name="HUD" parent="." instance=ExtResource("5_0uhfc")]
+
+[node name="DroneHUD" parent="." instance=ExtResource("6_gvkid")]
+
+[node name="Minimap_Layer" parent="." instance=ExtResource("7_vitud")]
+
+[connection signal="body_entered" from="Node2D2/Spawn_Area2" to="Node2D2/Spawn_Area2" method="on_body_entered"]
+[connection signal="body_exited" from="Node2D2/Spawn_Area2" to="Node2D2/Spawn_Area2" method="on_body_exited"]
+[connection signal="timeout" from="Node2D2/Spawn_Area2/Spawn_Timer" to="Node2D2/Spawn_Area2" method="on_timer_timeout"]
+[connection signal="body_entered" from="Node2D2/Spawn_Area2/Spawn_Inner" to="Node2D2/Spawn_Area2" method="on_inner_body_entered"]
+[connection signal="body_exited" from="Node2D2/Spawn_Area2/Spawn_Inner" to="Node2D2/Spawn_Area2" method="on_inner_body_exited"]
