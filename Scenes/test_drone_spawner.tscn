@@ -1,12 +1,15 @@
-[gd_scene load_steps=8 format=3 uid="uid://bd2s6qtdbrdkq"]
+[gd_scene load_steps=11 format=3 uid="uid://bd2s6qtdbrdkq"]
 
 [ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="1_7uj5m"]
 [ext_resource type="Script" uid="uid://vrdct0tvv4dd" path="res://Scripts/TestDroneSpawner.cs" id="1_gg11r"]
 [ext_resource type="PackedScene" uid="uid://c5jrorovachvm" path="res://ui/HUD.tscn" id="1_sdp0e"]
 [ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="2_7uj5m"]
 [ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="3_dom2t"]
+[ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="4_0sp28"]
 [ext_resource type="Resource" uid="uid://cd7ry24bobjas" path="res://ui/Inventory/PlayerInventory.tres" id="5_ilvbj"]
 [ext_resource type="PackedScene" uid="uid://ch2clre0ku7lc" path="res://Scenes/drone_spawner.tscn" id="6_kt7md"]
+[ext_resource type="PackedScene" uid="uid://cj63ca37kik" path="res://Scenes/Planet.tscn" id="9_rd8oo"]
+[ext_resource type="Texture2D" uid="uid://b32pubm1kk5l2" path="res://Sprites/Planet_1.png" id="10_vx00q"]
 
 [node name="TestDroneSpawner" type="Node"]
 script = ExtResource("1_gg11r")
@@ -14,6 +17,8 @@ script = ExtResource("1_gg11r")
 [node name="DroneHUDCanvasLayer" parent="." instance=ExtResource("1_7uj5m")]
 
 [node name="HUD" parent="." instance=ExtResource("1_sdp0e")]
+
+[node name="CanvasModulate" parent="." instance=ExtResource("4_0sp28")]
 
 [node name="Free_Cam" type="Camera2D" parent="." node_paths=PackedStringArray("Player_Body")]
 script = ExtResource("3_dom2t")
@@ -23,3 +28,8 @@ Player_Body = NodePath("../Player_Body")
 inventory = ExtResource("5_ilvbj")
 
 [node name="DroneSpawner" parent="." instance=ExtResource("6_kt7md")]
+
+[node name="Planet_Orbit" parent="." instance=ExtResource("9_rd8oo")]
+position = Vector2(225, 11)
+orbit_speed = 0.0
+sprite = ExtResource("10_vx00q")

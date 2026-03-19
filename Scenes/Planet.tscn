@@ -1,7 +1,11 @@
-[gd_scene load_steps=4 format=3 uid="uid://cj63ca37kik"]
+[gd_scene load_steps=8 format=3 uid="uid://cj63ca37kik"]
 
 [ext_resource type="Script" uid="uid://brdmbiswfx0th" path="res://Scripts/PlanetOrbits.cs" id="1_r86au"]
 [ext_resource type="Script" uid="uid://dida6x3jxhwjx" path="res://Scripts/Planet.cs" id="2_aogve"]
+[ext_resource type="Resource" uid="uid://upy5xd0fleux" path="res://ui/Inventory/Items/Solids/Nickel.tres" id="2_umgws"]
+[ext_resource type="Resource" uid="uid://cvkj6evdaaao4" path="res://ui/Inventory/Items/Solids/Iron.tres" id="3_f8uwt"]
+[ext_resource type="Resource" uid="uid://dwxvb735swqsi" path="res://ui/Inventory/Items/Liquids/Methane.tres" id="4_qtwtp"]
+[ext_resource type="Texture2D" uid="uid://b32pubm1kk5l2" path="res://Sprites/Planet_1.png" id="6_f8uwt"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_f8uwt"]
 resource_local_to_scene = true
@@ -9,11 +13,13 @@ resource_local_to_scene = true
 [node name="Planet_Orbit" type="Node2D"]
 script = ExtResource("1_r86au")
 orbit_speed = 0.025
+possible_drops = Array[Object]([ExtResource("2_umgws"), ExtResource("3_f8uwt"), ExtResource("4_qtwtp")])
 
 [node name="Planet_Area" type="Area2D" parent="."]
 script = ExtResource("2_aogve")
 
 [node name="Planet_Sprite" type="Sprite2D" parent="Planet_Area"]
+texture = ExtResource("6_f8uwt")
 
 [node name="Planet_Collision" type="CollisionShape2D" parent="Planet_Area"]
 shape = SubResource("CircleShape2D_f8uwt")

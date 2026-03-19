@@ -30,6 +30,9 @@ public partial class Drone : MoveableBody
 	public int drone_id;
 	public string script_code;
 	
+	private float _mine_timer = 0.0f;
+	private float _mine_speed = 2.0f;
+	
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public delegate int MineDelegate(int targetId);
 
@@ -93,6 +96,34 @@ public partial class Drone : MoveableBody
 		}
 		
 		return IntPtr.Zero;
+	}
+	
+	private void ExecuteHarvest() {
+		if (!IsInstanceValid(CurrentTarget)) return;
+
+		// 1. Try to get the master script from Metadata
+		Node targetScript = null;
+		if (CurrentTarget.HasMeta("master_script")) {
+			targetScript = CurrentTarget.GetMeta("master_script").As<Node>();
+		} 
+		// 2. Fallback: Check if the target itself has the script
+		else if (CurrentTarget.HasMethod("GetRandomDrop")) {
+			targetScript = CurrentTarget;
+		}
+
+		if (targetScript != null && targetScript.HasMethod("GetRandomDrop")) {
+			GD.Print("SUCCESS: Found GetRandomDrop via Metadata");
+			
+			InventoryItem item = (InventoryItem)targetScript.Call("GetRandomDrop");
+			if (item != null) {
+				sendItemToInventory(item);
+				HostPrint($"[{Name}] SUCCESS: Mined {item.name}!");
+				OpenDroneInventory(); 
+			}
+		} else {
+			// This print will tell us exactly what the drone is looking at
+			GD.PrintErr($"FAIL: Target {CurrentTarget.Name} has no master_script meta and no Method.");
+		}
 	}
 	
 	public override void _Ready()
@@ -191,11 +222,19 @@ public partial class Drone : MoveableBody
 		if (CurrentState == DroneState.Mining && CurrentTarget != null) 
 		{
 			if (GlobalPosition.DistanceTo(CurrentTarget.GlobalPosition) <= MineRange) {
-				GD.Print($"[{Name}] Mining {CurrentTarget.Name}...");
-			} else {
+				_mine_timer += (float)delta;
+				
+				if (Engine.GetFramesDrawn() % 30 == 0) {
+					HostPrint($"[{Name}] Mining {CurrentTarget.Name}... {(_mine_timer / _mine_speed) * 100:0}%");
+				}
+				if (_mine_timer >= _mine_speed) {
+					_mine_timer = 0.0f;
+					ExecuteHarvest();
+				}
+			} 
+			else {
 				CurrentState = DroneState.Idle;
 				CurrentTarget = null;
-				GD.Print($"[{Name}] Mining target out of range. Idling.");
 			}
 		}
 
@@ -272,6 +311,8 @@ public partial class Drone : MoveableBody
 		return LastScanResults.Count;
 	}
 
+	
+
 	public int MineTarget(int index)
 	{
 		if (index >= 0 && index < LastScanResults.Count)
@@ -319,8 +360,7 @@ public partial class Drone : MoveableBody
 		inventory.insert(inv_item);
 	}
 	
-	public void OpenDroneInventory()
-	{
+	public void OpenDroneInventory() {
 		InventoryUI drone_inv_ui = GetTree().Root.FindChild("DroneInventoryUI", true, false) as InventoryUI;
 		Label drone_inv_label = drone_inv_ui.GetNode<Label>("CenterContainer/VBoxContainer/Label");
 		CanvasLayer drone_hud_layer = GetTree().Root.FindChild("DroneHUDCanvasLayer", true, false) as CanvasLayer;
