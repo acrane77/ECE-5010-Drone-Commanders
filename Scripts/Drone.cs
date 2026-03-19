@@ -183,6 +183,9 @@ public partial class Drone : MoveableBody
 			GD.PrintErr($"[{Name}] Could not find DroneInventoryUI node.");
 			return;
 		}
+		drone_inv_ui.setInventory(this.inventory);
+		GlobalHand.Instance.second_active_inventory = this.inventory;
+
 		Label drone_inv_label = drone_inv_ui.GetNode<Label>("CenterContainer/VBoxContainer/Label");
 		CanvasLayer drone_hud_layer = GetTree().Root.FindChild("DroneHUDCanvasLayer", true, false) as CanvasLayer;
 
@@ -191,11 +194,7 @@ public partial class Drone : MoveableBody
 			GD.PrintErr($"[{Name}] Could not find DroneHUDCanvasLayer node");
 			return;
 		}
-		
+
 		Label drone_options_label = drone_hud_layer.GetNode<Label>("DroneHUD/DroneOptionsContainer/DroneOptionsElements/Label");
-		drone_inv_ui.setInventory(this.inventory);
-		drone_inv_label.Text = $"Drone {drone_id} Inventory";
-		drone_options_label.Text = $"Drone {drone_id} Options";
-		
 	}
 }

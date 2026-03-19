@@ -13,30 +13,48 @@ std::unique_ptr<Interpreter> interpreter = nullptr;
 std::string lastError = "";
 
 int (*host_mine_ptr)(int) = nullptr;
+
 int (*host_scan_count_ptr)(float) = nullptr;
 void (*host_scan_fill_ptr)(FfiScanResults*) = nullptr;
+
 void (*host_printf_ptr)(const char*) = nullptr;
+
 void (*host_move_ptr)(float, float) = nullptr;
 void (*host_stop_ptr)() = nullptr;
 int (*host_is_moving_ptr)() = nullptr;
 
+int (*host_cargo_count_ptr)() = nullptr;
+void (*host_cargo_fill_ptr)(FfiCargoSlot*) = nullptr;
+int (*host_get_cargo_amount_ptr)(int) = nullptr;
+
 // Function callbacks
 EXPORT void init_callbacks(
-        int (*mine_cb)(int), 
-        int (*scan_count_cb)(float), 
-        void (*scan_fill_cb)(FfiScanResults*),
-        void (*printf_cb)(const char*),
-        void (*move_cb)(float, float),
-        void (*stop_cb)(),
-        int (*is_moving_cb)()) {
+    int (*mine_cb)(int),
+    int (*scan_count_cb)(float),
+    void (*scan_fill_cb)(FfiScanResults*),
+    void (*printf_cb)(const char*),
+    void (*move_cb)(float, float),
+    void (*stop_cb)(),
+    int (*is_moving_cb)(),
+    int (*cargo_count_cb)(),
+    void (*cargo_fill_cb)(FfiCargoSlot*),
+    int (*get_cargo_amount_cb)(int))
+{
 
     host_mine_ptr = mine_cb;
+
     host_scan_fill_ptr = scan_fill_cb;
     host_scan_count_ptr = scan_count_cb;
+
     host_printf_ptr = printf_cb;
+
     host_move_ptr = move_cb;
     host_stop_ptr = stop_cb;
     host_is_moving_ptr = is_moving_cb;
+
+    host_cargo_count_ptr = cargo_count_cb;
+    host_cargo_fill_ptr = cargo_fill_cb;
+    host_get_cargo_amount_ptr = get_cargo_amount_cb;
 }
 
 // Called every tick() to keep drone struct up to date
@@ -83,9 +101,10 @@ EXPORT bool load(const char* sourceString) {
         // Prepend DroneState self-reference to allow user to read values of current drone
         // Technically this could be wrote to (DroneState drone.health = 10000) but this will be prevented in C#
         std::string droneState = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; const DroneState drone = DroneState(0.0, 0.0, 0.0, 0.0, 100, 100.0, 0, 100);\n";
+        std::string cargoSlot = "struct CargoSlot { int amount; str name; };";
         std::string scanResult = "struct ScanResult { int id; int type; float distance; };";
 
-        source = scanResult + droneState + std::string(sourceString);
+        source = cargoSlot + scanResult + droneState + std::string(sourceString);
 
         // Lex the source string and return the tokens
         Lexer lexer(source);

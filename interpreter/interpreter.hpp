@@ -80,6 +80,7 @@ class Interpreter : public StatementVisitor {
     State currentState = State::NORMAL; // Current interpreter state
     CValue returnValue = 0; // Return value
     int scanResultsAddress = -1; // For scan() function
+    int cargoResultsAddress = -1;
 
     bool containsfn(const std::string& name);
     bool callfn(const std::string& name, float delta=0.0f);

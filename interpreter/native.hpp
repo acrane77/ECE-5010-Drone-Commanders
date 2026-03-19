@@ -73,3 +73,15 @@ public:
     int arity() override { return 0; }
     CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
 };
+
+class NativeCargoFunction : public Callable {
+    public:
+    int arity() override { return 1; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeGetCargoAmountFunction : public Callable {
+    public:
+    int arity() override { return 1; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};

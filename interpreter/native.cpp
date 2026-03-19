@@ -129,3 +129,43 @@ CValue NativeIsMovingFunction::call(Interpreter& interpreter, const std::vector<
     if (host_is_moving_ptr) return host_is_moving_ptr();
     return 0;
 }
+
+CValue NativeCargoFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    CPointer countPtr = getPointerSafe(args[0]);
+
+    if (!host_cargo_count_ptr || !host_cargo_fill_ptr) {
+        interpreter.writeMemory(countPtr.address, 0);
+        return CPointer{0};
+    }
+
+    int count = host_cargo_count_ptr();
+    std::vector<CValue> results;
+
+    if (count > 0) {
+        std::vector<FfiCargoSlot> buffer(count);
+        host_cargo_fill_ptr(buffer.data());
+
+        for (int i = 0; i < count; i++) {
+            auto instance = std::make_shared<CInstance>(nullptr, interpreter.getSource());
+            instance->setNative("amount", (int)buffer[i].amount);
+            instance->setNative("name", std::string(buffer[i].name));
+            results.push_back(instance);
+        }
+    }
+
+    auto array = std::make_shared<CArray>(std::move(results));
+
+    if (interpreter.cargoResultsAddress < 0) 
+        interpreter.cargoResultsAddress = interpreter.allocMemory(array);
+    else   
+        interpreter.writeMemory(interpreter.cargoResultsAddress, array);
+
+    interpreter.writeMemory(countPtr.address, count);
+    return CPointer{interpreter.cargoResultsAddress};
+}
+
+CValue NativeGetCargoAmountFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    int index = getIntSafe(args[0]);
+    if (host_get_cargo_amount_ptr) return host_get_cargo_amount_ptr(index);
+    return -1;   
+}

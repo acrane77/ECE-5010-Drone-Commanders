@@ -27,7 +27,6 @@ inventory = ExtResource("5_b10nm")
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]
 position = Vector2(-1436, 90)
-inventory_template = null
 turning_speed = 3.142
 movement_speed = 200.0
 

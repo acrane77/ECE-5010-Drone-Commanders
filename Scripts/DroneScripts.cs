@@ -40,9 +40,23 @@ public partial class Drone
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int IsMovingDelegate();
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int CargoCountDelegate();
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void CargoFillDelegate(IntPtr buffer);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int GetCargoAmountDelegate(int index);
+
     // DllImports 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
-    public static extern void init_callbacks(MineDelegate mine, ScanCountDelegate scanC, ScanFillDelegate scanF, PrintDelegate print, MoveDelegate move, StopDelegate stop, IsMovingDelegate is_moving);
+    public static extern void init_callbacks(
+        MineDelegate mine, ScanCountDelegate scanC, ScanFillDelegate scanF, 
+        PrintDelegate print, MoveDelegate move, StopDelegate stop, 
+        IsMovingDelegate is_moving, CargoCountDelegate cargoC, CargoFillDelegate cargoF,
+        GetCargoAmountDelegate getCargoAmount
+    );
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
     public static extern bool load(string sourceString);
@@ -68,6 +82,13 @@ public partial class Drone
         public float distance;
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+    public struct FfiCargoSlot {
+        public int amount;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
+        public string name;
+    }
+
     // Delegate fields 
     private MineDelegate _mineCallback;
     private ScanCountDelegate _scanCountCallback;
@@ -76,6 +97,9 @@ public partial class Drone
     private MoveDelegate _moveCallback;
     private StopDelegate _stopCallback;
     private IsMovingDelegate _isMovingCallback;
+    private CargoCountDelegate _cargoCountCallback;
+    private CargoFillDelegate _cargoFillCallback;
+    private GetCargoAmountDelegate _getCargoAmountCallback;
 
     // Library resolver
     static Drone()
@@ -108,8 +132,16 @@ public partial class Drone
         _moveCallback = HostMove;
         _stopCallback = HostStop;
         _isMovingCallback = HostIsMoving;
+        _cargoCountCallback = HostCargoCount;
+        _cargoFillCallback = HostCargoFill;
+        _getCargoAmountCallback = HostGetCargoAmount;
 
-        init_callbacks(_mineCallback, _scanCountCallback, _scanFillCallback, _printCallback, _moveCallback, _stopCallback, _isMovingCallback);
+        init_callbacks(
+            _mineCallback, _scanCountCallback, _scanFillCallback,
+            _printCallback, _moveCallback, _stopCallback,
+            _isMovingCallback, _cargoCountCallback, _cargoFillCallback,
+            _getCargoAmountCallback
+        );
     }
 
     // Tick the scripts
@@ -218,5 +250,53 @@ public partial class Drone
     private int HostIsMoving() 
     {
         return _hasTarget ? 1 : 0;
+    }
+    
+    private int HostCargoCount() 
+    {
+        if (inventory == null) return 0;
+        int count = 0;
+        
+        foreach (var slot in inventory.slots)
+        {
+            if (slot != null && slot.item != null) count ++;
+        }
+        return count;
+    }
+
+
+    public void HostCargoFill(IntPtr bufferPtr)
+    {
+        if (inventory == null) return;
+        
+        int stride = Marshal.SizeOf<FfiCargoSlot>();
+        int i = 0;
+
+        foreach (var slot in inventory.slots) 
+        {
+            if (slot == null || slot.item == null) continue;
+
+            FfiCargoSlot ffiSlot = new FfiCargoSlot {
+                amount = slot.amount,
+                name = slot.item.name ?? ""
+            };
+
+            Marshal.StructureToPtr(ffiSlot, bufferPtr + (i * stride), false);
+            i++;
+        }
+    }
+
+    private int HostGetCargoAmount(int index)
+    {
+        if (inventory == null) return -1;
+        int i = 0;
+        
+        foreach (var slot in inventory.slots) 
+        {
+            if (slot == null || slot.item == null) continue;
+            if (i == index) return slot.amount;
+            i++;
+        }
+        return -1;
     }
 }

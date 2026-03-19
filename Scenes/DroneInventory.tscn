@@ -37,7 +37,7 @@ alignment = 1
 
 [node name="Label" type="Label" parent="CenterContainer/VBoxContainer"]
 layout_mode = 2
-text = "Drone X Inventory"
+text = "Drone X Cargo Hold"
 label_settings = SubResource("LabelSettings_vr5og")
 horizontal_alignment = 1
 vertical_alignment = 1
