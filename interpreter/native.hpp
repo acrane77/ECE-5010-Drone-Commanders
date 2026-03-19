@@ -55,3 +55,45 @@ public:
     int arity() override { return -1; }
     CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
 };
+
+class NativeMoveFunction : public Callable {
+public:
+    int arity() override { return 2; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeStopFunction : public Callable {
+public:
+    int arity() override { return 0; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeIsMovingFunction : public Callable {
+public:
+    int arity() override { return 0; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeCargoFunction : public Callable {
+    public:
+    int arity() override { return 1; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeGetCargoAmountFunction : public Callable {
+    public:
+    int arity() override { return 1; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeFireCannonFunction : public Callable {
+public:
+    int arity() override { return 1; };
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeFireMissileFunction : public Callable {
+public:
+    int arity() override { return 2; };
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};

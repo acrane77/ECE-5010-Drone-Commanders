@@ -26,7 +26,9 @@ position = Vector2(-1518, 82)
 inventory = ExtResource("5_b10nm")
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]
-position = Vector2(-1390, -4)
+position = Vector2(-1436, 90)
+turning_speed = 3.142
+movement_speed = 200.0
 
 [node name="Sun" parent="." instance=ExtResource("8_5rrr5")]
 

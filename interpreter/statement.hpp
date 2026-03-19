@@ -26,8 +26,11 @@ struct Declaration : public Statement {
     Token variableToken; // Name of the variable
     std::optional<Expr> init; // Initializer is optional ( int x; )
     
-    bool isArray = false; // Array flag
+    // Special flags for complex declarations
+    bool isArray = false; 
     bool isPointer = false;
+    bool isConst = false;
+
     std::optional<Expr> arraySize = std::nullopt;
 
     void accept(StatementVisitor& visitor) override {
@@ -37,8 +40,8 @@ struct Declaration : public Statement {
     // Standard variable constructor
     Declaration(Token type, Token name, std::optional<Expr> initializer) : typeToken(std::move(type)), variableToken(std::move(name)), init(std::move(initializer)) {}
 
-    // Array variable constructor
-    Declaration(Token type, Token name, std::optional<Expr> initializer, bool isArray, std::optional<Expr> arraySize, bool isPointer = false) : typeToken(std::move(type)), variableToken(std::move(name)), init(std::move(initializer)), isArray(isArray), arraySize(std::move(arraySize)), isPointer(isPointer) {}
+    // Complex variable constructor
+    Declaration(Token type, Token name, std::optional<Expr> initializer, bool isArray, std::optional<Expr> arraySize, bool isPointer = false, bool isConst = false) : typeToken(std::move(type)), variableToken(std::move(name)), init(std::move(initializer)), isArray(isArray), arraySize(std::move(arraySize)), isPointer(isPointer), isConst(isConst) {}
 };
 
 // Block statement { /* ... */}
