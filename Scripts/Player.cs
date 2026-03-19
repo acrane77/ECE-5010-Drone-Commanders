@@ -13,7 +13,7 @@ public partial class Player : MoveableBody
 	private bool free_cam = false;
 	private Vector2 spawnpoint;
 	private Timer Rocket_Timer;
-	private bool _is_input_available = true;
+	public bool _is_input_available = true;
 	
 	public override void _Ready()
 	{
@@ -87,7 +87,7 @@ public partial class Player : MoveableBody
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
 		
-		if (Input.IsActionJustPressed("free_cam")) free_cam = !free_cam;
+		if (Input.IsActionJustPressed("free_cam") && _is_input_available) free_cam = !free_cam;
 		
 		// Handles rotation of player
 		if (!free_cam && _is_input_available)

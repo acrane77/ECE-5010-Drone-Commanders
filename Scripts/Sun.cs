@@ -25,6 +25,6 @@ public partial class Sun : Area2D
 	
 	public override void _Process(double delta)
 	{
-		Sprite.Rotation += 0.1f;
+		Sprite.Rotation += 1.0f;
 	}
 }

@@ -1,0 +1,152 @@
+[gd_scene load_steps=26 format=3 uid="uid://cywwb8pek7ccx"]
+
+[ext_resource type="PackedScene" uid="uid://cj63ca37kik" path="res://Scenes/Planet.tscn" id="1_e4dvm"]
+[ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="1_gissi"]
+[ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="2_5pabi"]
+[ext_resource type="Texture2D" uid="uid://b32pubm1kk5l2" path="res://Sprites/Planet_1.png" id="2_7o280"]
+[ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="3_5emb4"]
+[ext_resource type="Script" uid="uid://dit7eecwdjy8g" path="res://Scripts/Sun.cs" id="4_edo84"]
+[ext_resource type="Texture2D" uid="uid://blmjihvfwev40" path="res://Sprites/Sun_Sprite.png" id="5_ody5b"]
+[ext_resource type="PackedScene" uid="uid://c5jrorovachvm" path="res://ui/HUD.tscn" id="6_e4dvm"]
+[ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="6_edo84"]
+[ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="7_7o280"]
+[ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="7_ody5b"]
+[ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="8_2xvcp"]
+[ext_resource type="Script" uid="uid://cc6yi5tot2n4h" path="res://Scripts/Enemy.cs" id="10_0c6rs"]
+[ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="11_7lr6u"]
+[ext_resource type="Texture2D" uid="uid://ob4lgycgivse" path="res://Sprites/Enemy_Ship_Booster.png" id="12_8t3ee"]
+[ext_resource type="Texture2D" uid="uid://4aymkffuxexp" path="res://Sprites/Enemy_Ship.png" id="13_6qmin"]
+[ext_resource type="Texture2D" uid="uid://bxgr12q5vrgfy" path="res://Sprites/Explosion_Particle.png" id="14_45s3k"]
+[ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="15_t2np5"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0isnd"]
+radius = 300.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_mo1ky"]
+radius = 18.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_56auw"]
+radius = 500.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wovta"]
+radius = 200.0
+
+[sub_resource type="Curve" id="Curve_mo1ky"]
+_data = [Vector2(1e-05, 1), 0.0, 0.0, 0, 0, Vector2(0.56766915, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_wcvtd"]
+curve = SubResource("Curve_mo1ky")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_6bs3c"]
+particle_flag_disable_z = true
+angle_min = 1.0728835e-05
+angle_max = 360.00003
+spread = 10.0
+initial_velocity_min = 150.0
+initial_velocity_max = 200.0
+gravity = Vector3(0, 0, 0)
+scale_min = 3.0
+scale_max = 4.0
+scale_curve = SubResource("CurveTexture_wcvtd")
+
+[node name="Node" type="Node"]
+
+[node name="Node2D2" type="Node2D" parent="."]
+
+[node name="Planet_Orbit" parent="Node2D2" instance=ExtResource("1_e4dvm")]
+orbit_speed = 0.0
+orbit_radius = -500.0
+size = 175.0
+sprite = ExtResource("2_7o280")
+
+[node name="CanvasModulate" parent="Node2D2" instance=ExtResource("1_gissi")]
+visible = false
+
+[node name="Free_Cam" type="Camera2D" parent="Node2D2" node_paths=PackedStringArray("Player_Body")]
+script = ExtResource("2_5pabi")
+Player_Body = NodePath("../Player_Body")
+
+[node name="Player_Body" parent="Node2D2" instance=ExtResource("3_5emb4")]
+position = Vector2(-1100, 0)
+max_health = 20
+
+[node name="Sun" type="Area2D" parent="Node2D2"]
+collision_mask = 31
+script = ExtResource("4_edo84")
+
+[node name="Sun_Collision" type="CollisionShape2D" parent="Node2D2/Sun"]
+shape = SubResource("CircleShape2D_0isnd")
+
+[node name="Sun_Sprite" type="Sprite2D" parent="Node2D2/Sun"]
+z_index = 2
+scale = Vector2(10, 10)
+texture = ExtResource("5_ody5b")
+
+[node name="Asteroid" parent="Node2D2" instance=ExtResource("6_edo84")]
+position = Vector2(-750, 0)
+
+[node name="Drone_Body" parent="Node2D2" instance=ExtResource("7_ody5b")]
+position = Vector2(-1000, 0)
+
+[node name="Enemy_Body" type="CharacterBody2D" parent="Node2D2"]
+position = Vector2(-900, 0)
+collision_layer = 2
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("10_0c6rs")
+bullet = ExtResource("11_7lr6u")
+Booster_Texture = ExtResource("12_8t3ee")
+Idle_Texture = ExtResource("13_6qmin")
+max_health = 5
+turning_speed = 3.142
+movement_speed = 175.0
+
+[node name="Enemy_Collision" type="CollisionShape2D" parent="Node2D2/Enemy_Body"]
+shape = SubResource("CircleShape2D_mo1ky")
+
+[node name="Sprite" type="Sprite2D" parent="Node2D2/Enemy_Body"]
+rotation = 1.5707964
+
+[node name="Scanner" type="Area2D" parent="Node2D2/Enemy_Body"]
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Detection_Collision" type="CollisionShape2D" parent="Node2D2/Enemy_Body/Scanner"]
+shape = SubResource("CircleShape2D_56auw")
+
+[node name="Enemy_Inner" type="Area2D" parent="Node2D2/Enemy_Body"]
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Inner_collision" type="CollisionShape2D" parent="Node2D2/Enemy_Body/Enemy_Inner"]
+shape = SubResource("CircleShape2D_wovta")
+
+[node name="Attack_Timer" type="Timer" parent="Node2D2/Enemy_Body"]
+wait_time = 2.0
+one_shot = true
+
+[node name="Particles" type="GPUParticles2D" parent="Node2D2/Enemy_Body"]
+z_index = 2
+position = Vector2(-16, 0)
+rotation = 3.1415927
+amount = 20
+texture = ExtResource("14_45s3k")
+lifetime = 0.25
+process_material = SubResource("ParticleProcessMaterial_6bs3c")
+script = ExtResource("15_t2np5")
+
+[node name="Heal_Timer" type="Timer" parent="Node2D2/Enemy_Body"]
+wait_time = 3.0
+one_shot = true
+
+[node name="HUD" parent="." instance=ExtResource("6_e4dvm")]
+
+[node name="DroneHUD" parent="." instance=ExtResource("7_7o280")]
+
+[node name="Minimap_Layer" parent="." instance=ExtResource("8_2xvcp")]
+
+[connection signal="body_entered" from="Node2D2/Enemy_Body/Enemy_Inner" to="Node2D2/Enemy_Body" method="on_inner_body_entered"]
+[connection signal="body_exited" from="Node2D2/Enemy_Body/Enemy_Inner" to="Node2D2/Enemy_Body" method="on_inner_body_exited"]

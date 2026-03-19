@@ -62,18 +62,24 @@ public partial class SpawnArea : Area2D
 		if (body.IsInGroup("player"))
 		{
 			player_body = null;
-			spawn = false;
+			if (entity_group != "asteroids") spawn = false;
 		}
 	}
 	
 	private void on_inner_body_entered(Node2D body)
 	{
-		if (body.IsInGroup("player")) spawn = false;
+		if (body.IsInGroup("player")) 
+		{
+			if (entity_group != "asteroids") spawn = false;
+		}
 	}
 	
 	private void on_inner_body_exited(Node2D body)
 	{
-			if (body.IsInGroup("player")) spawn = true;
+		if (body.IsInGroup("player")) 
+		{
+			spawn = true;
+		}
 	}
 	
 	private void on_timer_timeout()
