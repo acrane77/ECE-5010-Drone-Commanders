@@ -51,9 +51,9 @@ public partial class Asteroid : Area2D
 	{
 		if (area is Asteroid asteroid) 
 		{
-			if (!asteroid.enabled) 
+			if (!asteroid.enabled && !asteroid.IsQueuedForDeletion()) 
 			{
-				asteroid.spawner.created -= 1;
+				if (spawner != null) asteroid.spawner.created -= 1;
 				asteroid.QueueFree();
 			}
 		}

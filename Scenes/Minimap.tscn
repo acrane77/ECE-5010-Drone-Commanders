@@ -31,13 +31,11 @@ fill_from = Vector2(0.5, 0.5)
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -420.0
-offset_top = 10.0
-offset_right = -10.0
-offset_bottom = 420.0
+offset_left = -410.0
+offset_bottom = 410.0
 grow_horizontal = 0
-scale = Vector2(0.6, 0.6)
-pivot_offset = Vector2(660, 0)
+scale = Vector2(0.9, 0.9)
+pivot_offset = Vector2(400, 10)
 theme_override_styles/panel = SubResource("StyleBoxFlat_5rrr5")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="PanelContainer2"]
@@ -82,5 +80,5 @@ texture = ExtResource("5_10evq")
 
 [node name="Minimap_Background" type="Sprite2D" parent="PanelContainer2/SubViewportContainer/SubViewport/Minimap_Camera"]
 z_index = -5
-scale = Vector2(4.5, 4.5)
+scale = Vector2(5, 5)
 texture = ExtResource("3_ffnkt")

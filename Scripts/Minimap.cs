@@ -8,10 +8,11 @@ public partial class Minimap : Camera2D
 	private Vector2 zoom;
 	private Vector2 zoom_dif;
 	private float scroll;
+	public bool _is_input_available;
 	private Sprite2D Minimap_Player;
 	public Sprite2D Minimap_Drone;
 	public Sprite2D Minimap_Enemy;
-	private CharacterBody2D Player_Body;
+	private Player Player_Body;
 	public Dictionary<CharacterBody2D, Sprite2D> Body_List = new Dictionary<CharacterBody2D, Sprite2D>();
 	
 	public override void _Ready()
@@ -21,10 +22,11 @@ public partial class Minimap : Camera2D
 		scroll = 0.0f;
 		zoom = new Vector2(1.0f, 1.0f);
 		zoom_dif = new Vector2(0.03f, 0.03f);
+		_is_input_available = true;
 		Minimap_Player = GetNode<Sprite2D>("Minimap_Player");
 		Minimap_Drone = GetNode<Sprite2D>("Minimap_Drone");
 		Minimap_Enemy = GetNode<Sprite2D>("Minimap_Enemy");
-		Player_Body = GetTree().GetFirstNodeInGroup("player") as CharacterBody2D;
+		Player_Body = GetTree().GetFirstNodeInGroup("player") as Player;
 		var current_drones = GetTree().GetNodesInGroup("drones");
 		foreach (Node body in current_drones)
 		{
@@ -66,13 +68,19 @@ public partial class Minimap : Camera2D
 	
 	public override void _Process(double delta)
 	{
-		if (Input.IsActionJustPressed("center")) this.Zoom = zoom;
-		if (Input.IsActionJustPressed("free_cam")) free = !free;
-		if (!free) scroll = Input.GetAxis("zoom_in", "zoom_out");
+		if (Player_Body != null) _is_input_available = Player_Body._is_input_available;
+		if (_is_input_available)
+		{
+			if (Input.IsActionJustPressed("center")) this.Zoom = zoom;
+			if (Input.IsActionJustPressed("free_cam")) free = !free;
+			if (!free) scroll = Input.GetAxis("zoom_in", "zoom_out");
+			else scroll = 0;
+		}
+		else scroll = 0;
 		if (scroll != 0 )
 		{
 			if (scroll == 1 && this.Zoom.X < 2.0f) this.Zoom += zoom_dif;
-			else if (scroll == -1 && this.Zoom.X > 0.25f) this.Zoom -= zoom_dif;
+			else if (scroll == -1 && this.Zoom.X > 0.15f) this.Zoom -= zoom_dif;
 		}
 		if (Player_Body != null)
 		{
