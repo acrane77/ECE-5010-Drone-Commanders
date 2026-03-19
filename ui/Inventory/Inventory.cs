@@ -43,7 +43,6 @@ public partial class Inventory : Resource
 			if (slots[i].item == null) {
 				slots[i].item = inv_item;
 				slots[i].amount = 1;
-				GD.Print($"ADDED {inv_item.name} to new slot {i}");
 				EmitSignal(SignalName.Update);
 				return;
 			}

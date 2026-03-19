@@ -112,17 +112,13 @@ public partial class Drone : MoveableBody
 		}
 
 		if (targetScript != null && targetScript.HasMethod("GetRandomDrop")) {
-			GD.Print("SUCCESS: Found GetRandomDrop via Metadata");
 			
 			InventoryItem item = (InventoryItem)targetScript.Call("GetRandomDrop");
 			if (item != null) {
 				sendItemToInventory(item);
-				HostPrint($"[{Name}] SUCCESS: Mined {item.name}!");
+				HostPrint($"[{Name}] SUCCESS: Mined {item.name}!\n");
 				OpenDroneInventory(); 
 			}
-		} else {
-			// This print will tell us exactly what the drone is looking at
-			GD.PrintErr($"FAIL: Target {CurrentTarget.Name} has no master_script meta and no Method.");
 		}
 	}
 	
@@ -225,7 +221,7 @@ public partial class Drone : MoveableBody
 				_mine_timer += (float)delta;
 				
 				if (Engine.GetFramesDrawn() % 30 == 0) {
-					HostPrint($"[{Name}] Mining {CurrentTarget.Name}... {(_mine_timer / _mine_speed) * 100:0}%");
+					HostPrint($"Drone {drone_id} Mining {CurrentTarget.Name}... {(_mine_timer / _mine_speed) * 100:0}%\n");
 				}
 				if (_mine_timer >= _mine_speed) {
 					_mine_timer = 0.0f;
