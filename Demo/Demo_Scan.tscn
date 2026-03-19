@@ -61,7 +61,6 @@ size = 175.0
 sprite = ExtResource("2_7o280")
 
 [node name="CanvasModulate" parent="Node2D2" instance=ExtResource("1_gissi")]
-visible = false
 
 [node name="Free_Cam" type="Camera2D" parent="Node2D2" node_paths=PackedStringArray("Player_Body")]
 script = ExtResource("2_5pabi")
@@ -88,6 +87,7 @@ position = Vector2(-750, 0)
 
 [node name="Drone_Body" parent="Node2D2" instance=ExtResource("7_ody5b")]
 position = Vector2(-1000, 0)
+inventory_template = null
 
 [node name="Enemy_Body" type="CharacterBody2D" parent="Node2D2"]
 position = Vector2(-900, 0)
