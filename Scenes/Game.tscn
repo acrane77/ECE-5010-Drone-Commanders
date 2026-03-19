@@ -14,3 +14,4 @@
 [node name="Node2D" parent="." instance=ExtResource("1_j5yw3")]
 
 [node name="Minimap_Layer" parent="." instance=ExtResource("4_kldst")]
+visible = false

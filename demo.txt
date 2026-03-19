@@ -1,0 +1,50 @@
+GAME SCENE SCRIPT:
+void main() {
+    printf("Hello World!\n");
+}
+
+void tick() {
+    int i = 0;
+    printf("i is: %d\n", i);
+}
+
+DRONE MOVE TO PLANET THEN MINE:
+int mining = 0;
+int target_index = -1;
+float target_x = 0.0;
+float target_y = 0.0;
+
+void tick(float delta) {
+    int count;
+    ScanResult* results = scan(500.0, &count);
+
+    if (!mining) {
+        float closest = 999999.0;
+        target_index = -1;
+
+        for (int i = 0; i < count; i++) {
+            if (results[i].type == "Planet") {
+                if (results[i].distance < closest) {
+                    closest = results[i].distance;
+                    target_index = i;
+                    target_x = results[i].x;
+                    target_y = results[i].y;
+                }
+            }
+        }
+
+        if (target_index != -1) {
+            printf("Moving to planet at %f %f\n", target_x, target_y);
+            move(target_x, target_y);
+            mining = 1;
+        }
+    }
+
+    if (mining && !is_moving() && target_index != -1) {
+        printf("Arrived! Mining...\n");
+        mine(target_index);
+        target_index = -1;
+    }
+}
+
+
