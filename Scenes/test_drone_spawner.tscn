@@ -1,0 +1,25 @@
+[gd_scene load_steps=8 format=3 uid="uid://bd2s6qtdbrdkq"]
+
+[ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="1_7uj5m"]
+[ext_resource type="Script" uid="uid://vrdct0tvv4dd" path="res://Scripts/TestDroneSpawner.cs" id="1_gg11r"]
+[ext_resource type="PackedScene" uid="uid://c5jrorovachvm" path="res://ui/HUD.tscn" id="1_sdp0e"]
+[ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="2_7uj5m"]
+[ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="3_dom2t"]
+[ext_resource type="Resource" uid="uid://cd7ry24bobjas" path="res://ui/Inventory/PlayerInventory.tres" id="5_ilvbj"]
+[ext_resource type="PackedScene" uid="uid://ch2clre0ku7lc" path="res://Scenes/drone_spawner.tscn" id="6_kt7md"]
+
+[node name="TestDroneSpawner" type="Node"]
+script = ExtResource("1_gg11r")
+
+[node name="DroneHUDCanvasLayer" parent="." instance=ExtResource("1_7uj5m")]
+
+[node name="HUD" parent="." instance=ExtResource("1_sdp0e")]
+
+[node name="Free_Cam" type="Camera2D" parent="." node_paths=PackedStringArray("Player_Body")]
+script = ExtResource("3_dom2t")
+Player_Body = NodePath("../Player_Body")
+
+[node name="Player_Body" parent="." instance=ExtResource("2_7uj5m")]
+inventory = ExtResource("5_ilvbj")
+
+[node name="DroneSpawner" parent="." instance=ExtResource("6_kt7md")]

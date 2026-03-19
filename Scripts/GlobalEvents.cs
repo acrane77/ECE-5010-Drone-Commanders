@@ -10,9 +10,17 @@ public partial class GlobalEvents : Node
 	[Signal]
 	public delegate void PrintToTerminalEventHandler(string message);
 	
+	[Signal]
+	public delegate void HideCodeWindowEventHandler();
+	
+	[Signal]
+	public delegate void DroneOpenInventoryEventHandler();
+	
 	public static GlobalEvents Instance { get; private set; }
 	
 	public int objects_blocking_player_input = 0;
+	
+	public Drone selected_drone;
 	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -20,8 +28,4 @@ public partial class GlobalEvents : Node
 		Instance = this;
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
 }

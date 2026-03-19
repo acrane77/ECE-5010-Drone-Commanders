@@ -8,6 +8,8 @@ public partial class GlobalHand : CanvasLayer
 	private TextureRect _icon;
 	
 	public Inventory player_inventory {get; set;}
+	public Inventory second_active_inventory {get; set;}
+	
 	public static GlobalHand Instance {get; private set;}
 	
 	public override void _Ready() {
