@@ -12,7 +12,7 @@ public partial class SpawnArea : Area2D
 	
 	public Node2D player_body = null;
 	public bool spawn = false;
-	public int created = 0;
+	private int created = 0;
 	public RandomNumberGenerator random = new RandomNumberGenerator();
 	
 	private CollisionShape2D Spawn_Collision;
@@ -82,11 +82,16 @@ public partial class SpawnArea : Area2D
 		}
 	}
 	
+	public void Destroyed()
+	{
+		created -= 1;
+		if (Spawn_Timer.IsStopped()) Spawn_Timer.Start();
+	}
+	
 	private void on_timer_timeout()
 	{
 		if (spawn && created < spawn_cap)
 		{
-			
 			// Creates a new instance of the entity on spawn timer
 			Node2D new_entity = entity.Instantiate<Node2D>();
 			created += 1;
@@ -110,6 +115,9 @@ public partial class SpawnArea : Area2D
 				new_entity.GlobalPosition = player_body.GlobalPosition + direction * 400;
 				GetTree().Root.CallDeferred("add_child", new_entity);
 			}
+			
+			// Stops the timer when at spawn cap
+			if (created >= spawn_cap) Spawn_Timer.Stop();
 		}
 	}
 }
