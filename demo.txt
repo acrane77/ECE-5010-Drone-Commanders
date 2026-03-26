@@ -8,6 +8,36 @@ void tick() {
     printf("i is: %d\n", i);
 }
 
+DRONE FIGHTING SCRIPT:
+void tick(float delta) {
+    int count;
+    ScanResult* results = scan(600.0, &count);
+
+    for (int i = 0; i < count; i++) {
+        if (results[i].type == "Enemy") {
+            if (results[i].distance > 250.0) {
+                fire_missile(results[i].x, results[i].y);
+            } else {
+                fire_cannon(i);
+            }
+        }
+    }
+}
+
+
+DRONE SCAN SCRIPT:
+void main() {
+    int count;
+    ScanResult* results = scan(500.0, &count);
+
+    printf("--- Scan Results: %d objects ---\n", count);
+    for (int i = 0; i < count; i++) {
+        printf("  [%d] type: %s  dist: %.1f  pos: %.0f %.0f\n",
+            i, results[i].type, results[i].distance,
+            results[i].x, results[i].y);
+    }
+}
+
 DRONE MOVE TO PLANET THEN MINE:
 int mining = 0;
 int target_index = -1;
@@ -16,7 +46,7 @@ float target_y = 0.0;
 
 void tick(float delta) {
     int count;
-    ScanResult* results = scan(500.0, &count);
+    ScanResult* results = scan(5000.0, &count);
 
     if (!mining) {
         float closest = 999999.0;
