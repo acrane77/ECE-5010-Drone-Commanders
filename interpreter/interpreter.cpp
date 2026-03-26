@@ -682,7 +682,7 @@ bool Interpreter::callfn(const std::string& name, float delta) {
     }
 }
 
-Interpreter::Interpreter(std::string_view source) : memory(), environment(std::make_shared<Environment>(memory, source)), source(source) {}
+Interpreter::Interpreter(std::string_view source, int id) : memory(), environment(std::make_shared<Environment>(memory, source)), source(source), droneID(id) {}
 
 void Interpreter::syncDroneState(float x, float y, float dx, float dy, int health, float battery, int cargo, int max_cargo) {
     CValue droneVal = environment->get(std::string("drone"));

@@ -64,7 +64,8 @@ public partial class Drone : MoveableBody
 	}
 	
 	protected override void Die() 
-	{
+	{	
+		if (_isScriptLoaded) destroy(drone_id); // This frees the interpreter
 		if (minimap != null) minimap.Delete_Body(this);
 		QueueFree();
 	}

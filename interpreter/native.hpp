@@ -33,6 +33,12 @@ inline char getCharSafe(const CValue& val) {
     return '?';
 }
 
+inline DroneCallbacks* getCallbackSafe(int id) {
+    auto it = callbacks.find(id);
+    if (it == callbacks.end()) return nullptr;
+    return &it->second;
+}
+
 inline CPointer getPointerSafe(const CValue& val) {
     if (std::holds_alternative<CPointer>(val)) return std::get<CPointer>(val);
     return CPointer{0};

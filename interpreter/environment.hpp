@@ -42,7 +42,7 @@ class Environment {
         // Retrieve a variable's value (by address)
         int getAddress(Token name);
 
-        // Bypasses const declaration for native values
+        // Force write to value in memory (not const safe)
         void force(std::string_view name, CValue value);
 
         // Returns if the struct is constant or not
