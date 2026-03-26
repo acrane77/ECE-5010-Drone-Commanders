@@ -161,25 +161,34 @@ public partial class Drone : MoveableBody
 	public int Scan(float radius)
 	{	
 		LastScanResults.Clear();
-		string[] groups = { "asteroids", "enemies", "planets", "drones", "player" };
-		
-		foreach (string group in groups)
+		var space = GetWorld2D().DirectSpaceState;
+		var circle = new CircleShape2D { Radius = radius };
+		var query = new PhysicsShapeQueryParameters2D
 		{
-			var nodes = GetTree().GetNodesInGroup(group);
-			foreach (Node node in nodes)
-			{
-				if (node == this) continue;
-				if (node is Node2D node2d)
-				{
-					float distance = GlobalPosition.DistanceTo(node2d.GlobalPosition);
-					if (distance <= radius)
-					{
-						LastScanResults.Add(node2d);
-					}
-				}
-			}
-		}
+			Shape = circle,
+			Transform = new Transform2D(0, GlobalPosition),
+			CollideWithAreas = true,
+			CollideWithBodies = true,
+			Exclude = new Godot.Collections.Array<Rid> { GetRid() }
+		};
 
+		var hits = space.IntersectShape(query, 256);
+
+		foreach (var hit in hits)
+		{
+			Node2D collider = hit["collider"].As<Node2D>();
+
+			if (collider != null && (
+				collider.IsInGroup("asteroids") ||
+				collider.IsInGroup("enemies") ||
+				collider.IsInGroup("planets") ||
+				collider.IsInGroup("drones") ||
+				collider.IsInGroup("player")))
+        	{
+            	LastScanResults.Add(collider);
+        	}
+		}
+		
 		return LastScanResults.Count;
 	}
 
