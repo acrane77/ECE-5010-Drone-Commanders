@@ -33,6 +33,12 @@ inline char getCharSafe(const CValue& val) {
     return '?';
 }
 
+inline DroneCallbacks* getCallbackSafe(int id) {
+    auto it = callbacks.find(id);
+    if (it == callbacks.end()) return nullptr;
+    return &it->second;
+}
+
 inline CPointer getPointerSafe(const CValue& val) {
     if (std::holds_alternative<CPointer>(val)) return std::get<CPointer>(val);
     return CPointer{0};
@@ -95,5 +101,11 @@ public:
 class NativeFireMissileFunction : public Callable {
 public:
     int arity() override { return 2; };
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeGetPowerFunction : public Callable {
+public:
+    int arity() override { return 0; };
     CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
 };

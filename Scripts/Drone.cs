@@ -21,6 +21,18 @@ public partial class Drone : MoveableBody
 	public Node2D CurrentTarget = null;
 	public float MineRange = 100.0f;
 	public int drone_id;
+
+	private float _battery = 100.0f;
+	private const float BATTERY_MAX = 100.0f;
+	private const float MOVE_DRAIN = 0.5f;
+	private const float CANNON_DRAIN = 1.0f;
+	private const float MISSILE_DRAIN = 3.0f;
+	private const float CHARGE_RATE = 10.0f;
+
+	private float _current_draw = 0.0f;
+	private bool _near_station = false;
+	// TODO connect to space station
+	// private Station _current_station = null;
 	
 	[Export]
 	public Inventory inventory_template;
@@ -56,15 +68,18 @@ public partial class Drone : MoveableBody
 	protected override void OnAreaEntered(Area2D area) 
 	{
 		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Add(area);
+		if (area.IsInGroup("station")) _near_station = true;
 	}
 	
 	protected override void OnAreaExited(Area2D area) 
 	{
 		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Remove(area);
+		if (area.IsInGroup("station")) _near_station = false;
 	}
 	
 	protected override void Die() 
-	{
+	{	
+		if (_isScriptLoaded) destroy(drone_id); // This frees the interpreter
 		if (minimap != null) minimap.Delete_Body(this);
 		QueueFree();
 	}
@@ -75,6 +90,23 @@ public partial class Drone : MoveableBody
 
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
+		_current_draw = 0.0f;
+
+		if (move && _hasTarget) _current_draw += MOVE_DRAIN;
+
+		_battery -= _current_draw * Delta;
+		_battery = Mathf.Clamp(_battery, 0.0f, BATTERY_MAX);
+
+		// TODO allow charge() fnc
+		// if (_near_station)
+
+		if (_battery <= 0.0f && _isScriptLoaded)
+		{
+			HostStop();
+			HostPrint($"[Drone {drone_id}] Battery depleted. All systems offline.\n");
+			_isScriptLoaded = false;
+			destroy(drone_id);
+		}
 
 		// Cannon rotation, rotate toward target then fire (auto aim)
 		if (_hasCannonTarget)
@@ -160,25 +192,34 @@ public partial class Drone : MoveableBody
 	public int Scan(float radius)
 	{	
 		LastScanResults.Clear();
-		string[] groups = { "asteroids", "enemies", "planets", "drones", "player" };
-		
-		foreach (string group in groups)
+		var space = GetWorld2D().DirectSpaceState;
+		var circle = new CircleShape2D { Radius = radius };
+		var query = new PhysicsShapeQueryParameters2D
 		{
-			var nodes = GetTree().GetNodesInGroup(group);
-			foreach (Node node in nodes)
+			Shape = circle,
+			Transform = new Transform2D(0, GlobalPosition),
+			CollideWithAreas = true,
+			CollideWithBodies = true,
+			Exclude = new Godot.Collections.Array<Rid> { GetRid() }
+		};
+
+		var hits = space.IntersectShape(query, 256);
+
+		foreach (var hit in hits)
+		{
+			Node2D collider = hit["collider"].As<Node2D>();
+
+			if (collider != null && (
+				collider.IsInGroup("asteroids") ||
+				collider.IsInGroup("enemies") ||
+				collider.IsInGroup("planets") ||
+				collider.IsInGroup("drones") ||
+				collider.IsInGroup("player")))
 			{
-				if (node == this) continue;
-				if (node is Node2D node2d)
-				{
-					float distance = GlobalPosition.DistanceTo(node2d.GlobalPosition);
-					if (distance <= radius)
-					{
-						LastScanResults.Add(node2d);
-					}
-				}
+				LastScanResults.Add(collider);
 			}
 		}
-
+		
 		return LastScanResults.Count;
 	}
 

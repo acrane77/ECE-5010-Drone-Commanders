@@ -33,14 +33,19 @@ class Interpreter : public StatementVisitor {
     // Evaluates an expression and returns its CValue
     CValue evaluate(const Expr& expr);
 
+    // Allocate memory for value
     int allocMemory(CValue value) { return memory.allocate(value); }
 
+    // Write to memory (const safe)
     void writeMemory(int address, CValue value) { memory.write(address, value); }
 
+    // Read from memory
     CValue readMemory(int address) { return memory.read(address); }
 
+    // Sync the drone state with the game
     void syncDroneState(float x, float y, float dx, float dy, int health, float battery, int cargo, int max_cargo);
 
+    // Get source code
     std::string_view getSource() const { return source; }
 
     // Visitor methods for executing statements
@@ -75,12 +80,13 @@ class Interpreter : public StatementVisitor {
     CValue operator()(const Variable& expr);
     CValue operator()(const Literal& expr);
 
-    explicit Interpreter(std::string_view source);
+    explicit Interpreter(std::string_view source, int id);
 
     State currentState = State::NORMAL; // Current interpreter state
     CValue returnValue = 0; // Return value
+    int droneID = -1; // Current drone
     int scanResultsAddress = -1; // For scan() function
-    int cargoResultsAddress = -1;
+    int cargoResultsAddress = -1; // For cargo() function
 
     bool containsfn(const std::string& name);
     bool callfn(const std::string& name, float delta=0.0f);
