@@ -47,13 +47,10 @@ public partial class Drone : MoveableBody
 	private void ExecuteHarvest() {
 		if (!IsInstanceValid(CurrentTarget)) return;
 
-		// 1. Try to get the master script from Metadata
 		Node targetScript = null;
 		if (CurrentTarget.HasMeta("master_script")) {
 			targetScript = CurrentTarget.GetMeta("master_script").As<Node>();
-		} 
-		// 2. Fallback: Check if the target itself has the script
-		else if (CurrentTarget.HasMethod("GetRandomDrop")) {
+		} else if (CurrentTarget.HasMethod("GetRandomDrop")) {
 			targetScript = CurrentTarget;
 		}
 
