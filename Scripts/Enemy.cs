@@ -9,6 +9,7 @@ public partial class Enemy : MoveableBody
 	public SpawnArea spawner;
 	private List<Node2D> inner;
 	private Area2D Enemy_Inner;
+	private Timer Despawn_Timer;
 	
 	public override void _Ready()
 	{
@@ -16,8 +17,9 @@ public partial class Enemy : MoveableBody
 		
 		AddToGroup("enemies");
 		
-		Enemy_Inner = GetNode<Area2D>("Enemy_Inner");
 		inner = new List<Node2D>();
+		Enemy_Inner = GetNode<Area2D>("Enemy_Inner");
+		Despawn_Timer = GetNode<Timer>("Despawn_Timer");
 		
 		Scanner.BodyEntered += OnBodyEntered;
 		Scanner.BodyExited += OnBodyExited;
@@ -66,8 +68,13 @@ public partial class Enemy : MoveableBody
 	protected override void Die()
 	{
 		if (minimap != null) minimap.Delete_Body(this);
-		if (spawner != null) spawner.created -= 1;
+		if (spawner != null) spawner.Destroyed();
 		QueueFree();
+	}
+	
+	private void OnDespawnTimerTimeout()
+	{
+		Die();
 	}
 	
 	public override void _PhysicsProcess(double delta)
@@ -84,6 +91,8 @@ public partial class Enemy : MoveableBody
 		// Handles deceleration based on player detection
 		if (target != null)
 		{
+			if (!Despawn_Timer.IsStopped()) Despawn_Timer.Stop();
+			
 			// Creates normalized direction vector
 			direction = (target.GlobalPosition - GlobalPosition).Normalized();
 			
@@ -99,7 +108,11 @@ public partial class Enemy : MoveableBody
 			if (Attack_Timer.IsStopped()) new_attack = bullet.Instantiate<Bullet>();
 			if (new_attack != null) Attack(new_attack);
 		}
-		else velocity = Idle(velocity, Vector2.Zero, Delta);
+		else 
+		{
+			velocity = Idle(velocity, Vector2.Zero, Delta);
+			if (Despawn_Timer.IsStopped()) Despawn_Timer.Start();
+		}
 		
 		Velocity = MaxVelocity(velocity);
 		MoveAndSlide();

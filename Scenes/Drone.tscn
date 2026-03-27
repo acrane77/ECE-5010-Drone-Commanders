@@ -46,6 +46,7 @@ scale_curve = SubResource("CurveTexture_5ixxa")
 radius = 500.0
 
 [node name="Drone_Body" type="CharacterBody2D"]
+z_index = 2
 position = Vector2(241, 156)
 collision_layer = 4
 collision_mask = 7
@@ -59,7 +60,6 @@ Idle_Texture = ExtResource("2_p6pso")
 max_health = 5
 
 [node name="Sprite" type="Sprite2D" parent="."]
-z_index = 1
 rotation = 1.5707964
 
 [node name="Drone_Collision" type="CollisionShape2D" parent="."]

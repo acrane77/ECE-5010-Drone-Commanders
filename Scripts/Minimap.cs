@@ -31,11 +31,11 @@ public partial class Minimap : Camera2D
 		foreach (Node body in current_drones)
 		{
 			if (body is Drone drone)
-			{
+			{  
 				drone.minimap = Add_Body(drone, true) as Minimap;
 			}
 		}
-		var current_enemies = GetTree().GetNodesInGroup("drones");
+		var current_enemies = GetTree().GetNodesInGroup("enemies");
 		foreach (Node body in current_enemies)
 		{
 			if (body is Enemy enemy)
