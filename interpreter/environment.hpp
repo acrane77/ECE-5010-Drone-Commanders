@@ -42,7 +42,7 @@ class Environment {
         // Retrieve a variable's value (by address)
         int getAddress(Token name);
 
-        // Bypasses const declaration for native values
+        // Force write to value in memory (not const safe)
         void force(std::string_view name, CValue value);
 
         // Returns if the struct is constant or not
@@ -61,6 +61,7 @@ class Environment {
             define("get_cargo_amount", std::make_shared<NativeGetCargoAmountFunction>());
             define("fire_cannon",  std::make_shared<NativeFireCannonFunction>());
             define("fire_missile", std::make_shared<NativeFireMissileFunction>());
+            define("get_power", std::make_shared<NativeGetPowerFunction>());
         }
 
         // Local environment constructor (enclosed by parent `enclosing`)

@@ -4,26 +4,30 @@
 // mine(int id) function
 CValue NativeMineFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
     int targetID = getIntSafe(args[0]);
-    return host_mine_ptr(targetID);
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (cb && cb->mine) return cb->mine(targetID);
+    return 0;
 }
 
 // scan(float radius, int& count) fn
 CValue NativeScanFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
     float radius = getFloatSafe(args[0]);
     CPointer countPtr = getPointerSafe(args[1]);
+    auto* cb = getCallbackSafe(interpreter.droneID);
+
     const char* typeNames[] = { "Unknown", "Asteroid", "Enemy", "Planet", "Drone", "Player" };
 
-    if (!host_scan_count_ptr || !host_scan_fill_ptr) {
+    if (!cb || !cb->scan_count || !cb->scan_fill) {
         interpreter.writeMemory(countPtr.address, 0);
         return CPointer{0};
     }
 
-    int count = host_scan_count_ptr(radius);
+    int count = cb->scan_count(radius);
     std::vector<CValue> results;
 
     if (count > 0) {
         std::vector<FfiScanResults> buffer(count);
-        host_scan_fill_ptr(buffer.data());
+        cb->scan_fill(buffer.data());
 
         for (int i = 0; i < count; i++) {
             auto instance = std::make_shared<CInstance>(nullptr, interpreter.getSource());
@@ -57,6 +61,7 @@ CValue NativePrintfFunction::call(Interpreter& interpreter, const std::vector<CV
     std::string format = getStringSafe(args[0]);
     std::string result = "";
     int argi = 1;
+    auto* cb = getCallbackSafe(interpreter.droneID);
 
     for (size_t i = 0; i < format.length(); i++) {
         if (format[i] == '%') {
@@ -108,7 +113,7 @@ CValue NativePrintfFunction::call(Interpreter& interpreter, const std::vector<CV
         else result += format[i];
     }
 
-    if (host_printf_ptr != nullptr) host_printf_ptr(result.c_str());
+    if (cb && cb->printf) cb->printf(result.c_str());
 
     if (argi < (int)args.size()) throw std::runtime_error("Too many arguments provided for format string in printf()");
 
@@ -116,36 +121,40 @@ CValue NativePrintfFunction::call(Interpreter& interpreter, const std::vector<CV
 }
 
 CValue NativeMoveFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
-    float x = getFloatSafe(args[0]);
-    float y = getFloatSafe(args[1]);
-    if (host_move_ptr) host_move_ptr(x, y);
+    int x = getFloatSafe(args[0]);
+    int y = getFloatSafe(args[1]);
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (cb && cb->move) cb->move(x, y);
     return 0;
 }
 
 CValue NativeStopFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
-    if (host_stop_ptr) host_stop_ptr();
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (cb && cb->stop) cb->stop();
     return 0;
 }
 
 CValue NativeIsMovingFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
-    if (host_is_moving_ptr) return host_is_moving_ptr();
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (cb && cb->is_moving) cb->is_moving();
     return 0;
 }
 
 CValue NativeCargoFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
     CPointer countPtr = getPointerSafe(args[0]);
+    auto* cb = getCallbackSafe(interpreter.droneID);
 
-    if (!host_cargo_count_ptr || !host_cargo_fill_ptr) {
+    if (!cb && !cb->cargo_count && !cb->cargo_fill) {
         interpreter.writeMemory(countPtr.address, 0);
         return CPointer{0};
     }
 
-    int count = host_cargo_count_ptr();
+    int count = cb->cargo_count();
     std::vector<CValue> results;
 
     if (count > 0) {
         std::vector<FfiCargoSlot> buffer(count);
-        host_cargo_fill_ptr(buffer.data());
+        cb->cargo_fill(buffer.data());
 
         for (int i = 0; i < count; i++) {
             auto instance = std::make_shared<CInstance>(nullptr, interpreter.getSource());
@@ -168,19 +177,36 @@ CValue NativeCargoFunction::call(Interpreter& interpreter, const std::vector<CVa
 
 CValue NativeGetCargoAmountFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
     int index = getIntSafe(args[0]);
-    if (host_get_cargo_amount_ptr) return host_get_cargo_amount_ptr(index);
-    return -1;   
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (cb && cb->get_cargo_amount) return cb->get_cargo_amount(index); 
+    return -1;
 }
 
 CValue NativeFireCannonFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
     int targetIndex = getIntSafe(args[0]);
-    if (host_fire_cannon_ptr) return host_fire_cannon_ptr(targetIndex);
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (cb && cb->fire_cannon) return cb->fire_cannon(targetIndex);
     return 0;
 }
 
 CValue NativeFireMissileFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
     float x = getFloatSafe(args[0]);
     float y = getFloatSafe(args[1]);
-    if (host_fire_missile_ptr) return host_fire_missile_ptr(x, y);
+    auto* cb = getCallbackSafe(interpreter.droneID);
+
+    if (cb && cb->fire_missile) return cb->fire_missile(x, y);
     return 0;
+}
+
+CValue NativeGetPowerFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (!cb || !cb->get_power) return 0;
+
+    FfiPowerState state;
+    cb->get_power(&state);
+
+    auto instance = std::make_shared<CInstance>(nullptr, interpreter.getSource());
+    instance->setNative("battery", state.battery);
+    instance->setNative("draw", state.draw);
+    return instance;
 }

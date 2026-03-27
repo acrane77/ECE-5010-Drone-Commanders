@@ -16,6 +16,9 @@ public partial class Terminal : CanvasLayer
 		_output = GetNode<RichTextLabel>("%Output");
 		_input = GetNode<LineEdit>("%Input");
 		_window = GetNode<Control>("%TerminalWindow");
+
+		_input.FocusEntered += OnInputFocusEntered;
+		_input.FocusExited += OnInputFocusExited;
 		
 		_window.Visible = false;
 		var close = _window.GetNodeOrNull<Button>("%CloseButton");
@@ -52,6 +55,16 @@ public partial class Terminal : CanvasLayer
 	private void OnWindowClosed()
 	{
 		_window.Visible = false;
+		_input.ReleaseFocus();
+	}
+
+	private void OnInputFocusEntered()
+	{
+		GlobalEvents.Instance.objects_blocking_player_input += 1;
+	}
+
+	private void OnInputFocusExited()
+	{
 		GlobalEvents.Instance.objects_blocking_player_input -= 1;
 	}
 
@@ -64,12 +77,11 @@ public partial class Terminal : CanvasLayer
 				_window.Visible = true;
 				_input.GrabFocus();
 				_input.Clear();
-				GlobalEvents.Instance.objects_blocking_player_input += 1;
 			}
 			else 
 			{
 				_window.Visible = false;
-				GlobalEvents.Instance.objects_blocking_player_input -= 1;
+				_input.ReleaseFocus();
 				_input.Clear();
 			}
 			GetViewport().SetInputAsHandled();
