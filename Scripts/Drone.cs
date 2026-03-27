@@ -21,6 +21,18 @@ public partial class Drone : MoveableBody
 	public Node2D CurrentTarget = null;
 	public float MineRange = 100.0f;
 	public int drone_id;
+
+	private float _battery = 100.0f;
+	private const float BATTERY_MAX = 100.0f;
+	private const float MOVE_DRAIN = 0.5f;
+	private const float CANNON_DRAIN = 1.0f;
+	private const float MISSILE_DRAIN = 3.0f;
+	private const float CHARGE_RATE = 10.0f;
+
+	private float _current_draw = 0.0f;
+	private bool _near_station = false;
+	// TODO connect to space station
+	// private Station _current_station = null;
 	
 	[Export]
 	public Inventory inventory_template;
@@ -56,11 +68,13 @@ public partial class Drone : MoveableBody
 	protected override void OnAreaEntered(Area2D area) 
 	{
 		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Add(area);
+		if (area.IsInGroup("station")) _near_station = true;
 	}
 	
 	protected override void OnAreaExited(Area2D area) 
 	{
 		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Remove(area);
+		if (area.IsInGroup("station")) _near_station = false;
 	}
 	
 	protected override void Die() 
@@ -76,6 +90,23 @@ public partial class Drone : MoveableBody
 
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
+		_current_draw = 0.0f;
+
+		if (move && _hasTarget) _current_draw += MOVE_DRAIN;
+
+		_battery -= _current_draw * Delta;
+		_battery = Mathf.Clamp(_battery, 0.0f, BATTERY_MAX);
+
+		// TODO allow charge() fnc
+		// if (_near_station)
+
+		if (_battery <= 0.0f && _isScriptLoaded)
+		{
+			HostStop();
+			HostPrint($"[Drone {drone_id}] Battery depleted. All systems offline.\n");
+			_isScriptLoaded = false;
+			destroy(drone_id);
+		}
 
 		// Cannon rotation, rotate toward target then fire (auto aim)
 		if (_hasCannonTarget)
@@ -184,9 +215,9 @@ public partial class Drone : MoveableBody
 				collider.IsInGroup("planets") ||
 				collider.IsInGroup("drones") ||
 				collider.IsInGroup("player")))
-        	{
-            	LastScanResults.Add(collider);
-        	}
+			{
+				LastScanResults.Add(collider);
+			}
 		}
 		
 		return LastScanResults.Count;

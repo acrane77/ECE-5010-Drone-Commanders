@@ -197,3 +197,16 @@ CValue NativeFireMissileFunction::call(Interpreter& interpreter, const std::vect
     if (cb && cb->fire_missile) return cb->fire_missile(x, y);
     return 0;
 }
+
+CValue NativeGetPowerFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (!cb || !cb->get_power) return 0;
+
+    FfiPowerState state;
+    cb->get_power(&state);
+
+    auto instance = std::make_shared<CInstance>(nullptr, interpreter.getSource());
+    instance->setNative("battery", state.battery);
+    instance->setNative("draw", state.draw);
+    return instance;
+}

@@ -20,6 +20,11 @@ struct FfiCargoSlot {
     char name[64];
 };
 
+struct FfiPowerState {
+    float battery;
+    float draw;
+};
+
 // All drone callbacks
 struct DroneCallbacks {
     int (*mine)(int) = nullptr;
@@ -34,9 +39,11 @@ struct DroneCallbacks {
     int (*get_cargo_amount)(int) = nullptr;
     int (*fire_cannon)(int) = nullptr;
     int (*fire_missile)(float, float) = nullptr;
+    void (*get_power)(FfiPowerState*) = nullptr;
 };
 
 extern std::unordered_map<int, DroneCallbacks> callbacks;
 
 // Error reporting before a drone is initialized
 extern void (*host_printf_ptr)(const char*);
+extern int (*host_get_power_ptr)(FfiPowerState*);

@@ -7,6 +7,7 @@
 #include "api.hpp"
 
 void (*host_printf_ptr)(const char*) = nullptr;
+int (*host_get_power_ptr)(FfiPowerState*) = nullptr;
 std::unordered_map<int, DroneCallbacks> callbacks;
 
 struct DroneInstance {
@@ -50,7 +51,8 @@ EXPORT void init_callbacks(
     void (*cargo_fill_cb)(FfiCargoSlot*),
     int (*get_cargo_amount_cb)(int),
     int (*fire_cannon_cb)(int),
-    int (*fire_missile_cb)(float, float))
+    int (*fire_missile_cb)(float, float),
+    void (*get_power_cb)(FfiPowerState*))
 {
     DroneCallbacks cb;
     cb.mine = mine_cb;
@@ -65,6 +67,7 @@ EXPORT void init_callbacks(
     cb.get_cargo_amount = get_cargo_amount_cb;
     cb.fire_cannon = fire_cannon_cb;
     cb.fire_missile = fire_missile_cb;
+    cb.get_power = get_power_cb;
 
     callbacks[id] = cb;
     if (!host_printf_ptr) host_printf_ptr = printf_cb;
@@ -113,6 +116,7 @@ EXPORT bool load(int id, const char* sourceString) {
         std::string droneState = "struct DroneState { float x; float y; float dx; float dy; int health; float battery; int cargo; int max_cargo; }; const DroneState drone = DroneState(0.0, 0.0, 0.0, 0.0, 100, 100.0, 0, 100);\n";
         std::string cargoSlot = "struct CargoSlot { int amount; str name; };";
         std::string scanResult = "struct ScanResult { int id; str type; float distance; float x; float y; };";
+        std::string powerState = "struct PowerState { float battery; float draw; };";
 
         inst.source = cargoSlot + scanResult + droneState + std::string(sourceString);
 
