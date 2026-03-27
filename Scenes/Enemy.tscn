@@ -36,6 +36,7 @@ scale_max = 4.0
 scale_curve = SubResource("CurveTexture_wcvtd")
 
 [node name="Enemy_Body" type="CharacterBody2D"]
+z_index = 2
 collision_layer = 2
 collision_mask = 7
 motion_mode = 1
@@ -87,5 +88,10 @@ script = ExtResource("4_1exfc")
 wait_time = 3.0
 one_shot = true
 
+[node name="Despawn_Timer" type="Timer" parent="."]
+wait_time = 5.0
+one_shot = true
+
 [connection signal="body_entered" from="Enemy_Inner" to="." method="on_inner_body_entered"]
 [connection signal="body_exited" from="Enemy_Inner" to="." method="on_inner_body_exited"]
+[connection signal="timeout" from="Despawn_Timer" to="." method="OnDespawnTimerTimeout"]

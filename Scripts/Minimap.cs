@@ -31,7 +31,7 @@ public partial class Minimap : Camera2D
 		foreach (Node body in current_drones)
 		{
 			if (body is Drone drone)
-			{
+			{  
 				drone.minimap = Add_Body(drone, true) as Minimap;
 			}
 		}

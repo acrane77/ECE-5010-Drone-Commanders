@@ -53,14 +53,9 @@ public partial class Asteroid : Area2D
 		{
 			if (!asteroid.enabled && !asteroid.IsQueuedForDeletion()) 
 			{
-				if (spawner != null) asteroid.spawner.created -= 1;
+				if (asteroid.spawner != null) asteroid.spawner.Destroyed();
 				asteroid.QueueFree();
 			}
 		}
-	}
-
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
 	}
 }

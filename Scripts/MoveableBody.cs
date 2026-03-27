@@ -57,7 +57,7 @@ public partial class MoveableBody : CharacterBody2D
 	
 	protected Vector2 MaxVelocity(Vector2 velocity)
 	{
-		if (velocity.Length() > 200.0f) velocity = velocity.Normalized() * 200.0f;
+		if (velocity.Length() > movement_speed) velocity = velocity.Normalized() * movement_speed;
 		return velocity;
 	}
 	
