@@ -26,11 +26,6 @@ position = Vector2(-11000, 500)
 [node name="Station_Area" parent="." instance=ExtResource("2_or7tv")]
 position = Vector2(-11000, 0)
 
-[node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]
-position = Vector2(-2103, 417)
-turning_speed = 3.142
-movement_speed = 200.0
-
 [node name="Sun" parent="." instance=ExtResource("8_5rrr5")]
 
 [node name="Spawn_Area2" parent="." instance=ExtResource("4_fuudy")]
