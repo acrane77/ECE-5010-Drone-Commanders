@@ -21,10 +21,10 @@ script = ExtResource("2_tj5wv")
 Player_Body = NodePath("../Player_Body")
 
 [node name="Player_Body" parent="." instance=ExtResource("2_8rbpu")]
-position = Vector2(-31500, 0)
+position = Vector2(-2079, 530)
 
 [node name="Drone_Body" parent="." instance=ExtResource("5_ienac")]
-position = Vector2(-1436, 90)
+position = Vector2(-2103, 417)
 turning_speed = 3.142
 movement_speed = 200.0
 

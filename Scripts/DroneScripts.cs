@@ -60,29 +60,37 @@ public partial class Drone
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int FireMissileDelegate(float x, float y);
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void GetPowerDelegate(IntPtr buffer);
+
     // DllImports 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
     public static extern void init_callbacks(
+        int id,
         MineDelegate mine, ScanCountDelegate scanC, ScanFillDelegate scanF, 
         PrintDelegate print, MoveDelegate move, StopDelegate stop, 
         IsMovingDelegate is_moving, CargoCountDelegate cargoC, CargoFillDelegate cargoF,
-        GetCargoAmountDelegate getCargoAmount, FireCannonDelegate fireCannon, FireMissileDelegate fireMissile
+        GetCargoAmountDelegate getCargoAmount, FireCannonDelegate fireCannon, FireMissileDelegate fireMissile,
+        GetPowerDelegate getPower
     );
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    public static extern bool load(string sourceString);
+    public static extern bool load(int id, string sourceString);
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
-    public static extern bool tick(float delta);
+    public static extern bool tick(int id, float delta);
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr getError();
+    public static extern IntPtr getError(int id);
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
-    public static extern void sync_drone_state(float x, float y, float dx, float dy, int health, int battery, int cargo, int max_cargo);
+    public static extern void sync_drone_state(int id, float x, float y, float dx, float dy, int health, int battery, int cargo, int max_cargo);
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
-    public static extern void execute_main();
+    public static extern void execute_main(int id);
+
+    [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void destroy(int id);
 
     // FFI structs 
     [StructLayout(LayoutKind.Sequential)]
@@ -96,10 +104,18 @@ public partial class Drone
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
-    public struct FfiCargoSlot {
+    public struct FfiCargoSlot 
+    {
         public int amount;
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
         public string name;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct FfiPowerState
+    {
+        public float battery;
+        public float draw;
     }
 
     // Delegate fields 
@@ -115,6 +131,7 @@ public partial class Drone
     private GetCargoAmountDelegate _getCargoAmountCallback;
     private FireCannonDelegate  _fireCannonCallback;
     private FireMissileDelegate _fireMissileCallback;
+    private GetPowerDelegate _getPowerCallback;
 
     // Library resolver
     static Drone()
@@ -152,12 +169,15 @@ public partial class Drone
         _getCargoAmountCallback = HostGetCargoAmount;
         _fireCannonCallback  = HostFireCannon;
         _fireMissileCallback = HostFireMissile;
+        _getPowerCallback = HostGetPower;
 
         init_callbacks(
+            drone_id,
             _mineCallback, _scanCountCallback, _scanFillCallback,
             _printCallback, _moveCallback, _stopCallback,
             _isMovingCallback, _cargoCountCallback, _cargoFillCallback,
-            _getCargoAmountCallback, _fireCannonCallback, _fireMissileCallback
+            _getCargoAmountCallback, _fireCannonCallback, _fireMissileCallback,
+            _getPowerCallback
         );
     }
 
@@ -167,17 +187,18 @@ public partial class Drone
         if (!_isScriptLoaded) return;
 
         sync_drone_state(
+            drone_id,
             GlobalPosition.X, GlobalPosition.Y,
             Velocity.X, Velocity.Y,
             health,
-            100, // battery placeholder
+            (int)_battery,
             0, // cargo placeholder
             100 // max_cargo placeholder
         );
 
-        bool success = tick(delta);
+        bool success = tick(drone_id, delta);
         if (!success) {
-            string error = Marshal.PtrToStringAnsi(getError());
+            string error = Marshal.PtrToStringAnsi(getError(drone_id));
             GD.PrintErr($"[{Name}] C++ Runtime Error: {error}");
             _isScriptLoaded = false;
         }
@@ -188,16 +209,16 @@ public partial class Drone
     {
         if (!IsSelected) return;
 
-        bool success = load(code);
+        bool success = load(drone_id, code);
 
         if (!success) {
-            string error = Marshal.PtrToStringAnsi(getError());
+            string error = Marshal.PtrToStringAnsi(getError(drone_id));
             GD.PrintErr($"[{Name}] C++ Load Error: {error}");
             _isScriptLoaded = false;
         } else {
             // Sync drone state before executing main so drone properties dont default before move() is called.
-            sync_drone_state(GlobalPosition.X, GlobalPosition.Y, Velocity.X, Velocity.Y, health, 100, 0, 100);
-            execute_main();
+            sync_drone_state(drone_id, GlobalPosition.X, GlobalPosition.Y, Velocity.X, Velocity.Y, health, (int)_battery, 0, 100);
+            execute_main(drone_id);
 
             _isScriptLoaded = true;
         }
@@ -213,6 +234,8 @@ public partial class Drone
             CurrentTarget = null;
             move = false;
             Velocity = Vector2.Zero;
+
+            destroy(drone_id); // This frees the interpreter, does not destroy drone obj.
             HostPrint($"\nC:\\DroneOS\\System32> [{Name}] Script Terminated by User \n");
         }
     }
@@ -322,7 +345,13 @@ public partial class Drone
     }
 
     private int HostFireCannon(int targetIndex)
-    {
+    {   
+        if (_battery < CANNON_DRAIN)
+        {
+            HostPrint($"[Drone {drone_id}] fire_cannon: insufficient battery\n");
+            return 0;
+        }
+
         if (_hasCannonTarget || _hasMissileTarget) return 0; // already rotating
         if (!Attack_Timer.IsStopped()) return 0;
 
@@ -331,6 +360,7 @@ public partial class Drone
             return 0;
         }
 
+        _battery -= CANNON_DRAIN;
         _cannonTarget = targetIndex;
         _hasCannonTarget = true;
         return 1;
@@ -338,6 +368,12 @@ public partial class Drone
 
     private int HostFireMissile(float x, float y)
     {
+        if (_battery < MISSILE_DRAIN)
+        {
+            HostPrint($"[Drone {drone_id}] fire_missile: insufficient battery.\n");
+            return 0;
+        }
+
         if (_hasMissileTarget || _hasCannonTarget) return 0; // already rotating
         if (!Attack_Timer.IsStopped()) return 0;
 
@@ -346,9 +382,16 @@ public partial class Drone
             return 0;
         }
 
+        _battery -= MISSILE_DRAIN;
         _missileTarget = new Vector2(x, y);
         _hasMissileTarget = true;
         return 1;
     }
-}
 
+    public unsafe void HostGetPower(IntPtr buffer_ptr)
+    {
+        FfiPowerState* buffer = (FfiPowerState*)buffer_ptr;
+        buffer->battery = _battery;
+        buffer->draw = _current_draw;
+    }
+}
