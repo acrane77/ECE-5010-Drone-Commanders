@@ -19,8 +19,8 @@ possible_drops = Array[Object]([ExtResource("2_umgws"), ExtResource("3_f8uwt"), 
 script = ExtResource("2_aogve")
 
 [node name="Planet_Sprite" type="Sprite2D" parent="Planet_Area"]
-texture = ExtResource("6_f8uwt")
 z_index = 1
+texture = ExtResource("6_f8uwt")
 
 [node name="Planet_Collision" type="CollisionShape2D" parent="Planet_Area"]
 shape = SubResource("CircleShape2D_f8uwt")

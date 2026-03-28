@@ -5,6 +5,7 @@ public partial class Asteroid : Area2D
 {
 	public SpawnArea spawner;
 	public bool enabled;
+	private Godot.Collections.Array<InventoryItem> possible_drops;
 	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -12,6 +13,12 @@ public partial class Asteroid : Area2D
 		AddToGroup("asteroids");
 		
 		enabled = false;
+		
+		possible_drops = 
+			new Godot.Collections.Array<InventoryItem> {
+				GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Lithium.tres"),
+				GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Titanium.tres"),
+			};
 		this.BodyEntered += OnBodyEntered;
 		this.BodyExited += OnBodyExited;
 		this.AreaEntered += OnAreaEntered;
@@ -27,8 +34,10 @@ public partial class Asteroid : Area2D
 	{
 		if (enabled)
 		{
-			if (body is Player player) player.asteroid = this;
-			else if (body is Drone drone) drone.asteroid = this;
+			if (body is Player player) {
+				player.asteroid = this;
+				player.mine_target = this;
+			} else if (body is Drone drone) drone.asteroid = this;
 		}
 	}
 	
@@ -38,7 +47,10 @@ public partial class Asteroid : Area2D
 		{
 			if (body is Player player) 
 			{
-				if (player.asteroid == this) player.asteroid = null;
+				if (player.asteroid == this){
+					player.asteroid = null;
+					player.mine_target = null;
+				}
 			} 
 			else if (body is Drone drone) 
 			{
@@ -58,4 +70,11 @@ public partial class Asteroid : Area2D
 			}
 		}
 	}
+	
+	public InventoryItem GetRandomDrop() {
+		int index = (int)(GD.Randi() % possible_drops.Count);
+		InventoryItem inv_item = (InventoryItem)possible_drops[index].Duplicate(true);
+		return inv_item;
+	}
+	
 }
