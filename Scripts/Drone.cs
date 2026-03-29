@@ -39,7 +39,7 @@ public partial class Drone : MoveableBody
 	public Inventory inventory;
 
 	private float _mine_timer = 0.0f;
-	private float _mine_speed = 2.0f;
+	public float time_to_mine = 5.0f;
 	private MiningProgressBar _mining_progress_bar;
 	
 	[Export] 
@@ -61,7 +61,6 @@ public partial class Drone : MoveableBody
 			if (item != null) {
 				sendItemToInventory(item);
 				HostPrint($"[{Name}] SUCCESS: Mined {item.name}!\n");
-				OpenDroneInventory(); 
 			}
 		}
 	}
@@ -119,9 +118,9 @@ public partial class Drone : MoveableBody
 			_mining_progress_bar.Visible = true;
 			if (GlobalPosition.DistanceTo(CurrentTarget.GlobalPosition) <= MineRange) {
 				_mine_timer += (float)delta;
-				_mining_progress_bar.setValue((_mine_timer/_mine_speed) * 100.0f);
+				_mining_progress_bar.setValue((_mine_timer/time_to_mine) * 100.0f);
 				
-				if (_mine_timer >= _mine_speed) {
+				if (_mine_timer >= time_to_mine) {
 					_mine_timer = 0.0f;
 					ExecuteHarvest();
 				}
