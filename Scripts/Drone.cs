@@ -60,7 +60,6 @@ public partial class Drone : MoveableBody
 			InventoryItem item = (InventoryItem)targetScript.Call("GetRandomDrop");
 			if (item != null) {
 				sendItemToInventory(item);
-				HostPrint($"[{Name}] SUCCESS: Mined {item.name}!\n");
 			}
 		}
 	}
@@ -277,7 +276,6 @@ public partial class Drone : MoveableBody
 		if (index >= 0 && index < LastScanResults.Count)
 		{
 			Node2D target = LastScanResults[index];
-			GD.Print($"[{Name}] MINE: Accepted command to mine {target.Name}!");
 			
 			CurrentState = DroneState.Mining;
 			CurrentTarget = target;
@@ -285,7 +283,6 @@ public partial class Drone : MoveableBody
 		}
 		else
 		{
-			GD.PrintErr($"[{Name}] MINE: Invalid target index {index}.");
 			return 0;
 		}
 	}
@@ -320,9 +317,7 @@ public partial class Drone : MoveableBody
 	public void OpenDroneInventory() {
 		InventoryUI drone_inv_ui = GetTree().Root.FindChild("DroneInventoryUI", true, false) as InventoryUI;
 
-		if (drone_inv_ui == null) 
-		{
-			GD.PrintErr($"[{Name}] Could not find DroneInventoryUI node.");
+		if (drone_inv_ui == null) {
 			return;
 		}
 		drone_inv_ui.setInventory(this.inventory);
@@ -331,9 +326,7 @@ public partial class Drone : MoveableBody
 		Label drone_inv_label = drone_inv_ui.GetNode<Label>("CenterContainer/VBoxContainer/Label");
 		CanvasLayer drone_hud_layer = GetTree().Root.FindChild("DroneHUDCanvasLayer", true, false) as CanvasLayer;
 
-		if (drone_hud_layer == null)
-		{
-			GD.PrintErr($"[{Name}] Could not find DroneHUDCanvasLayer node");
+		if (drone_hud_layer == null) {
 			return;
 		}
 
