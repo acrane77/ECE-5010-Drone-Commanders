@@ -40,6 +40,7 @@ public partial class Drone : MoveableBody
 
 	private float _mine_timer = 0.0f;
 	private float _mine_speed = 2.0f;
+	private MiningProgressBar _mining_progress_bar;
 	
 	[Export] 
 	public PackedScene rocket { get; set; }
@@ -84,6 +85,8 @@ public partial class Drone : MoveableBody
 		if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
 
 		InputPickable = true;
+		
+		_mining_progress_bar = GetNode<MiningProgressBar>("MiningProgressBar");
 
 		// Sync drone state and start player's script.
 		InitScripts();
@@ -113,21 +116,24 @@ public partial class Drone : MoveableBody
 
 		if (CurrentState == DroneState.Mining && CurrentTarget != null) 
 		{
+			_mining_progress_bar.Visible = true;
 			if (GlobalPosition.DistanceTo(CurrentTarget.GlobalPosition) <= MineRange) {
 				_mine_timer += (float)delta;
+				_mining_progress_bar.setValue((_mine_timer/_mine_speed) * 100.0f);
 				
-				if (Engine.GetFramesDrawn() % 30 == 0) {
-					HostPrint($"Drone {drone_id} Mining {CurrentTarget.Name}... {(_mine_timer / _mine_speed) * 100:0}%\n");
-				}
 				if (_mine_timer >= _mine_speed) {
 					_mine_timer = 0.0f;
 					ExecuteHarvest();
 				}
-			} 
-			else {
-				CurrentState = DroneState.Idle;
-				CurrentTarget = null;
+			} else {
+				_mine_timer = 0.0f;
+				_mining_progress_bar.setValue(0.0f);
+				_mining_progress_bar.Visible = false;
 			}
+		} else {
+			_mine_timer = 0.0f;
+			_mining_progress_bar.setValue(0.0f);
+			_mining_progress_bar.Visible = false;
 		}
 
 		Vector2 velocity = Velocity;
@@ -274,7 +280,6 @@ public partial class Drone : MoveableBody
 			Node2D target = LastScanResults[index];
 			GD.Print($"[{Name}] MINE: Accepted command to mine {target.Name}!");
 			
-			// TODO implement mining here
 			CurrentState = DroneState.Mining;
 			CurrentTarget = target;
 			return 1;

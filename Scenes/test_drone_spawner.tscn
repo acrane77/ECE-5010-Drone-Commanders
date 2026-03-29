@@ -32,4 +32,6 @@ position = Vector2(-1, -1)
 [node name="Planet_Orbit" parent="." instance=ExtResource("9_rd8oo")]
 position = Vector2(225, 11)
 orbit_speed = 0.0
+orbit_radius = -500.0
+size = 175.0
 sprite = ExtResource("10_vx00q")

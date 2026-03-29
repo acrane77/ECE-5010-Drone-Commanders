@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://tyeeoj5ckhmp"]
+[gd_scene load_steps=17 format=3 uid="uid://tyeeoj5ckhmp"]
 
 [ext_resource type="Script" uid="uid://bb22wu4pjg1cf" path="res://Scripts/Drone.cs" id="1_3gpqj"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_53wo0"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://bt8nnna1wx8td" path="res://Sprites/Drone-Ship-Booster.png" id="3_fcdqm"]
 [ext_resource type="Texture2D" uid="uid://bxgr12q5vrgfy" path="res://Sprites/Explosion_Particle.png" id="5_8nn5r"]
 [ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="6_rdhek"]
+[ext_resource type="PackedScene" uid="uid://c7h0uuixkjt6b" path="res://Scenes/mining_progress_bar.tscn" id="7_rdhek"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_53wo0"]
 radius = 18.0
@@ -58,6 +59,9 @@ bullet = ExtResource("2_53wo0")
 Booster_Texture = ExtResource("3_fcdqm")
 Idle_Texture = ExtResource("2_p6pso")
 max_health = 5
+
+[node name="MiningProgressBar" parent="." instance=ExtResource("7_rdhek")]
+visible = false
 
 [node name="Sprite" type="Sprite2D" parent="."]
 rotation = 1.5707964
