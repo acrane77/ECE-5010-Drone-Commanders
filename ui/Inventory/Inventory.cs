@@ -21,22 +21,25 @@ public partial class Inventory : Resource
 		}
 	}
 	
-	public void insert(InventoryItem inv_item) {
-		
-		foreach (var slot in slots) {
-			if (slot != null && slot.item == inv_item && slot.amount < MAX_STACK_SIZE) {
-				slot.amount++;
-				EmitSignal(SignalName.Update);
-				return;
+	public void insert(InventoryItem inv_item) 
+	{
+		if (inv_item == null) return;
+		if (slots == null) {
+			slots = new ItemInSlot[INVENTORY_SIZE];
+		}
+
+		for (int i = 0; i < slots.Length; i++) {
+			if (slots[i]?.item != null) {
+				if (slots[i].item.name == inv_item.name) {
+					slots[i].amount++;
+					EmitSignal(SignalName.Update);
+					return;
+				}
 			}
 		}
-		
+
 		for (int i = 0; i < slots.Length; i++) {
-			// Make null slots empty ItemInSlot instead
-			if (slots[i] == null) {
-				slots[i] = new ItemInSlot();
-			}
-			
+			if (slots[i] == null) slots[i] = new ItemInSlot();
 			if (slots[i].item == null) {
 				slots[i].item = inv_item;
 				slots[i].amount = 1;

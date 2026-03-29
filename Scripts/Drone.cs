@@ -38,8 +38,31 @@ public partial class Drone : MoveableBody
 	public Inventory inventory_template;
 	public Inventory inventory;
 
+	private float _mine_timer = 0.0f;
+	public float time_to_mine = 5.0f;
+	private MiningProgressBar _mining_progress_bar;
+	
 	[Export] 
 	public PackedScene rocket { get; set; }
+	
+	private void ExecuteHarvest() {
+		if (!IsInstanceValid(CurrentTarget)) return;
+
+		Node targetScript = null;
+		if (CurrentTarget.HasMeta("master_script")) {
+			targetScript = CurrentTarget.GetMeta("master_script").As<Node>();
+		} else if (CurrentTarget.HasMethod("GetRandomDrop")) {
+			targetScript = CurrentTarget;
+		}
+
+		if (targetScript != null && targetScript.HasMethod("GetRandomDrop")) {
+			
+			InventoryItem item = (InventoryItem)targetScript.Call("GetRandomDrop");
+			if (item != null) {
+				sendItemToInventory(item);
+			}
+		}
+	}
 	
 	public override void _Ready()
 	{
@@ -60,6 +83,8 @@ public partial class Drone : MoveableBody
 		if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
 
 		InputPickable = true;
+		
+		_mining_progress_bar = GetNode<MiningProgressBar>("MiningProgressBar");
 
 		// Sync drone state and start player's script.
 		InitScripts();
@@ -84,9 +109,30 @@ public partial class Drone : MoveableBody
 		QueueFree();
 	}
 
-	public override void _PhysicsProcess(double delta)
-	{
+	public override void _PhysicsProcess(double delta) {
 		TickScripts((float)delta);
+
+		if (CurrentState == DroneState.Mining && CurrentTarget != null) 
+		{
+			_mining_progress_bar.Visible = true;
+			if (GlobalPosition.DistanceTo(CurrentTarget.GlobalPosition) <= MineRange) {
+				_mine_timer += (float)delta;
+				_mining_progress_bar.setValue((_mine_timer/time_to_mine) * 100.0f);
+				
+				if (_mine_timer >= time_to_mine) {
+					_mine_timer = 0.0f;
+					ExecuteHarvest();
+				}
+			} else {
+				_mine_timer = 0.0f;
+				_mining_progress_bar.setValue(0.0f);
+				_mining_progress_bar.Visible = false;
+			}
+		} else {
+			_mine_timer = 0.0f;
+			_mining_progress_bar.setValue(0.0f);
+			_mining_progress_bar.Visible = false;
+		}
 
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
@@ -223,21 +269,20 @@ public partial class Drone : MoveableBody
 		return LastScanResults.Count;
 	}
 
+	
+
 	public int MineTarget(int index)
 	{
 		if (index >= 0 && index < LastScanResults.Count)
 		{
 			Node2D target = LastScanResults[index];
-			GD.Print($"[{Name}] MINE: Accepted command to mine {target.Name}!");
 			
-			// TODO implement mining here
 			CurrentState = DroneState.Mining;
 			CurrentTarget = target;
 			return 1;
 		}
 		else
 		{
-			GD.PrintErr($"[{Name}] MINE: Invalid target index {index}.");
 			return 0;
 		}
 	}
@@ -269,13 +314,10 @@ public partial class Drone : MoveableBody
 		inventory.insert(inv_item);
 	}
 	
-	public void OpenDroneInventory()
-	{	
+	public void OpenDroneInventory() {
 		InventoryUI drone_inv_ui = GetTree().Root.FindChild("DroneInventoryUI", true, false) as InventoryUI;
 
-		if (drone_inv_ui == null) 
-		{
-			GD.PrintErr($"[{Name}] Could not find DroneInventoryUI node.");
+		if (drone_inv_ui == null) {
 			return;
 		}
 		drone_inv_ui.setInventory(this.inventory);
@@ -284,12 +326,13 @@ public partial class Drone : MoveableBody
 		Label drone_inv_label = drone_inv_ui.GetNode<Label>("CenterContainer/VBoxContainer/Label");
 		CanvasLayer drone_hud_layer = GetTree().Root.FindChild("DroneHUDCanvasLayer", true, false) as CanvasLayer;
 
-		if (drone_hud_layer == null)
-		{
-			GD.PrintErr($"[{Name}] Could not find DroneHUDCanvasLayer node");
+		if (drone_hud_layer == null) {
 			return;
 		}
 
 		Label drone_options_label = drone_hud_layer.GetNode<Label>("DroneHUD/DroneOptionsContainer/DroneOptionsElements/Label");
+		drone_inv_label.Text = $"Drone {drone_id} Cargo Hold";
+		drone_options_label.Text = $"Drone {drone_id} Options";
+
 	}
 }

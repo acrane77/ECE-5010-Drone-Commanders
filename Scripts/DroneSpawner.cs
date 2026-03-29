@@ -26,14 +26,16 @@ public partial class DroneSpawner : Node2D
 			_available_ids.Push(i);
 		}
 	}
-
+	
 	public void makeNewDrone() {
 		var new_drone = drone_scene.Instantiate<Drone>();
 		
 		new_drone.drone_id = _available_ids.Pop();
 		new_drone.inventory_template = inventory_template;
 		new_drone.GlobalPosition = _spawn_point.GlobalPosition;
-		
+		new_drone.movement_speed = 200;
+		new_drone.turning_speed = Mathf.Pi;
+				
 		// TODO: Implement logic for drone death
 		
 		GetTree().Root.AddChild(new_drone);

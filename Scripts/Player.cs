@@ -7,6 +7,15 @@ public partial class Player : MoveableBody
 	
 	public Asteroid asteroid;
 	public Planet planet;
+	
+	public Area2D mine_target;
+	private float _mine_timer = 0.0f;
+	public float time_to_mine = 5.0f;
+	private float _mine_range = 100.0f;
+	private bool _is_mining = false;
+	
+	private MiningProgressBar _mining_progress_bar;
+	
 	[Export]
 	public Inventory inventory;
 	
@@ -14,6 +23,25 @@ public partial class Player : MoveableBody
 	private Vector2 spawnpoint;
 	private Timer Rocket_Timer;
 	public bool _is_input_available = true;
+	
+
+	
+	private void ExecuteHarvest() {
+		if (!IsInstanceValid(mine_target)) return;
+		
+		InventoryItem item = null;
+		
+		if (mine_target is Planet) {
+			PlanetOrbits planet_orbit = (PlanetOrbits)mine_target.GetParent();
+			item = planet_orbit.GetRandomDrop();
+		} else if (mine_target is Asteroid) {
+			item = ((Asteroid)mine_target).GetRandomDrop();
+		}
+		
+		if (IsInstanceValid(item)) {
+			sendItemToInventory(item);
+		}
+	}
 	
 	public override void _Ready()
 	{
@@ -28,6 +56,8 @@ public partial class Player : MoveableBody
 		spawnpoint = GlobalPosition;
 		
 		GlobalHand.Instance.player_inventory = inventory;
+		
+		_mining_progress_bar = GetNode<MiningProgressBar>("MiningProgressBar");
 	}
 	
 	protected override void OnAreaEntered(Area2D area) 
@@ -57,29 +87,44 @@ public partial class Player : MoveableBody
 		inventory.insert(inv_item);
 	}
 	
-	// DELETE THIS FUNCTION!
 	public override void _UnhandledInput(InputEvent @event) {
 		if (@event.IsEcho()) {
-			// Key is counted twice, return.
+			// Key is counted on release
 			return;
 		}
 		
-		if (@event.IsActionPressed("test_add_iron")) {
-			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Iron.tres");
-			sendItemToInventory(test_item);
-		} else if (@event.IsActionPressed("test_add_water")) {
-			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Liquids/Water.tres");
-			sendItemToInventory(test_item);
-		} else if (@event.IsActionPressed("test_add_hydrogen")) {
-			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Gases/Hydrogen.tres");
-			sendItemToInventory(test_item);
+		if (@event.IsActionPressed("mine") && IsInstanceValid(mine_target)) {
+			_mining_progress_bar.Visible = true;
+			_is_mining = true;
+		} else if (@event.IsActionReleased("mine") && IsInstanceValid(mine_target)) {
+			_mining_progress_bar.Visible = false;
+			_is_mining = false;
+			_mine_timer = 0.0f;
 		}
 	}
 	
 	public override void _PhysicsProcess(double delta)
 	{
 		base._PhysicsProcess(delta);
-
+		if (_is_mining && mine_target != null) {
+			if (GlobalPosition.DistanceTo(mine_target.GlobalPosition) <= _mine_range) {
+				_mine_timer += (float)delta;
+				_mining_progress_bar.setValue((_mine_timer/time_to_mine) * 100.0f);
+				
+				if (_mine_timer >= time_to_mine) {
+					_mine_timer = 0.0f;
+					ExecuteHarvest();
+				}
+			}
+			else {
+				_is_mining = false;
+				_mine_timer = 0.0f;
+			}
+		} else if (mine_target == null) {
+			_mining_progress_bar.Visible = false;
+			_is_mining = false;
+			_mine_timer = 0.0f;
+		}
 		// Is input available
 		_is_input_available = (GetViewport().GuiGetFocusOwner() == null)
 			&& GlobalEvents.Instance.objects_blocking_player_input == 0;
