@@ -13,7 +13,8 @@ public partial class Player : MoveableBody
 	public float time_to_mine = 5.0f;
 	private float _mine_range = 100.0f;
 	private bool _is_mining = false;
-
+	
+	private MiningProgressBar _mining_progress_bar;
 	
 	[Export]
 	public Inventory inventory;
@@ -55,6 +56,8 @@ public partial class Player : MoveableBody
 		spawnpoint = GlobalPosition;
 		
 		GlobalHand.Instance.player_inventory = inventory;
+		
+		_mining_progress_bar = GetNode<MiningProgressBar>("MiningProgressBar");
 	}
 	
 	protected override void OnAreaEntered(Area2D area) 
@@ -87,25 +90,26 @@ public partial class Player : MoveableBody
 	public override void _UnhandledInput(InputEvent @event) {
 		if (@event.IsEcho()) {
 			// Key is counted on release
-			if (@event.IsActionPressed("mine")) {
-				_is_mining = false;
-				_mine_timer = 0.0f;
-			}
 			return;
 		}
 		
-		if (@event.IsActionPressed("mine")) {
+		if (@event.IsActionPressed("mine") && IsInstanceValid(mine_target)) {
+			_mining_progress_bar.Visible = true;
 			_is_mining = true;
+		} else if (@event.IsActionReleased("mine") && IsInstanceValid(mine_target)) {
+			_mining_progress_bar.Visible = false;
+			_is_mining = false;
+			_mine_timer = 0.0f;
 		}
 	}
 	
 	public override void _PhysicsProcess(double delta)
 	{
 		base._PhysicsProcess(delta);
-		if (_is_mining && mine_target != null){
+		if (_is_mining && mine_target != null) {
 			if (GlobalPosition.DistanceTo(mine_target.GlobalPosition) <= _mine_range) {
 				_mine_timer += (float)delta;
-				// TODO PROGRESS BAR HERE
+				_mining_progress_bar.setValue((_mine_timer/time_to_mine) * 100.0f);
 				
 				if (_mine_timer >= time_to_mine) {
 					_mine_timer = 0.0f;
@@ -116,6 +120,10 @@ public partial class Player : MoveableBody
 				_is_mining = false;
 				_mine_timer = 0.0f;
 			}
+		} else if (mine_target == null) {
+			_mining_progress_bar.Visible = false;
+			_is_mining = false;
+			_mine_timer = 0.0f;
 		}
 		// Is input available
 		_is_input_available = (GetViewport().GuiGetFocusOwner() == null)
