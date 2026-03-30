@@ -14,7 +14,6 @@ public partial class Drone : MoveableBody
 	public Asteroid asteroid;
 	public Planet planet;
 	public Minimap minimap;
-	private bool move = false;
 
 	public bool IsSelected = false;
 	public DroneState CurrentState = DroneState.Idle;
@@ -22,15 +21,17 @@ public partial class Drone : MoveableBody
 	public float MineRange = 100.0f;
 	public int drone_id;
 
+	private bool move = false;
 	private float _battery = 100.0f;
 	private const float BATTERY_MAX = 100.0f;
-	private const float MOVE_DRAIN = 0.5f;
-	private const float CANNON_DRAIN = 1.0f;
-	private const float MISSILE_DRAIN = 3.0f;
-	private const float CHARGE_RATE = 10.0f;
+	private const float MOVE_DRAIN = 0.25f;
+	private const float CANNON_DRAIN = 0.5f;
+	private const float MISSILE_DRAIN = 2.0f;
+	private const float CHARGE_RATE = 5.0f;
 
 	private float _current_draw = 0.0f;
 	private bool _near_station = false;
+	private Node2D _follow_target = null;
 	// TODO connect to space station
 	// private Station _current_station = null;
 	
@@ -39,7 +40,7 @@ public partial class Drone : MoveableBody
 	public Inventory inventory;
 
 	private float _mine_timer = 0.0f;
-	public float time_to_mine = 5.0f;
+	public float time_to_mine = 10.0f;
 	private MiningProgressBar _mining_progress_bar;
 	
 	[Export] 
@@ -201,6 +202,19 @@ public partial class Drone : MoveableBody
 			}
 		}
 
+		if (_follow_target != null && IsInstanceValid(_follow_target))
+		{
+			_moveTarget = _follow_target.GlobalPosition;
+			_hasTarget = true;
+			move = true;
+		}
+
+		else if (_follow_target != null)
+		{
+			_follow_target = null;
+			move = false;
+		}
+
 		// Movement
 		if (move && _hasTarget)
 		{
@@ -257,6 +271,7 @@ public partial class Drone : MoveableBody
 
 			if (collider != null && (
 				collider.IsInGroup("asteroids") ||
+				collider.IsInGroup("station") ||
 				collider.IsInGroup("enemies") ||
 				collider.IsInGroup("planets") ||
 				collider.IsInGroup("drones") ||
@@ -268,8 +283,6 @@ public partial class Drone : MoveableBody
 		
 		return LastScanResults.Count;
 	}
-
-	
 
 	public int MineTarget(int index)
 	{
