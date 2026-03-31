@@ -7,6 +7,9 @@ public partial class CanvasLayer1 : CanvasLayer
 	private Control _pause_menu;
 	private Control _player_inventory_ui;
 	private Control _drone_inventory_ui;
+	private Control _space_station_inventory_ui;
+	private Vector2 _inventory_centered_position;
+	private const int _space_station_and_player_inv_spacing = 400;
 	
 	// Scripts
 	private MainHud _main_hud_script;
@@ -44,6 +47,21 @@ public partial class CanvasLayer1 : CanvasLayer
 			(Inventory)(((InventoryUI)_drone_inventory_ui).getInventory());
 	}
 	
+	private void _openSpaceStationInventory() {
+		_SetInventoryUIVisibility(_space_station_inventory_ui, true);
+		_SetInventoryUIVisibility(_player_inventory_ui, true);
+		GlobalHand.Instance.second_active_inventory =
+			(Inventory)(((InventoryUI)_space_station_inventory_ui).getInventory());
+		_space_station_inventory_ui.Position += 
+			new Vector2(_space_station_and_player_inv_spacing, 0);
+		_player_inventory_ui.Position -=
+			new Vector2(_space_station_and_player_inv_spacing, 0);
+	}
+	
+	private void _closeSpaceStationInventory() {
+		
+	}
+	
 	private void _OnPauseButtonPressed() {
 		_SetPauseMenuVisibility(true);
 	}
@@ -59,7 +77,9 @@ public partial class CanvasLayer1 : CanvasLayer
 	{
 		_pause_menu = GetNode<Control>("PauseMenuOverlay");
 		_player_inventory_ui = GetNode<Control>("PlayerInventoryUI");
+		_inventory_centered_position = _player_inventory_ui.Position;
 		_drone_inventory_ui = GetNode<Control>("DroneInventoryUI");
+		_space_station_inventory_ui = GetNode<Control>("SpaceStationInventoryUI");
 		
 		// Get MainHUD script and route signals
 		_main_hud_script = GetNode<MainHud>("MainHUD");
@@ -84,6 +104,13 @@ public partial class CanvasLayer1 : CanvasLayer
 			_SetInventoryUIVisibility(_player_inventory_ui,
 			 !_GetInventoryUIVisibility(_player_inventory_ui));
 			_SetInventoryUIVisibility(_drone_inventory_ui, false);
+		} else if (@event.IsActionPressed("ss_open")) {
+			if (!_GetInventoryVisibility(_space_station_inventory_ui)) {
+				_openSpaceStationInventory();
+			} else {
+				
+			}
+			
 		}
 		
 	}
