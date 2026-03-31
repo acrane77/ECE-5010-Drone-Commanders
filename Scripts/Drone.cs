@@ -22,6 +22,7 @@ public partial class Drone : MoveableBody
 	public int drone_id;
 
 	private bool move = false;
+	private bool _low_power = false;
 	private float _battery = 100.0f;
 	private const float BATTERY_MAX = 100.0f;
 	private const float MOVE_DRAIN = 0.25f;
@@ -32,8 +33,7 @@ public partial class Drone : MoveableBody
 	private float _current_draw = 0.0f;
 	private bool _near_station = false;
 	private Node2D _follow_target = null;
-	// TODO connect to space station
-	// private Station _current_station = null;
+	private SpaceStation _current_station = null;
 	
 	[Export]
 	public Inventory inventory_template;
@@ -94,13 +94,21 @@ public partial class Drone : MoveableBody
 	protected override void OnAreaEntered(Area2D area) 
 	{
 		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Add(area);
-		if (area.IsInGroup("station")) _near_station = true;
+		if (area.IsInGroup("station")) 
+		{
+			_near_station = true;
+			_current_station = area as SpaceStation;
+		}
 	}
 	
 	protected override void OnAreaExited(Area2D area) 
 	{
 		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Remove(area);
-		if (area.IsInGroup("station")) _near_station = false;
+		if (area.IsInGroup("station"))
+		{
+			_near_station = false;
+			_current_station = null;
+		}
 	}
 	
 	protected override void Die() 
@@ -144,15 +152,24 @@ public partial class Drone : MoveableBody
 		_battery -= _current_draw * Delta;
 		_battery = Mathf.Clamp(_battery, 0.0f, BATTERY_MAX);
 
-		// TODO allow charge() fnc
-		// if (_near_station)
-
-		if (_battery <= 0.0f && _isScriptLoaded)
+		if (_near_station)
 		{
-			HostStop();
-			HostPrint($"[Drone {drone_id}] Battery depleted. All systems offline.\n");
-			_isScriptLoaded = false;
-			destroy(drone_id);
+			_battery = Mathf.Min(_battery + CHARGE_RATE * Delta, BATTERY_MAX);
+			if (_low_power && _battery > 1.0f)
+			{
+				_low_power = false;
+			}
+		}
+
+		if (_battery < 1.0f && !_low_power)
+		{
+			_low_power = true;
+			HostPrint($"[Drone {drone_id}] Low power mode activated.\n");
+		}
+		else if (_battery > 1.0f && _low_power)
+		{
+			_low_power = false;
+			HostPrint($"[Drone {drone_id}] Power restored.\n");
 		}
 
 		// Cannon rotation, rotate toward target then fire (auto aim)
@@ -216,6 +233,7 @@ public partial class Drone : MoveableBody
 		}
 
 		// Movement
+		_current_draw = 0.0f;
 		if (move && _hasTarget)
 		{
 			Vector2 distance_to_target = _moveTarget - GlobalPosition;
@@ -236,7 +254,8 @@ public partial class Drone : MoveableBody
 				if (!_hasCannonTarget && !_hasMissileTarget)
 					Rotation = Mathf.RotateToward(Rotation, direction.Angle(), turning_speed * Delta);
 
-				velocity = Booster(velocity, movement_speed * direction, Delta);
+				float speed = _low_power ? movement_speed * 0.25f : movement_speed;
+				velocity = Booster(velocity, speed * direction, Delta);
 			}
 		}
 		else
@@ -251,6 +270,10 @@ public partial class Drone : MoveableBody
 
 	public int Scan(float radius)
 	{	
+		float scan_draw = 0.001f * radius;
+		_battery -= scan_draw;
+		CalculatePowerDraw(scan_draw);
+
 		LastScanResults.Clear();
 		var space = GetWorld2D().DirectSpaceState;
 		var circle = new CircleShape2D { Radius = radius };
@@ -286,6 +309,9 @@ public partial class Drone : MoveableBody
 
 	public int MineTarget(int index)
 	{
+		_battery -= 2.0f;
+		CalculatePowerDraw(2.0f);
+		
 		if (index >= 0 && index < LastScanResults.Count)
 		{
 			Node2D target = LastScanResults[index];
@@ -347,5 +373,10 @@ public partial class Drone : MoveableBody
 		drone_inv_label.Text = $"Drone {drone_id} Cargo Hold";
 		drone_options_label.Text = $"Drone {drone_id} Options";
 
+	}
+
+	public void CalculatePowerDraw(float amt)
+	{
+		_current_draw += amt;
 	}
 }

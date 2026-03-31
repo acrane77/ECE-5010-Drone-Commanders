@@ -54,7 +54,8 @@ EXPORT void init_callbacks(
     int (*fire_missile_cb)(float, float),
     void (*get_power_cb)(FfiPowerState*),
     void (*follow_cb)(int),
-    int (*is_following_cb)())
+    int (*is_following_cb)(),
+    int (*drop_cargo_cb)(int, int))
 {
     DroneCallbacks cb;
     cb.mine = mine_cb;
@@ -72,6 +73,7 @@ EXPORT void init_callbacks(
     cb.get_power = get_power_cb;
     cb.follow = follow_cb;
     cb.is_following = is_following_cb;
+    cb.drop_cargo = drop_cargo_cb;
 
     callbacks[id] = cb;
     if (!host_printf_ptr) host_printf_ptr = printf_cb;

@@ -182,6 +182,14 @@ CValue NativeGetCargoAmountFunction::call(Interpreter& interpreter, const std::v
     return -1;
 }
 
+CValue NativeDropCargoFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    int index = getIntSafe(args[0]);
+    int amount = getIntSafe(args[1]);
+    if (cb && cb->drop_cargo) return cb->drop_cargo(index, amount);
+    return 0;
+}
+
 CValue NativeFireCannonFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
     int targetIndex = getIntSafe(args[0]);
     auto* cb = getCallbackSafe(interpreter.droneID);
