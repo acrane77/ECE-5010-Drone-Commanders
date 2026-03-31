@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 public partial class Drone
 {
@@ -63,6 +64,12 @@ public partial class Drone
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void GetPowerDelegate(IntPtr buffer);
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void FollowDelegate(int index);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int IsFollowingDelegate();
+
     // DllImports 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
     public static extern void init_callbacks(
@@ -71,7 +78,7 @@ public partial class Drone
         PrintDelegate print, MoveDelegate move, StopDelegate stop, 
         IsMovingDelegate is_moving, CargoCountDelegate cargoC, CargoFillDelegate cargoF,
         GetCargoAmountDelegate getCargoAmount, FireCannonDelegate fireCannon, FireMissileDelegate fireMissile,
-        GetPowerDelegate getPower
+        GetPowerDelegate getPower, FollowDelegate follow, IsFollowingDelegate is_following
     );
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
@@ -132,6 +139,8 @@ public partial class Drone
     private FireCannonDelegate  _fireCannonCallback;
     private FireMissileDelegate _fireMissileCallback;
     private GetPowerDelegate _getPowerCallback;
+    private FollowDelegate _followCallback;
+    private IsFollowingDelegate _isFollowingCallback;
 
     // Library resolver
     static Drone()
@@ -170,6 +179,8 @@ public partial class Drone
         _fireCannonCallback  = HostFireCannon;
         _fireMissileCallback = HostFireMissile;
         _getPowerCallback = HostGetPower;
+        _followCallback = HostFollow;
+        _isFollowingCallback = HostIsFollowing;
 
         init_callbacks(
             drone_id,
@@ -177,7 +188,7 @@ public partial class Drone
             _printCallback, _moveCallback, _stopCallback,
             _isMovingCallback, _cargoCountCallback, _cargoFillCallback,
             _getCargoAmountCallback, _fireCannonCallback, _fireMissileCallback,
-            _getPowerCallback
+            _getPowerCallback, _followCallback, _isFollowingCallback
         );
     }
 
@@ -250,8 +261,11 @@ public partial class Drone
 
     private void HostStop()
     {
+        _follow_target = null;
         _hasTarget = false;
         move = false;
+        _hasCannonTarget = false;
+        _hasMissileTarget = false;
         Velocity = Vector2.Zero;
     }
 
@@ -282,6 +296,7 @@ public partial class Drone
             else if (node.IsInGroup("planets")) buffer[i].type = 3;
             else if (node.IsInGroup("drones")) buffer[i].type = 4;
             else if (node.IsInGroup("player")) buffer[i].type = 5;
+            else if (node.IsInGroup("station")) buffer[i].type = 6;
             else buffer[i].type = 0;
         }
     }
@@ -393,5 +408,19 @@ public partial class Drone
         FfiPowerState* buffer = (FfiPowerState*)buffer_ptr;
         buffer->battery = _battery;
         buffer->draw = _current_draw;
+    }
+
+    public void HostFollow(int index)
+    {
+        if (index >= 0 && index < LastScanResults.Count)
+        {
+            Node2D target = LastScanResults[index];
+            _follow_target = target;
+        }
+    }
+
+    public int HostIsFollowing()
+    {
+        return _follow_target != null ? 1 : 0;
     }
 }

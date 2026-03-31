@@ -109,3 +109,15 @@ public:
     int arity() override { return 0; };
     CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
 };
+
+class NativeFollowFunction : public Callable {
+public:
+    int arity() override { return 1; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeIsFollowingFunction : public Callable {
+public:
+    int arity() override { return 0; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};

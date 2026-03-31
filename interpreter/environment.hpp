@@ -62,6 +62,8 @@ class Environment {
             define("fire_cannon",  std::make_shared<NativeFireCannonFunction>());
             define("fire_missile", std::make_shared<NativeFireMissileFunction>());
             define("get_power", std::make_shared<NativeGetPowerFunction>());
+            define("follow", std::make_shared<NativeFollowFunction>());
+            define("is_following", std::make_shared<NativeIsFollowingFunction>());
         }
 
         // Local environment constructor (enclosed by parent `enclosing`)

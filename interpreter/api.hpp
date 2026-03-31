@@ -40,6 +40,8 @@ struct DroneCallbacks {
     int (*fire_cannon)(int) = nullptr;
     int (*fire_missile)(float, float) = nullptr;
     void (*get_power)(FfiPowerState*) = nullptr;
+    void (*follow)(int) = nullptr;
+    int (*is_following)() = nullptr;
 };
 
 extern std::unordered_map<int, DroneCallbacks> callbacks;
