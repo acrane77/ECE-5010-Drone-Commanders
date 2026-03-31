@@ -33,8 +33,7 @@ public partial class Drone : MoveableBody
 	private float _current_draw = 0.0f;
 	private bool _near_station = false;
 	private Node2D _follow_target = null;
-	// TODO connect to space station
-	// private Station _current_station = null;
+	private SpaceStation _current_station = null;
 	
 	[Export]
 	public Inventory inventory_template;
@@ -95,13 +94,21 @@ public partial class Drone : MoveableBody
 	protected override void OnAreaEntered(Area2D area) 
 	{
 		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Add(area);
-		if (area.IsInGroup("station")) _near_station = true;
+		if (area.IsInGroup("station")) 
+		{
+			_near_station = true;
+			_current_station = area as SpaceStation;
+		}
 	}
 	
 	protected override void OnAreaExited(Area2D area) 
 	{
 		if (area.IsInGroup("planet") || area.IsInGroup("asteroid")) scanned.Remove(area);
-		if (area.IsInGroup("station")) _near_station = false;
+		if (area.IsInGroup("station"))
+		{
+			_near_station = false;
+			_current_station = null;
+		}
 	}
 	
 	protected override void Die() 
@@ -145,8 +152,14 @@ public partial class Drone : MoveableBody
 		_battery -= _current_draw * Delta;
 		_battery = Mathf.Clamp(_battery, 0.0f, BATTERY_MAX);
 
-		// TODO allow charge() fnc
-		// if (_near_station)
+		if (_near_station)
+		{
+			_battery = Mathf.Min(_battery + CHARGE_RATE * Delta, BATTERY_MAX);
+			if (_low_power && _battery > 1.0f)
+			{
+				_low_power = false;
+			}
+		}
 
 		if (_battery < 1.0f && !_low_power)
 		{
@@ -220,6 +233,7 @@ public partial class Drone : MoveableBody
 		}
 
 		// Movement
+		_current_draw = 0.0f;
 		if (move && _hasTarget)
 		{
 			Vector2 distance_to_target = _moveTarget - GlobalPosition;
@@ -256,7 +270,9 @@ public partial class Drone : MoveableBody
 
 	public int Scan(float radius)
 	{	
-		_battery -= 0.001f*radius;
+		float scan_draw = 0.001f * radius;
+		_battery -= scan_draw;
+		CalculatePowerDraw(scan_draw);
 
 		LastScanResults.Clear();
 		var space = GetWorld2D().DirectSpaceState;
@@ -294,6 +310,8 @@ public partial class Drone : MoveableBody
 	public int MineTarget(int index)
 	{
 		_battery -= 2.0f;
+		CalculatePowerDraw(2.0f);
+		
 		if (index >= 0 && index < LastScanResults.Count)
 		{
 			Node2D target = LastScanResults[index];
@@ -355,5 +373,10 @@ public partial class Drone : MoveableBody
 		drone_inv_label.Text = $"Drone {drone_id} Cargo Hold";
 		drone_options_label.Text = $"Drone {drone_id} Options";
 
+	}
+
+	public void CalculatePowerDraw(float amt)
+	{
+		_current_draw += amt;
 	}
 }

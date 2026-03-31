@@ -42,6 +42,7 @@ struct DroneCallbacks {
     void (*get_power)(FfiPowerState*) = nullptr;
     void (*follow)(int) = nullptr;
     int (*is_following)() = nullptr;
+    int (*drop_cargo)(int, int) = nullptr;
 };
 
 extern std::unordered_map<int, DroneCallbacks> callbacks;

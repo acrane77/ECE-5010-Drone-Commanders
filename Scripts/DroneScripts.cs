@@ -70,6 +70,9 @@ public partial class Drone
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int IsFollowingDelegate();
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int DropCargoDelegate(int index, int amount);
+
     // DllImports 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
     public static extern void init_callbacks(
@@ -78,7 +81,8 @@ public partial class Drone
         PrintDelegate print, MoveDelegate move, StopDelegate stop, 
         IsMovingDelegate is_moving, CargoCountDelegate cargoC, CargoFillDelegate cargoF,
         GetCargoAmountDelegate getCargoAmount, FireCannonDelegate fireCannon, FireMissileDelegate fireMissile,
-        GetPowerDelegate getPower, FollowDelegate follow, IsFollowingDelegate is_following
+        GetPowerDelegate getPower, FollowDelegate follow, IsFollowingDelegate is_following,
+        DropCargoDelegate dropCargo
     );
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
@@ -141,6 +145,7 @@ public partial class Drone
     private GetPowerDelegate _getPowerCallback;
     private FollowDelegate _followCallback;
     private IsFollowingDelegate _isFollowingCallback;
+    private DropCargoDelegate _dropCargoCallback;
 
     // Library resolver
     static Drone()
@@ -181,6 +186,7 @@ public partial class Drone
         _getPowerCallback = HostGetPower;
         _followCallback = HostFollow;
         _isFollowingCallback = HostIsFollowing;
+        _dropCargoCallback = HostDropCargo;
 
         init_callbacks(
             drone_id,
@@ -188,7 +194,8 @@ public partial class Drone
             _printCallback, _moveCallback, _stopCallback,
             _isMovingCallback, _cargoCountCallback, _cargoFillCallback,
             _getCargoAmountCallback, _fireCannonCallback, _fireMissileCallback,
-            _getPowerCallback, _followCallback, _isFollowingCallback
+            _getPowerCallback, _followCallback, _isFollowingCallback,
+            _dropCargoCallback
         );
     }
 
@@ -405,6 +412,7 @@ public partial class Drone
         }
 
         _battery -= CANNON_DRAIN;
+        CalculatePowerDraw(CANNON_DRAIN);
         _cannonTarget = targetIndex;
         _hasCannonTarget = true;
         return 1;
@@ -432,6 +440,7 @@ public partial class Drone
         }
 
         _battery -= MISSILE_DRAIN;
+        CalculatePowerDraw(MISSILE_DRAIN);
         _missileTarget = new Vector2(x, y);
         _hasMissileTarget = true;
         return 1;
@@ -461,5 +470,40 @@ public partial class Drone
     public int HostIsFollowing()
     {
         return _follow_target != null ? 1 : 0;
+    }
+
+    public int HostDropCargo(int index, int amount)
+    {
+        if (inventory == null) return 0;
+
+        if (_current_station == null || _current_station.station_inventory == null)
+        {
+            HostPrint("drop_cargo: no station in range.\n");
+            HostPrint($"{_current_station}");
+            return 0;
+        }
+
+        int i = 0;
+        foreach (var slot in inventory.slots)
+        {
+            if (slot == null || slot.item == null) continue;
+
+            if (i == index)
+            {
+                int dropped = Math.Min(amount, slot.amount);
+                InventoryItem item = slot.item;
+
+                slot.amount -= dropped;
+                if (slot.amount <= 0) slot.item = null;
+                inventory.EmitSignal(Inventory.SignalName.Update);
+
+                for (int j = 0; j < dropped; j++) _current_station.station_inventory.insert(item);
+
+                return dropped;
+            }
+            i++;
+        }
+        HostPrint($"drop_cargo: invalid index {index}\n.");
+        return 0;
     }
 }
