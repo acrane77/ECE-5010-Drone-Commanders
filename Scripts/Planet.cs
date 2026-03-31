@@ -26,6 +26,7 @@ public partial class Planet : Area2D
 	{
 		if (body is Player player) 
 		{
+			GD.Print("Player Exited\n");
 			if (player.planet == this) {
 				player.planet = null;
 			}
