@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://b26xnjfo64sa0"]
+[gd_scene load_steps=6 format=3 uid="uid://b26xnjfo64sa0"]
 
 [ext_resource type="Texture2D" uid="uid://3gtubjvaw6ot" path="res://icon.svg" id="1_5lk4m"]
 [ext_resource type="Script" uid="uid://cbsvpkx7pq0ai" path="res://Scripts/SpaceStation.cs" id="1_54w0q"]
 [ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="2_1rimp"]
+[ext_resource type="PackedScene" uid="uid://dpli7woupvt1d" path="res://Scenes/space_station_ui.tscn" id="4_whvc4"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_8u1h8"]
 radius = 200.0
@@ -21,3 +22,14 @@ shape = SubResource("CircleShape2D_8u1h8")
 
 [node name="Station_Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("1_5lk4m")
+
+[node name="SpaceStationUI" parent="Station_Sprite" instance=ExtResource("4_whvc4")]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+offset_left = -64.0
+offset_top = -64.0
+offset_right = -64.0
+offset_bottom = -64.0
+grow_vertical = 0
