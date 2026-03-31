@@ -22,6 +22,7 @@ public partial class Drone : MoveableBody
 	public int drone_id;
 
 	private bool move = false;
+	private bool _low_power = false;
 	private float _battery = 100.0f;
 	private const float BATTERY_MAX = 100.0f;
 	private const float MOVE_DRAIN = 0.25f;
@@ -147,12 +148,15 @@ public partial class Drone : MoveableBody
 		// TODO allow charge() fnc
 		// if (_near_station)
 
-		if (_battery <= 0.0f && _isScriptLoaded)
+		if (_battery < 1.0f && !_low_power)
 		{
-			HostStop();
-			HostPrint($"[Drone {drone_id}] Battery depleted. All systems offline.\n");
-			_isScriptLoaded = false;
-			destroy(drone_id);
+			_low_power = true;
+			HostPrint($"[Drone {drone_id}] Low power mode activated.\n");
+		}
+		else if (_battery > 1.0f && _low_power)
+		{
+			_low_power = false;
+			HostPrint($"[Drone {drone_id}] Power restored.\n");
 		}
 
 		// Cannon rotation, rotate toward target then fire (auto aim)
@@ -236,7 +240,8 @@ public partial class Drone : MoveableBody
 				if (!_hasCannonTarget && !_hasMissileTarget)
 					Rotation = Mathf.RotateToward(Rotation, direction.Angle(), turning_speed * Delta);
 
-				velocity = Booster(velocity, movement_speed * direction, Delta);
+				float speed = _low_power ? movement_speed * 0.25f : movement_speed;
+				velocity = Booster(velocity, speed * direction, Delta);
 			}
 		}
 		else
@@ -251,6 +256,8 @@ public partial class Drone : MoveableBody
 
 	public int Scan(float radius)
 	{	
+		_battery -= 0.001f*radius;
+
 		LastScanResults.Clear();
 		var space = GetWorld2D().DirectSpaceState;
 		var circle = new CircleShape2D { Radius = radius };
@@ -286,6 +293,7 @@ public partial class Drone : MoveableBody
 
 	public int MineTarget(int index)
 	{
+		_battery -= 2.0f;
 		if (index >= 0 && index < LastScanResults.Count)
 		{
 			Node2D target = LastScanResults[index];

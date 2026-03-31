@@ -244,6 +244,7 @@ public partial class Drone
             CurrentState = DroneState.Idle;
             CurrentTarget = null;
             move = false;
+            _follow_target = null;
             Velocity = Vector2.Zero;
 
             destroy(drone_id); // This frees the interpreter, does not destroy drone obj.
@@ -276,6 +277,11 @@ public partial class Drone
 
     public int HostScanCount(float radius) 
     {
+        if (_low_power)
+        {
+            HostPrint("scan: unavailable in low power mode.\n");
+            return 0;
+        }
         return Scan(radius);
     }
 
@@ -303,6 +309,11 @@ public partial class Drone
 
     private int HostMine(int targetId) 
     {
+        if (_low_power)
+        {
+            HostPrint("mine: unavailable in low power mode.\n");
+            return 0;
+        }
         return MineTarget(targetId);
     }
 
@@ -313,6 +324,12 @@ public partial class Drone
 
     private int HostCargoCount() 
     {
+        if (_low_power)
+        {
+            HostPrint("cargo: unavailable in low power mode.\n");
+            return 0;
+        }
+
         if (inventory == null) return 0;
         int count = 0;
         
@@ -347,6 +364,12 @@ public partial class Drone
 
     private int HostGetCargoAmount(int index)
     {
+        if (_low_power)
+        {
+            HostPrint("get_cargo: unavailable in low power mode.\n");
+            return 0;
+        }
+
         if (inventory == null) return -1;
         int i = 0;
         
@@ -361,6 +384,12 @@ public partial class Drone
 
     private int HostFireCannon(int targetIndex)
     {   
+        if (_low_power)
+        {
+            HostPrint("fire_cannon: unavailable in low power mode.\n");
+            return 0;
+        }
+
         if (_battery < CANNON_DRAIN)
         {
             HostPrint($"[Drone {drone_id}] fire_cannon: insufficient battery\n");
@@ -383,6 +412,11 @@ public partial class Drone
 
     private int HostFireMissile(float x, float y)
     {
+        if (_low_power)
+        {
+            HostPrint("fire_missile: unavailable in low power mode.\n");
+            return 0;
+        }
         if (_battery < MISSILE_DRAIN)
         {
             HostPrint($"[Drone {drone_id}] fire_missile: insufficient battery.\n");
@@ -412,6 +446,11 @@ public partial class Drone
 
     public void HostFollow(int index)
     {
+        if (_low_power)
+        {
+            HostPrint("follow: unavailable in low power mode.\n");
+            return;
+        }
         if (index >= 0 && index < LastScanResults.Count)
         {
             Node2D target = LastScanResults[index];
