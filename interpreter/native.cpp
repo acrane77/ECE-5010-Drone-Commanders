@@ -15,7 +15,7 @@ CValue NativeScanFunction::call(Interpreter& interpreter, const std::vector<CVal
     CPointer countPtr = getPointerSafe(args[1]);
     auto* cb = getCallbackSafe(interpreter.droneID);
 
-    const char* typeNames[] = { "Unknown", "Asteroid", "Enemy", "Planet", "Drone", "Player" };
+    const char* typeNames[] = { "Unknown", "Asteroid", "Enemy", "Planet", "Drone", "Player", "Station" };
 
     if (!cb || !cb->scan_count || !cb->scan_fill) {
         interpreter.writeMemory(countPtr.address, 0);
@@ -32,7 +32,7 @@ CValue NativeScanFunction::call(Interpreter& interpreter, const std::vector<CVal
         for (int i = 0; i < count; i++) {
             auto instance = std::make_shared<CInstance>(nullptr, interpreter.getSource());
             int typeidx = buffer[i].type;
-            std::string typeName = (typeidx >= 0 && typeidx < 6) ? typeNames[typeidx] : "Unknown";
+            std::string typeName = (typeidx >= 0 && typeidx < 7) ? typeNames[typeidx] : "Unknown";
 
             instance->setNative("id", (int)buffer[i].id);
             instance->setNative("type", typeName);
@@ -136,7 +136,7 @@ CValue NativeStopFunction::call(Interpreter& interpreter, const std::vector<CVal
 
 CValue NativeIsMovingFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
     auto* cb = getCallbackSafe(interpreter.droneID);
-    if (cb && cb->is_moving) cb->is_moving();
+    if (cb && cb->is_moving) return cb->is_moving();
     return 0;
 }
 
@@ -209,4 +209,18 @@ CValue NativeGetPowerFunction::call(Interpreter& interpreter, const std::vector<
     instance->setNative("battery", state.battery);
     instance->setNative("draw", state.draw);
     return instance;
+}
+
+CValue NativeFollowFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    int index = getIntSafe(args[0]);
+
+    if (cb && cb->follow) cb->follow(index);
+    return 0;
+}
+
+CValue NativeIsFollowingFunction::call(Interpreter& interpreter, const std::vector<CValue>& args) {
+    auto* cb = getCallbackSafe(interpreter.droneID);
+    if (cb && cb->is_following) return cb->is_following();
+    return 0;
 }
