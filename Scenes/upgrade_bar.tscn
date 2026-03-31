@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://bcq3bu2vncqmu"]
+
+[node name="UpgradeBar" type="PanelContainer"]
+offset_right = 40.0
+offset_bottom = 40.0
