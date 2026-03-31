@@ -5,6 +5,7 @@ public partial class Asteroid : Area2D
 {
 	public SpawnArea spawner;
 	public bool enabled;
+	public Sprite2D Asteroid_Sprite;
 	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -12,6 +13,8 @@ public partial class Asteroid : Area2D
 		AddToGroup("asteroids");
 		
 		enabled = false;
+		Asteroid_Sprite = GetNode<Sprite2D>("Asteroid_Sprite");
+		
 		this.BodyEntered += OnBodyEntered;
 		this.BodyExited += OnBodyExited;
 		this.AreaEntered += OnAreaEntered;
