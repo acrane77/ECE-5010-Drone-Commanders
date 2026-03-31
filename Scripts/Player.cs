@@ -101,6 +101,10 @@ public partial class Player : MoveableBody
 			_is_mining = false;
 			_mine_timer = 0.0f;
 		}
+		if (@event.IsActionPressed("test_add_iron")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Iron.tres");
+			sendItemToInventory(test_item);
+		}
 	}
 	
 	public override void _PhysicsProcess(double delta)

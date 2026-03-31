@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=24 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
 [ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://f7vgl4ss6nkj" path="res://Scenes/DroneInventory.tscn" id="6_li43i"]
 [ext_resource type="PackedScene" uid="uid://b0mxixf0jr5w7" path="res://Scenes/PlayerInventory.tscn" id="6_pfnlp"]
 [ext_resource type="Texture2D" uid="uid://d0ew8c5rwfq2m" path="res://ui/HUD Icons/icons8-close-window-20.png" id="7_3q2by"]
+[ext_resource type="PackedScene" uid="uid://xmfwgnay0qrv" path="res://Scenes/SpaceStationInventory.tscn" id="7_a33y5"]
 [ext_resource type="Script" uid="uid://b60pq8rnf4fev" path="res://ui/Terminal.cs" id="7_tvtyy"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
@@ -100,9 +101,23 @@ offset_right = 59.0
 offset_bottom = 59.0
 texture = ExtResource("2_jd13s")
 
+[node name="ColorRect" type="ColorRect" parent="UI"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.50980395)
+
 [node name="PlayerInventoryUI" parent="UI" instance=ExtResource("6_pfnlp")]
+visible = false
 
 [node name="DroneInventoryUI" parent="UI" instance=ExtResource("6_li43i")]
+
+[node name="SpaceStationInventoryUI" parent="UI" instance=ExtResource("7_a33y5")]
+visible = false
+inventory_path = "res://ui/Inventory/SpaceStationInventory.tres"
 
 [node name="PauseMenuOverlay" type="Control" parent="UI"]
 visible = false
