@@ -22,7 +22,7 @@ public partial class InventoryUI : Control
 		VisibilityChanged += _OnVisibilityChanged;
 		
 		// Get all child nodes of GridContainer and put them in the array
-		_slots = GetNode<GridContainer>("CenterContainer/VBoxContainer/NinePatchRect/GridContainer")
+		_slots = GetNode<GridContainer>("%GridContainer")
 			.GetChildren()
 			.Cast<InventorySlot>()
 			.ToArray();

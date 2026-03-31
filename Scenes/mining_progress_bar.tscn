@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3 uid="uid://c7h0uuixkjt6b"]
+
+[ext_resource type="Script" uid="uid://dqcoiqm7fka23" path="res://Scripts/MiningProgressBar.cs" id="1_5aasj"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_0mphn"]
+font_size = 6
+outline_size = 3
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="Theme" id="Theme_0mphn"]
+default_font_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0mphn"]
+bg_color = Color(0.12591082, 0.12591085, 0.12591076, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_158d2"]
+
+[node name="MiningProgressBar" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_5aasj")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -25.0
+offset_top = -40.0
+offset_right = 25.0
+offset_bottom = -22.0
+grow_horizontal = 2
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "Mining..."
+label_settings = SubResource("LabelSettings_0mphn")
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme = SubResource("Theme_0mphn")
+theme_override_styles/background = SubResource("StyleBoxFlat_0mphn")
+theme_override_styles/fill = SubResource("StyleBoxFlat_158d2")

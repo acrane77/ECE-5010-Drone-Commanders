@@ -81,14 +81,20 @@ public:
 };
 
 class NativeCargoFunction : public Callable {
-    public:
+public:
     int arity() override { return 1; }
     CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
 };
 
 class NativeGetCargoAmountFunction : public Callable {
-    public:
+public:
     int arity() override { return 1; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeDropCargoFunction : public Callable {
+public:
+    int arity() override { return 2; }
     CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
 };
 
@@ -107,5 +113,17 @@ public:
 class NativeGetPowerFunction : public Callable {
 public:
     int arity() override { return 0; };
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeFollowFunction : public Callable {
+public:
+    int arity() override { return 1; }
+    CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
+};
+
+class NativeIsFollowingFunction : public Callable {
+public:
+    int arity() override { return 0; }
     CValue call(Interpreter& interpreter, const std::vector<CValue>& args) override;
 };

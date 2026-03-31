@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://bocrykdfjr1gn"]
+[gd_scene load_steps=17 format=3 uid="uid://bocrykdfjr1gn"]
 
 [ext_resource type="Script" uid="uid://c6icaboyvf02n" path="res://Scripts/Player.cs" id="1_ojmxn"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_gntrk"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dn0os2dcaf2oa" path="res://Sprites/Player-Ship-Booster.svg" id="4_52ee3"]
 [ext_resource type="Texture2D" uid="uid://c2go3xt8a3e8p" path="res://Sprites/Player-Ship.svg" id="5_bhhdu"]
 [ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="5_nn08x"]
+[ext_resource type="PackedScene" uid="uid://c7h0uuixkjt6b" path="res://Scenes/mining_progress_bar.tscn" id="9_megsn"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_52ee3"]
 radius = 18.0
@@ -58,6 +59,9 @@ Idle_Texture = ExtResource("5_bhhdu")
 max_health = 5
 turning_speed = 3.142
 movement_speed = 200.0
+
+[node name="MiningProgressBar" parent="." instance=ExtResource("9_megsn")]
+visible = false
 
 [node name="Player_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_52ee3")

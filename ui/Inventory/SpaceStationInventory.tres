@@ -1,0 +1,585 @@
+[gd_resource type="Resource" script_class="Inventory" load_steps=147 format=3 uid="uid://dd16xj2eklyh6"]
+
+[ext_resource type="Script" uid="uid://dmsase7kdokgg" path="res://ui/Inventory/Inventory.cs" id="1_03mnq"]
+[ext_resource type="Script" uid="uid://calbxksu150dn" path="res://ui/Inventory/ItemInSlot.cs" id="2_hb248"]
+
+[sub_resource type="Resource" id="Resource_0cr0v"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_pt7f7"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_iwbae"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_4yge6"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_411e8"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_gx88g"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_n4l5a"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_h00lv"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_piqbm"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_03mnq"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_hb248"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_m0faw"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_tu0ba"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_8yo5h"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_d0yuy"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_axm3y"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_o4pht"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_duhyi"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_ekurh"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_ydp5k"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_yuyli"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_loqhb"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_jgpq6"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_4e6nj"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_0l7ab"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_uanc5"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_jgnns"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_q5fuj"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_vgdy0"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_n67a8"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_401dd"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_xl85s"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_u3w3c"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_da84h"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_odjht"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_n8bwn"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_kmswt"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_y2j68"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_npkxu"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_x1p4m"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_m4v1m"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_svaxf"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_lliar"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_y5srt"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_3cvkr"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_bymkc"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_sechq"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_faihl"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_bvmgx"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_141th"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_kgqrm"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_h45yl"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_gea45"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_1s0xj"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_pv144"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_271ts"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_4p88h"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_igsfj"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_ec5db"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_87nrw"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_y4o6p"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_co0fc"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_5sudi"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_ckg1h"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_75rps"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_sjdb5"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_h4wgk"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_dyth6"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_la1e2"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_lb15w"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_ephuq"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_uh8h3"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_slo7i"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_rtn5f"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_g3xl4"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_lshjb"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_01oho"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_6emg5"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_rfyfx"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_osaht"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_g04b3"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_yytfc"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_41nf1"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_trqip"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_pelx8"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_8it5j"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_7cd8a"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_wc5a6"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_i8obo"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_0ekyb"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_wuhc8"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_cg12v"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_7aed0"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_c11l2"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_flng1"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_y2j7p"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_ptxgj"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_uh8sq"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_1qr8m"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_jp1db"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_x7o6w"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_rtfsn"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_qpjtb"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_32xtg"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_u6vky"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_tqxy2"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_fmp52"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_3n6wx"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_s6ivb"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_u1eeq"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_f4q42"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_qggj1"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_6j368"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_h5bi1"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_pl7lf"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_uemp0"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_6belw"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_o46y6"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_nd0wc"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_o1fn6"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_j4bea"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_aw4xi"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_81oeq"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_7y0lw"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_gvrvp"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_kv5gv"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_gdd8k"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_jgiia"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_p0abu"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_pt3vq"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_76v45"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_2iqt7"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_cwkrc"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_y3x66"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_y8682"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_grkrv"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_r7i4r"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_ly5dy"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_0vb2n"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_xk2if"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_i1ap6"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_744s2"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_8entw"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[sub_resource type="Resource" id="Resource_cloko"]
+script = ExtResource("2_hb248")
+metadata/_custom_type_script = "uid://calbxksu150dn"
+
+[resource]
+script = ExtResource("1_03mnq")
+slots = Array[Object]([SubResource("Resource_0cr0v"), SubResource("Resource_pt7f7"), SubResource("Resource_iwbae"), SubResource("Resource_4yge6"), SubResource("Resource_411e8"), SubResource("Resource_gx88g"), SubResource("Resource_n4l5a"), SubResource("Resource_h00lv"), SubResource("Resource_piqbm"), SubResource("Resource_03mnq"), SubResource("Resource_hb248"), SubResource("Resource_m0faw"), SubResource("Resource_tu0ba"), SubResource("Resource_8yo5h"), SubResource("Resource_d0yuy"), SubResource("Resource_axm3y"), SubResource("Resource_o4pht"), SubResource("Resource_duhyi"), SubResource("Resource_ekurh"), SubResource("Resource_ydp5k"), SubResource("Resource_yuyli"), SubResource("Resource_loqhb"), SubResource("Resource_jgpq6"), SubResource("Resource_4e6nj"), SubResource("Resource_0l7ab"), SubResource("Resource_uanc5"), SubResource("Resource_jgnns"), SubResource("Resource_q5fuj"), SubResource("Resource_vgdy0"), SubResource("Resource_n67a8"), SubResource("Resource_401dd"), SubResource("Resource_xl85s"), SubResource("Resource_u3w3c"), SubResource("Resource_da84h"), SubResource("Resource_odjht"), SubResource("Resource_n8bwn"), SubResource("Resource_kmswt"), SubResource("Resource_y2j68"), SubResource("Resource_npkxu"), SubResource("Resource_x1p4m"), SubResource("Resource_m4v1m"), SubResource("Resource_svaxf"), SubResource("Resource_lliar"), SubResource("Resource_y5srt"), SubResource("Resource_3cvkr"), SubResource("Resource_bymkc"), SubResource("Resource_sechq"), SubResource("Resource_faihl"), SubResource("Resource_bvmgx"), SubResource("Resource_141th"), SubResource("Resource_kgqrm"), SubResource("Resource_h45yl"), SubResource("Resource_gea45"), SubResource("Resource_1s0xj"), SubResource("Resource_pv144"), SubResource("Resource_271ts"), SubResource("Resource_4p88h"), SubResource("Resource_igsfj"), SubResource("Resource_ec5db"), SubResource("Resource_87nrw"), SubResource("Resource_y4o6p"), SubResource("Resource_co0fc"), SubResource("Resource_5sudi"), SubResource("Resource_ckg1h"), SubResource("Resource_75rps"), SubResource("Resource_sjdb5"), SubResource("Resource_h4wgk"), SubResource("Resource_dyth6"), SubResource("Resource_la1e2"), SubResource("Resource_lb15w"), SubResource("Resource_ephuq"), SubResource("Resource_uh8h3"), SubResource("Resource_slo7i"), SubResource("Resource_rtn5f"), SubResource("Resource_g3xl4"), SubResource("Resource_lshjb"), SubResource("Resource_01oho"), SubResource("Resource_6emg5"), SubResource("Resource_rfyfx"), SubResource("Resource_osaht"), SubResource("Resource_g04b3"), SubResource("Resource_yytfc"), SubResource("Resource_41nf1"), SubResource("Resource_trqip"), SubResource("Resource_pelx8"), SubResource("Resource_8it5j"), SubResource("Resource_7cd8a"), SubResource("Resource_wc5a6"), SubResource("Resource_i8obo"), SubResource("Resource_0ekyb"), SubResource("Resource_wuhc8"), SubResource("Resource_cg12v"), SubResource("Resource_7aed0"), SubResource("Resource_c11l2"), SubResource("Resource_flng1"), SubResource("Resource_y2j7p"), SubResource("Resource_ptxgj"), SubResource("Resource_uh8sq"), SubResource("Resource_1qr8m"), SubResource("Resource_jp1db"), SubResource("Resource_x7o6w"), SubResource("Resource_rtfsn"), SubResource("Resource_qpjtb"), SubResource("Resource_32xtg"), SubResource("Resource_u6vky"), SubResource("Resource_tqxy2"), SubResource("Resource_fmp52"), SubResource("Resource_3n6wx"), SubResource("Resource_s6ivb"), SubResource("Resource_u1eeq"), SubResource("Resource_f4q42"), SubResource("Resource_qggj1"), SubResource("Resource_6j368"), SubResource("Resource_h5bi1"), SubResource("Resource_pl7lf"), SubResource("Resource_uemp0"), SubResource("Resource_6belw"), SubResource("Resource_o46y6"), SubResource("Resource_nd0wc"), SubResource("Resource_o1fn6"), SubResource("Resource_j4bea"), SubResource("Resource_aw4xi"), SubResource("Resource_81oeq"), SubResource("Resource_7y0lw"), SubResource("Resource_gvrvp"), SubResource("Resource_kv5gv"), SubResource("Resource_gdd8k"), SubResource("Resource_jgiia"), SubResource("Resource_p0abu"), SubResource("Resource_pt3vq"), SubResource("Resource_76v45"), SubResource("Resource_2iqt7"), SubResource("Resource_cwkrc"), SubResource("Resource_y3x66"), SubResource("Resource_y8682"), SubResource("Resource_grkrv"), SubResource("Resource_r7i4r"), SubResource("Resource_ly5dy"), SubResource("Resource_0vb2n"), SubResource("Resource_xk2if"), SubResource("Resource_i1ap6"), SubResource("Resource_744s2"), SubResource("Resource_8entw"), SubResource("Resource_cloko")])
+metadata/_custom_type_script = "uid://dmsase7kdokgg"

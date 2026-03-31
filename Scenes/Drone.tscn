@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://bxgr12q5vrgfy" path="res://Sprites/Explosion_Particle.png" id="5_8nn5r"]
 [ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="6_rdhek"]
 [ext_resource type="Texture2D" uid="uid://bosx63mqxq1wg" path="res://Sprites/Scan-Sprite.png" id="9_rdhek"]
+[ext_resource type="PackedScene" uid="uid://c7h0uuixkjt6b" path="res://Scenes/mining_progress_bar.tscn" id="7_rdhek"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_53wo0"]
 radius = 18.0
@@ -60,6 +61,9 @@ Idle_Texture = ExtResource("2_p6pso")
 max_health = 5
 turning_speed = 3.142
 movement_speed = 200.0
+
+[node name="MiningProgressBar" parent="." instance=ExtResource("7_rdhek")]
+visible = false
 
 [node name="Sprite" type="Sprite2D" parent="."]
 rotation = 1.5707964

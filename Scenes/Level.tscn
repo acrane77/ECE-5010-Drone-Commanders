@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://bxpakruh22wlp"]
+[gd_scene load_steps=11 format=3 uid="uid://bxpakruh22wlp"]
 
 [ext_resource type="Script" uid="uid://bc0aoa8kfwkee" path="res://Scripts/Node2d.cs" id="1_fuudy"]
 [ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="2_5rrr5"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b26xnjfo64sa0" path="res://Scenes/Space_Station.tscn" id="2_or7tv"]
 [ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="2_tj5wv"]
 [ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Spawn_Area.tscn" id="4_fuudy"]
+[ext_resource type="Resource" path="res://ui/Inventory/SpaceStationInventory.tres" id="6_133si"]
 [ext_resource type="PackedScene" uid="uid://bffnkgoy22q1x" path="res://Scenes/System.tscn" id="8_5rrr5"]
 [ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="9_or7tv"]
 [ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="10_esopp"]
@@ -14,7 +15,6 @@
 script = ExtResource("1_fuudy")
 
 [node name="CanvasModulate" parent="." instance=ExtResource("2_5rrr5")]
-visible = false
 z_index = 1
 
 [node name="Free_Cam" type="Camera2D" parent="." node_paths=PackedStringArray("Player_Body")]
@@ -26,6 +26,7 @@ position = Vector2(-11000, 500)
 
 [node name="Station_Area" parent="." instance=ExtResource("2_or7tv")]
 position = Vector2(-11000, 0)
+station_inventory = ExtResource("6_133si")
 
 [node name="Sun" parent="." instance=ExtResource("8_5rrr5")]
 
@@ -54,4 +55,10 @@ size = 10500.0
 width = 4000.0
 
 [node name="Drone_Body" parent="." instance=ExtResource("9_or7tv")]
+<<<<<<< HEAD
 position = Vector2(-11200, 500)
+=======
+position = Vector2(-10998, 118)
+turning_speed = 3.146
+movement_speed = 200.0
+>>>>>>> main

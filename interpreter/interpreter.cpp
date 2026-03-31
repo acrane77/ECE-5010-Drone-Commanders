@@ -19,6 +19,20 @@ void Interpreter::interpret(std::vector<std::unique_ptr<Statement>>& statements)
         if (host_printf_ptr != nullptr) host_printf_ptr(buffer);
         else fprintf(stderr, "%s", buffer);
     }
+
+    catch (const std::exception& e) {
+        char buffer[512];
+        snprintf(buffer, sizeof(buffer), "\nFatal Interpreter Error: %s\n", e.what());
+
+        if (host_printf_ptr != nullptr) host_printf_ptr(buffer);
+        else fprintf(stderr, "%s", buffer);
+    }
+
+    catch (...) {
+        const char* msg = "\nUnknown Fatal Error occurred during script execution.\n";
+        if (host_printf_ptr != nullptr) host_printf_ptr(msg);
+        else fprintf(stderr, "%s", msg);
+    }
 }
 
 void Interpreter::execute(Statement& stmt) {
@@ -677,8 +691,25 @@ bool Interpreter::callfn(const std::string& name, float delta) {
         callable->call(*this, args);
         return true;
     }
-    catch (std::exception& e) {
-        throw;
+    catch (const RuntimeError& e) {
+        char buffer[512];
+        snprintf(buffer, sizeof(buffer), "\nRuntime Error (%d, %d): %s\n", e.token.pos.line, e.token.pos.col, e.what());
+        if (host_printf_ptr != nullptr) host_printf_ptr(buffer);
+        else fprintf(stderr, "%s", buffer);
+        return false;
+    }
+    catch (const std::exception& e) {
+        char buffer[512];
+        snprintf(buffer, sizeof(buffer), "\nFatal Interpreter Error: %s\n", e.what());
+        if (host_printf_ptr != nullptr) host_printf_ptr(buffer);
+        else fprintf(stderr, "%s", buffer);
+        return false;
+    }
+    catch (...) {
+        const char* msg = "\nUnknown Fatal Error occurred during tick() execution.\n";
+        if (host_printf_ptr != nullptr) host_printf_ptr(msg);
+        else fprintf(stderr, "%s", msg);
+        return false;
     }
 }
 

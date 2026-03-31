@@ -39,10 +39,10 @@ public partial class InventorySlot : Panel
 	/// PRIVATE METHODS
 	//////////////////////////////////////////
 	private void _labelInit() {
-		double height = GetParent<Control>().Size.Y;
+		double height = _highlight.Size.Y;
 		
 		var settings = new LabelSettings();
-		settings.FontSize = (int)(height * 0.035f);
+		settings.FontSize = (int)(height*1.5f);
 		
 		_amount_text.LabelSettings = settings;
 	}

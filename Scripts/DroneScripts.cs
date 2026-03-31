@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 public partial class Drone
 {
@@ -63,6 +64,15 @@ public partial class Drone
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void GetPowerDelegate(IntPtr buffer);
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void FollowDelegate(int index);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int IsFollowingDelegate();
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int DropCargoDelegate(int index, int amount);
+
     // DllImports 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl)]
     public static extern void init_callbacks(
@@ -71,7 +81,8 @@ public partial class Drone
         PrintDelegate print, MoveDelegate move, StopDelegate stop, 
         IsMovingDelegate is_moving, CargoCountDelegate cargoC, CargoFillDelegate cargoF,
         GetCargoAmountDelegate getCargoAmount, FireCannonDelegate fireCannon, FireMissileDelegate fireMissile,
-        GetPowerDelegate getPower
+        GetPowerDelegate getPower, FollowDelegate follow, IsFollowingDelegate is_following,
+        DropCargoDelegate dropCargo
     );
 
     [DllImport("c_interpreter", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
@@ -132,6 +143,9 @@ public partial class Drone
     private FireCannonDelegate  _fireCannonCallback;
     private FireMissileDelegate _fireMissileCallback;
     private GetPowerDelegate _getPowerCallback;
+    private FollowDelegate _followCallback;
+    private IsFollowingDelegate _isFollowingCallback;
+    private DropCargoDelegate _dropCargoCallback;
 
     // Library resolver
     static Drone()
@@ -170,6 +184,9 @@ public partial class Drone
         _fireCannonCallback  = HostFireCannon;
         _fireMissileCallback = HostFireMissile;
         _getPowerCallback = HostGetPower;
+        _followCallback = HostFollow;
+        _isFollowingCallback = HostIsFollowing;
+        _dropCargoCallback = HostDropCargo;
 
         init_callbacks(
             drone_id,
@@ -177,7 +194,8 @@ public partial class Drone
             _printCallback, _moveCallback, _stopCallback,
             _isMovingCallback, _cargoCountCallback, _cargoFillCallback,
             _getCargoAmountCallback, _fireCannonCallback, _fireMissileCallback,
-            _getPowerCallback
+            _getPowerCallback, _followCallback, _isFollowingCallback,
+            _dropCargoCallback
         );
     }
 
@@ -233,6 +251,7 @@ public partial class Drone
             CurrentState = DroneState.Idle;
             CurrentTarget = null;
             move = false;
+            _follow_target = null;
             Velocity = Vector2.Zero;
 
             destroy(drone_id); // This frees the interpreter, does not destroy drone obj.
@@ -250,8 +269,11 @@ public partial class Drone
 
     private void HostStop()
     {
+        _follow_target = null;
         _hasTarget = false;
         move = false;
+        _hasCannonTarget = false;
+        _hasMissileTarget = false;
         Velocity = Vector2.Zero;
     }
 
@@ -262,6 +284,11 @@ public partial class Drone
 
     public int HostScanCount(float radius) 
     {
+        if (_low_power)
+        {
+            HostPrint("scan: unavailable in low power mode.\n");
+            return 0;
+        }
         return Scan(radius);
     }
 
@@ -282,12 +309,18 @@ public partial class Drone
             else if (node.IsInGroup("planets")) buffer[i].type = 3;
             else if (node.IsInGroup("drones")) buffer[i].type = 4;
             else if (node.IsInGroup("player")) buffer[i].type = 5;
+            else if (node.IsInGroup("station")) buffer[i].type = 6;
             else buffer[i].type = 0;
         }
     }
 
     private int HostMine(int targetId) 
     {
+        if (_low_power)
+        {
+            HostPrint("mine: unavailable in low power mode.\n");
+            return 0;
+        }
         return MineTarget(targetId);
     }
 
@@ -298,6 +331,12 @@ public partial class Drone
 
     private int HostCargoCount() 
     {
+        if (_low_power)
+        {
+            HostPrint("cargo: unavailable in low power mode.\n");
+            return 0;
+        }
+
         if (inventory == null) return 0;
         int count = 0;
         
@@ -332,6 +371,12 @@ public partial class Drone
 
     private int HostGetCargoAmount(int index)
     {
+        if (_low_power)
+        {
+            HostPrint("get_cargo: unavailable in low power mode.\n");
+            return 0;
+        }
+
         if (inventory == null) return -1;
         int i = 0;
         
@@ -346,6 +391,12 @@ public partial class Drone
 
     private int HostFireCannon(int targetIndex)
     {   
+        if (_low_power)
+        {
+            HostPrint("fire_cannon: unavailable in low power mode.\n");
+            return 0;
+        }
+
         if (_battery < CANNON_DRAIN)
         {
             HostPrint($"[Drone {drone_id}] fire_cannon: insufficient battery\n");
@@ -361,6 +412,7 @@ public partial class Drone
         }
 
         _battery -= CANNON_DRAIN;
+        CalculatePowerDraw(CANNON_DRAIN);
         _cannonTarget = targetIndex;
         _hasCannonTarget = true;
         return 1;
@@ -368,6 +420,11 @@ public partial class Drone
 
     private int HostFireMissile(float x, float y)
     {
+        if (_low_power)
+        {
+            HostPrint("fire_missile: unavailable in low power mode.\n");
+            return 0;
+        }
         if (_battery < MISSILE_DRAIN)
         {
             HostPrint($"[Drone {drone_id}] fire_missile: insufficient battery.\n");
@@ -383,6 +440,7 @@ public partial class Drone
         }
 
         _battery -= MISSILE_DRAIN;
+        CalculatePowerDraw(MISSILE_DRAIN);
         _missileTarget = new Vector2(x, y);
         _hasMissileTarget = true;
         return 1;
@@ -393,5 +451,59 @@ public partial class Drone
         FfiPowerState* buffer = (FfiPowerState*)buffer_ptr;
         buffer->battery = _battery;
         buffer->draw = _current_draw;
+    }
+
+    public void HostFollow(int index)
+    {
+        if (_low_power)
+        {
+            HostPrint("follow: unavailable in low power mode.\n");
+            return;
+        }
+        if (index >= 0 && index < LastScanResults.Count)
+        {
+            Node2D target = LastScanResults[index];
+            _follow_target = target;
+        }
+    }
+
+    public int HostIsFollowing()
+    {
+        return _follow_target != null ? 1 : 0;
+    }
+
+    public int HostDropCargo(int index, int amount)
+    {
+        if (inventory == null) return 0;
+
+        if (_current_station == null || _current_station.station_inventory == null)
+        {
+            HostPrint("drop_cargo: no station in range.\n");
+            HostPrint($"{_current_station}");
+            return 0;
+        }
+
+        int i = 0;
+        foreach (var slot in inventory.slots)
+        {
+            if (slot == null || slot.item == null) continue;
+
+            if (i == index)
+            {
+                int dropped = Math.Min(amount, slot.amount);
+                InventoryItem item = slot.item;
+
+                slot.amount -= dropped;
+                if (slot.amount <= 0) slot.item = null;
+                inventory.EmitSignal(Inventory.SignalName.Update);
+
+                for (int j = 0; j < dropped; j++) _current_station.station_inventory.insert(item);
+
+                return dropped;
+            }
+            i++;
+        }
+        HostPrint($"drop_cargo: invalid index {index}\n.");
+        return 0;
     }
 }
