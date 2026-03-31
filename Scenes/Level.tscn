@@ -55,10 +55,4 @@ size = 10500.0
 width = 4000.0
 
 [node name="Drone_Body" parent="." instance=ExtResource("9_or7tv")]
-<<<<<<< HEAD
 position = Vector2(-11200, 500)
-=======
-position = Vector2(-10998, 118)
-turning_speed = 3.146
-movement_speed = 200.0
->>>>>>> main
