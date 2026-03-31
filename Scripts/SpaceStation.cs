@@ -15,6 +15,7 @@ public partial class SpaceStation : Area2D
 	[Export] public float player_speed;
 	[Export] public int drone_health;
 	[Export] public float drone_speed;
+	[Export] public Inventory station_inventory { get; set; }
 	
 	private void _onCloseButtonPressed() {
 		_space_station_ui.Visible = false;
