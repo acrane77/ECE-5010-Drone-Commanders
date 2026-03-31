@@ -1,4 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://dpli7woupvt1d"]
+[gd_scene load_steps=9 format=3 uid="uid://dpli7woupvt1d"]
+
+[ext_resource type="Script" uid="uid://bxl4m888h1iud" path="res://Scripts/SpaceStationUi.cs" id="1_j4o8b"]
 
 [sub_resource type="Theme" id="Theme_wgit5"]
 
@@ -23,6 +25,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_j4o8b")
 
 [node name="PanelContainer" type="PanelContainer" parent="."]
 custom_minimum_size = Vector2(100, 55)
@@ -33,9 +36,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -50.0
-offset_top = 20.0
+offset_top = 10.0
 offset_right = 50.0
-offset_bottom = 75.0
+offset_bottom = 65.0
 grow_horizontal = 2
 grow_vertical = 0
 theme = SubResource("Theme_wgit5")
@@ -52,6 +55,7 @@ text = "Space Station Options"
 label_settings = SubResource("LabelSettings_t5n72")
 
 [node name="CloseButton" type="Button" parent="PanelContainer/VBoxContainer/Label"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.89000005
@@ -66,12 +70,14 @@ theme_override_styles/focus = SubResource("StyleBoxEmpty_j4o8b")
 text = "X"
 
 [node name="Upgrades" type="Button" parent="PanelContainer/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 6
 theme_override_styles/focus = SubResource("StyleBoxEmpty_t5n72")
 text = "Upgrades"
 
 [node name="OpenStorage" type="Button" parent="PanelContainer/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 6
 theme_override_styles/focus = SubResource("StyleBoxEmpty_6calc")

@@ -103,6 +103,7 @@ public partial class CanvasLayer1 : CanvasLayer
 		_pause_menu_overlay_script.ContinueButtonPressed += _OnContinueButtonPressed;
 		
 		GlobalEvents.Instance.DroneOpenInventory += _openDroneInventory;
+		GlobalEvents.Instance.SpaceStationOpenInventory += _openSpaceStationInventory;
 	}
 
 	public override void _UnhandledInput(InputEvent @event) {
@@ -120,13 +121,6 @@ public partial class CanvasLayer1 : CanvasLayer
 			_SetInventoryUIVisibility(_drone_inventory_ui, false);
 			
 			if (_GetInventoryUIVisibility(_space_station_inventory_ui)) {
-				_closeSpaceStationInventory();
-			}
-			
-		} else if (@event.IsActionPressed("ss_open")) {
-			if (!_GetInventoryUIVisibility(_space_station_inventory_ui)) {
-				_openSpaceStationInventory();
-			} else {
 				_closeSpaceStationInventory();
 			}
 		}

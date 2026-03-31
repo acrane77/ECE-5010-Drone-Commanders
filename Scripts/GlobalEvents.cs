@@ -16,6 +16,9 @@ public partial class GlobalEvents : Node
 	[Signal]
 	public delegate void DroneOpenInventoryEventHandler();
 	
+	[Signal]
+	public delegate void SpaceStationOpenInventoryEventHandler();
+	
 	public static GlobalEvents Instance { get; private set; }
 	
 	public int objects_blocking_player_input = 0;

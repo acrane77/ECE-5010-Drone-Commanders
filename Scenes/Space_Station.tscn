@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://b26xnjfo64sa0"]
+[gd_scene load_steps=7 format=3 uid="uid://b26xnjfo64sa0"]
 
 [ext_resource type="Texture2D" uid="uid://3gtubjvaw6ot" path="res://icon.svg" id="1_5lk4m"]
 [ext_resource type="Script" uid="uid://cbsvpkx7pq0ai" path="res://Scripts/SpaceStation.cs" id="1_54w0q"]
@@ -7,6 +7,9 @@
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_8u1h8"]
 radius = 200.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_whvc4"]
+size = Vector2(130, 130)
 
 [node name="Station_Area" type="Area2D"]
 z_index = 1
@@ -20,10 +23,15 @@ drone_speed = 200.0
 [node name="Station_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_8u1h8")
 
+[node name="ClickHitbox" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_whvc4")
+
 [node name="Station_Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("1_5lk4m")
 
 [node name="SpaceStationUI" parent="Station_Sprite" instance=ExtResource("4_whvc4")]
+unique_name_in_owner = true
+visible = false
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
