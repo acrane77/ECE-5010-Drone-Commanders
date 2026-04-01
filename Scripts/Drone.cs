@@ -11,9 +11,13 @@ public enum DroneState { Idle, Mining, Moving }
 
 public partial class Drone : MoveableBody
 {
+	private Sprite2D Scan_Sprite;
 	public Asteroid asteroid;
 	public Planet planet;
 	public Minimap minimap;
+	private bool move = false;
+	private bool scan_scale = false;
+	private float target_scale = 0.0f;
 
 	public bool IsSelected = false;
 	public DroneState CurrentState = DroneState.Idle;
@@ -21,7 +25,6 @@ public partial class Drone : MoveableBody
 	public float MineRange = 100.0f;
 	public int drone_id;
 
-	private bool move = false;
 	private bool _low_power = false;
 	private float _battery = 100.0f;
 	private const float BATTERY_MAX = 100.0f;
@@ -68,6 +71,8 @@ public partial class Drone : MoveableBody
 	public override void _Ready()
 	{
 		base._Ready();
+		
+		Scan_Sprite = GetNode<Sprite2D>("Scan_Sprite");
 		
 		// Duplicate inventory resourcerather than using the .tres file itself 
 		// since there can be multiple drones.
@@ -146,6 +151,8 @@ public partial class Drone : MoveableBody
 		Vector2 velocity = Velocity;
 		float Delta = (float)delta;
 		_current_draw = 0.0f;
+		
+		if (scan_scale) ScanScale(Delta);
 
 		if (move && _hasTarget) _current_draw += MOVE_DRAIN;
 
@@ -266,10 +273,38 @@ public partial class Drone : MoveableBody
 		Velocity = MaxVelocity(velocity);
 		MoveAndSlide();
 	}
-
-
+	
+	private void ScanScale(float delta)
+	{
+		float current_scale = Scan_Sprite.Scale.X;
+		float new_scale = Mathf.MoveToward(current_scale, target_scale, 10.0f * delta);
+		Scan_Sprite.Scale = new Vector2(new_scale, new_scale);
+		Scan_Sprite.Rotation += 1.0f;
+		Color color = Scan_Sprite.Modulate;
+		color.A = 0.5f - (new_scale / target_scale * 0.5f);
+		Scan_Sprite.Modulate = color;
+		if (new_scale >= target_scale)
+		{
+			scan_scale = false;
+			Scan_Sprite.Hide(); 
+		}
+	}
+	
+	private void ScanVisual(float radius)
+	{
+		target_scale = radius / 32.0f;
+		Scan_Sprite.Scale = Vector2.Zero;
+		Color color = Scan_Sprite.Modulate;
+		color.A = 0.5f;
+		Scan_Sprite.Modulate = color;
+		Scan_Sprite.Show(); 
+		scan_scale = true;
+	}
+	
 	public int Scan(float radius)
-	{	
+	{
+		ScanVisual(radius);
+		
 		float scan_draw = 0.001f * radius;
 		_battery -= scan_draw;
 		CalculatePowerDraw(scan_draw);

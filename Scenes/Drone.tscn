@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://tyeeoj5ckhmp"]
+[gd_scene load_steps=18 format=3 uid="uid://tyeeoj5ckhmp"]
 
 [ext_resource type="Script" uid="uid://bb22wu4pjg1cf" path="res://Scripts/Drone.cs" id="1_3gpqj"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_53wo0"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://bxgr12q5vrgfy" path="res://Sprites/Explosion_Particle.png" id="5_8nn5r"]
 [ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="6_rdhek"]
 [ext_resource type="PackedScene" uid="uid://c7h0uuixkjt6b" path="res://Scenes/mining_progress_bar.tscn" id="7_rdhek"]
+[ext_resource type="Texture2D" uid="uid://bosx63mqxq1wg" path="res://Sprites/Scan-Sprite.png" id="9_rdhek"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_53wo0"]
 radius = 18.0
@@ -48,7 +49,6 @@ radius = 500.0
 
 [node name="Drone_Body" type="CharacterBody2D"]
 z_index = 2
-position = Vector2(241, 156)
 collision_layer = 4
 collision_mask = 7
 motion_mode = 1
@@ -59,6 +59,8 @@ bullet = ExtResource("2_53wo0")
 Booster_Texture = ExtResource("3_fcdqm")
 Idle_Texture = ExtResource("2_p6pso")
 max_health = 5
+turning_speed = 3.142
+movement_speed = 200.0
 
 [node name="MiningProgressBar" parent="." instance=ExtResource("7_rdhek")]
 visible = false
@@ -100,3 +102,8 @@ collision_mask = 5
 
 [node name="Detection_Collision" type="CollisionShape2D" parent="Scanner"]
 shape = SubResource("CircleShape2D_fcdqm")
+
+[node name="Scan_Sprite" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.49411765)
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("9_rdhek")

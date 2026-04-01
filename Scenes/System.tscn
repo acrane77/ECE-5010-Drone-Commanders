@@ -1,12 +1,17 @@
-[gd_scene load_steps=9 format=3 uid="uid://bffnkgoy22q1x"]
+[gd_scene load_steps=14 format=3 uid="uid://bffnkgoy22q1x"]
 
 [ext_resource type="Script" uid="uid://dit7eecwdjy8g" path="res://Scripts/Sun.cs" id="1_hngqr"]
 [ext_resource type="PackedScene" uid="uid://cj63ca37kik" path="res://Scenes/Planet.tscn" id="2_mk77b"]
 [ext_resource type="Texture2D" uid="uid://b32pubm1kk5l2" path="res://Sprites/Planet_1.png" id="3_a044r"]
+[ext_resource type="Texture2D" uid="uid://bayvv4sut3oqn" path="res://Sprites/Planet_3.png" id="4_mabfa"]
 [ext_resource type="Texture2D" uid="uid://blmjihvfwev40" path="res://Sprites/Sun_Sprite.png" id="4_y2prd"]
+[ext_resource type="Texture2D" uid="uid://bp5sxamvyaj8t" path="res://Sprites/Planet_4.png" id="5_v2x6f"]
 [ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Spawn_Area.tscn" id="5_wli41"]
 [ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="6_c8shl"]
 [ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="7_ck0tn"]
+[ext_resource type="Texture2D" uid="uid://bke7bmonvvuxo" path="res://Sprites/Planet_6.png" id="9_p52xn"]
+[ext_resource type="Texture2D" uid="uid://bh5c82l81hjhl" path="res://Sprites/Planet_5.png" id="10_lgeq1"]
+[ext_resource type="Texture2D" uid="uid://cn1dnf1xkggcx" path="res://Sprites/Planet_2.png" id="11_awqxe"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_0isnd"]
 radius = 300.0
@@ -20,21 +25,24 @@ shape = SubResource("CircleShape2D_0isnd")
 
 [node name="Planet_Orbit" parent="." instance=ExtResource("2_mk77b")]
 orbit_speed = 0.07
-orbit_radius = -1500.0
+orbit_radius = 1500.0
 size = 175.0
 sprite = ExtResource("3_a044r")
+possible_drops = null
 
 [node name="Planet_Orbit2" parent="." instance=ExtResource("2_mk77b")]
 orbit_speed = 0.03
 orbit_radius = -3000.0
 size = 175.0
-sprite = ExtResource("3_a044r")
+sprite = ExtResource("4_mabfa")
+possible_drops = null
 
 [node name="Planet_Orbit3" parent="." instance=ExtResource("2_mk77b")]
 orbit_speed = 0.015
-orbit_radius = -4500.0
+orbit_radius = 4500.0
 size = 175.0
-sprite = ExtResource("3_a044r")
+sprite = ExtResource("5_v2x6f")
+possible_drops = null
 
 [node name="Spawn_Area" parent="." instance=ExtResource("5_wli41")]
 entity = ExtResource("6_c8shl")
@@ -50,20 +58,23 @@ orbit_speed = 0.025
 [node name="Planet_Orbit4" parent="." instance=ExtResource("2_mk77b")]
 orbit_speed = 0.008
 orbit_radius = -7000.0
-size = 175.0
-sprite = ExtResource("3_a044r")
+size = 275.0
+sprite = ExtResource("9_p52xn")
+possible_drops = null
 
 [node name="Planet_Orbit5" parent="." instance=ExtResource("2_mk77b")]
 orbit_speed = 0.005
-orbit_radius = -8500.0
-size = 175.0
-sprite = ExtResource("3_a044r")
+orbit_radius = 8500.0
+size = 350.0
+sprite = ExtResource("10_lgeq1")
+possible_drops = null
 
 [node name="Planet_Orbit6" parent="." instance=ExtResource("2_mk77b")]
 orbit_speed = 0.002
 orbit_radius = -10000.0
-size = 175.0
-sprite = ExtResource("3_a044r")
+size = 300.0
+sprite = ExtResource("11_awqxe")
+possible_drops = null
 
 [node name="Sun_Sprite" type="Sprite2D" parent="."]
 z_index = 2
