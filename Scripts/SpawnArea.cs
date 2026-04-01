@@ -19,7 +19,7 @@ public partial class SpawnArea : Area2D
 	private Timer Spawn_Timer;
 	private Area2D Spawn_Inner;
 	private CollisionShape2D Inner_Collision;
-	private Node2D Asteroid_Orbits;
+	private AsteroidOrbits Asteroid_Orbits;
 	
 	public override void _Ready()
 	{
@@ -28,7 +28,7 @@ public partial class SpawnArea : Area2D
 		Spawn_Inner = GetNodeOrNull<Area2D>("Spawn_Inner");
 		
 		Asteroid_Orbits = null;
-		if (entity_group == "asteroids") Asteroid_Orbits = GetNode<Node2D>("Asteroid_Orbits");
+		if (entity_group == "asteroids") Asteroid_Orbits = GetNode<AsteroidOrbits>("Asteroid_Orbits");
 		if (Asteroid_Orbits != null) spawn = true;
 		
 		Spawn_Collision.Shape = new CircleShape2D { Radius = size };
@@ -109,6 +109,7 @@ public partial class SpawnArea : Area2D
 				new_entity.GlobalPosition = this.GlobalPosition + direction * distance;
 				new_entity.Rotation = direction.Angle();
 				Asteroid_Orbits.CallDeferred("add_child", new_entity);
+				Asteroid_Orbits.CallDeferred("AddAsteroid", new_entity);
 			}
 			else if (player_body != null)
 			{

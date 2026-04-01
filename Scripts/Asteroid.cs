@@ -5,6 +5,7 @@ public partial class Asteroid : Area2D
 {
 	public SpawnArea spawner;
 	public bool enabled;
+	public Sprite2D Asteroid_Sprite;
 	private Godot.Collections.Array<InventoryItem> possible_drops;
 	
 	// Called when the node enters the scene tree for the first time.
@@ -13,6 +14,8 @@ public partial class Asteroid : Area2D
 		AddToGroup("asteroids");
 		
 		enabled = false;
+		Asteroid_Sprite = GetNode<Sprite2D>("Asteroid_Sprite");
+		
 		
 		possible_drops = 
 			new Godot.Collections.Array<InventoryItem> {

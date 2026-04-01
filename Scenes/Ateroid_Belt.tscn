@@ -1,7 +1,13 @@
-[gd_scene load_steps=2 format=3 uid="uid://djnyyg6wkkqx8"]
+[gd_scene load_steps=5 format=3 uid="uid://djnyyg6wkkqx8"]
 
 [ext_resource type="Script" uid="uid://2fvfgby5oxsf" path="res://Scripts/AsteroidOrbits.cs" id="1_tggty"]
+[ext_resource type="Texture2D" uid="uid://dol7f4w2i45iu" path="res://Sprites/Asteroid_2.png" id="3_bony8"]
+[ext_resource type="Texture2D" uid="uid://de6b3exl0jnrc" path="res://Sprites/Asteroid_3.png" id="4_k2gtd"]
+[ext_resource type="Texture2D" uid="uid://brx0dn0acacft" path="res://Sprites/Asteroid_4.png" id="5_uvr6q"]
 
 [node name="Asteroid_Orbits" type="Node2D"]
 script = ExtResource("1_tggty")
 orbit_speed = 0.25
+Sprite1 = ExtResource("5_uvr6q")
+Sprite2 = ExtResource("3_bony8")
+Sprite3 = ExtResource("4_k2gtd")
