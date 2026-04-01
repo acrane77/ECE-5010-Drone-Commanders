@@ -1,28 +1,44 @@
-[gd_scene load_steps=3 format=3 uid="uid://djnsmvupkj8i8"]
+[gd_scene load_steps=4 format=3 uid="uid://djnsmvupkj8i8"]
 
 [ext_resource type="Script" uid="uid://ngqaga0lekpd" path="res://Scripts/UpgradePanel.cs" id="1_37got"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_37got"]
+bg_color = Color(0.12225228, 0.12225222, 0.12225223, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [sub_resource type="LabelSettings" id="LabelSettings_37got"]
 font_size = 20
 
-[node name="UpgradePanel" type="VBoxContainer"]
+[node name="UpgradePanel" type="PanelContainer"]
 custom_minimum_size = Vector2(400, 600)
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_37got")
 script = ExtResource("1_37got")
 
-[node name="TitleLabel" type="Label" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "If you can read this there is a bug"
 label_settings = SubResource("LabelSettings_37got")
 horizontal_alignment = 1
 
-[node name="ScrollContainer" type="ScrollContainer" parent="."]
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="UpgradesList" type="VBoxContainer" parent="ScrollContainer"]
+[node name="UpgradesList" type="VBoxContainer" parent="VBoxContainer/ScrollContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

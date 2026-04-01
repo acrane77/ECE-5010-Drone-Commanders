@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-public partial class UpgradePanel : VBoxContainer
+public partial class UpgradePanel : PanelContainer
 {
 	private Label _title_label;
 	private VBoxContainer _upgrades_list;
@@ -17,7 +17,7 @@ public partial class UpgradePanel : VBoxContainer
 	}
 	
 	public override void _Ready() {
-		_title_label = GetNode<Label>("TitleLabel");
+		_title_label = GetNode<Label>("%TitleLabel");
 		_upgrades_list = GetNode<VBoxContainer>("%UpgradesList");
 	}
 	
