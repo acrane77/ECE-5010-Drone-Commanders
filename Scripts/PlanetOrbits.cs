@@ -27,6 +27,8 @@ public partial class PlanetOrbits : Node2D
 			Sprite2D Planet_Sprite = planet.GetNode<Sprite2D>("Planet_Sprite");
 			CollisionShape2D Planet_Collision = planet.GetNode<CollisionShape2D>("Planet_Collision");
 			Planet_Sprite.Texture = sprite;
+			float _scale = size / 175.0f;
+			Planet_Sprite.Scale = new Vector2(_scale, _scale);
 			if (Planet_Collision.Shape is CircleShape2D circle) circle.Radius = size;
 			planet.SetMeta("master_script", this); 
 		}

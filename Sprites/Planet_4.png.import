@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vgk4bvc8ftvg"
-path="res://.godot/imported/Asteroid_Sprite.png-58ba9e336505b4c756c64b5631d3ed39.ctex"
+uid="uid://bp5sxamvyaj8t"
+path="res://.godot/imported/Planet_4.png-d73404ed35dc0f42482b4aa3ba4a9bd6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/Asteroid_Sprite.png"
-dest_files=["res://.godot/imported/Asteroid_Sprite.png-58ba9e336505b4c756c64b5631d3ed39.ctex"]
+source_file="res://Sprites/Planet_4.png"
+dest_files=["res://.godot/imported/Planet_4.png-d73404ed35dc0f42482b4aa3ba4a9bd6.ctex"]
 
 [params]
 

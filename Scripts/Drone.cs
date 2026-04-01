@@ -25,7 +25,6 @@ public partial class Drone : MoveableBody
 	public float MineRange = 100.0f;
 	public int drone_id;
 
-	private bool move = false;
 	private bool _low_power = false;
 	private float _battery = 100.0f;
 	private const float BATTERY_MAX = 100.0f;
@@ -281,6 +280,9 @@ public partial class Drone : MoveableBody
 		float new_scale = Mathf.MoveToward(current_scale, target_scale, 10.0f * delta);
 		Scan_Sprite.Scale = new Vector2(new_scale, new_scale);
 		Scan_Sprite.Rotation += 1.0f;
+		Color color = Scan_Sprite.Modulate;
+		color.A = 0.5f - (new_scale / target_scale * 0.5f);
+		Scan_Sprite.Modulate = color;
 		if (new_scale >= target_scale)
 		{
 			scan_scale = false;
@@ -292,6 +294,9 @@ public partial class Drone : MoveableBody
 	{
 		target_scale = radius / 32.0f;
 		Scan_Sprite.Scale = Vector2.Zero;
+		Color color = Scan_Sprite.Modulate;
+		color.A = 0.5f;
+		Scan_Sprite.Modulate = color;
 		Scan_Sprite.Show(); 
 		scan_scale = true;
 	}
