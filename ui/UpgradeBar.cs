@@ -9,7 +9,7 @@ public partial class UpgradeBar : PanelContainer
 	private VBoxContainer _cost_list;
 	
 	[Signal]
-	public delegate void UpgradeRequestedEventHandler();
+	public delegate void UpgradeRequestedEventHandler(UpgradeData upgrade_data);
 	
 	private UpgradeData _upgrade_data;
 	
@@ -28,9 +28,11 @@ public partial class UpgradeBar : PanelContainer
 		_name_label.Text = data.upgrade_name;
 		_level_label.Text = $"Lv. {data.current_level}";
 		
-		foreach (ResourceCost cost in data.costs) {
+		UpgradeLevelData next_level = data.levels[data.current_level - 1];
+		foreach (ResourceCost cost in next_level.costs) {
 			Label label = new Label();
 			label.Text = $"- {cost.amount} {cost.resource_name}";
+			label.AddThemeFontSizeOverride("font_size", 13);
 			_cost_list.AddChild(label);
 		}
 	}

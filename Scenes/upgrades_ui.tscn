@@ -1,5 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://cptxqxb84obwg"]
+[gd_scene load_steps=4 format=3 uid="uid://cptxqxb84obwg"]
 
+[ext_resource type="Script" uid="uid://bb3paulyp0nar" path="res://Scripts/UpgradesUi.cs" id="1_55cvm"]
 [ext_resource type="Texture2D" uid="uid://cc2acfh0b3y2r" path="res://Sprites/inventory-background.png" id="1_r7ofa"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_55cvm"]
@@ -12,6 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_55cvm")
 
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 1
@@ -52,7 +54,8 @@ patch_margin_top = 24
 patch_margin_right = 24
 patch_margin_bottom = 24
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer/NinePatchRect"]
+[node name="UpgradeTypes" type="HBoxContainer" parent="CenterContainer/VBoxContainer/NinePatchRect"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

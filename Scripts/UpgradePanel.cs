@@ -17,8 +17,8 @@ public partial class UpgradePanel : VBoxContainer
 	}
 	
 	public override void _Ready() {
-		_title_label = GD.GetNode<Label>("TitleLabel");
-		_upgrades_list = GD.GetNode<VBoxContainer>("%UpgradesList");
+		_title_label = GetNode<Label>("TitleLabel");
+		_upgrades_list = GetNode<VBoxContainer>("%UpgradesList");
 	}
 	
 	public void setup(string title, Godot.Collections.Array<UpgradeData> upgrades) {

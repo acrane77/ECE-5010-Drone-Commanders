@@ -1,19 +1,29 @@
-[gd_scene load_steps=2 format=3 uid="uid://djnsmvupkj8i8"]
+[gd_scene load_steps=3 format=3 uid="uid://djnsmvupkj8i8"]
 
 [ext_resource type="Script" uid="uid://ngqaga0lekpd" path="res://Scripts/UpgradePanel.cs" id="1_37got"]
 
+[sub_resource type="LabelSettings" id="LabelSettings_37got"]
+font_size = 20
+
 [node name="UpgradePanel" type="VBoxContainer"]
+custom_minimum_size = Vector2(400, 600)
 offset_right = 40.0
 offset_bottom = 40.0
+size_flags_horizontal = 3
 script = ExtResource("1_37got")
 
 [node name="TitleLabel" type="Label" parent="."]
 layout_mode = 2
 text = "If you can read this there is a bug"
+label_settings = SubResource("LabelSettings_37got")
+horizontal_alignment = 1
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="UpgradesList" type="VBoxContainer" parent="ScrollContainer"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
