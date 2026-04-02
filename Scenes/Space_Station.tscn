@@ -1,8 +1,8 @@
 [gd_scene load_steps=7 format=3 uid="uid://b26xnjfo64sa0"]
 
-[ext_resource type="Texture2D" uid="uid://3gtubjvaw6ot" path="res://icon.svg" id="1_5lk4m"]
 [ext_resource type="Script" uid="uid://cbsvpkx7pq0ai" path="res://Scripts/SpaceStation.cs" id="1_54w0q"]
 [ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="2_1rimp"]
+[ext_resource type="Texture2D" uid="uid://c4lqbln054rqx" path="res://Sprites/Space_Station.png" id="3_whvc4"]
 [ext_resource type="PackedScene" uid="uid://dpli7woupvt1d" path="res://Scenes/space_station_ui.tscn" id="4_whvc4"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_8u1h8"]
@@ -27,7 +27,8 @@ shape = SubResource("CircleShape2D_8u1h8")
 shape = SubResource("RectangleShape2D_whvc4")
 
 [node name="Station_Sprite" type="Sprite2D" parent="."]
-texture = ExtResource("1_5lk4m")
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("3_whvc4")
 
 [node name="SpaceStationUI" parent="Station_Sprite" instance=ExtResource("4_whvc4")]
 unique_name_in_owner = true
