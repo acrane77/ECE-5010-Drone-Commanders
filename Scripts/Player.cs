@@ -24,8 +24,6 @@ public partial class Player : MoveableBody
 	private Timer Rocket_Timer;
 	public bool _is_input_available = true;
 	
-
-	
 	private void ExecuteHarvest() {
 		if (!IsInstanceValid(mine_target)) return;
 		
@@ -58,6 +56,8 @@ public partial class Player : MoveableBody
 		GlobalHand.Instance.player_inventory = inventory;
 		
 		_mining_progress_bar = GetNode<MiningProgressBar>("MiningProgressBar");
+		
+		GlobalEvents.Instance.player = this;
 	}
 	
 	protected override void OnAreaEntered(Area2D area) 
@@ -108,6 +108,11 @@ public partial class Player : MoveableBody
 			}
 		} else if (@event.IsActionPressed("test_add_copper")) {
 			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Copper.tres");
+			for (int i = 0; i < 10; i++) {
+				sendItemToInventory(test_item);
+			}
+		} else if (@event.IsActionPressed("test_add_nitrogen")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Gases/Nitrogen.tres");
 			for (int i = 0; i < 10; i++) {
 				sendItemToInventory(test_item);
 			}

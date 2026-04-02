@@ -1140,6 +1140,8 @@ public partial class UpgradesUi : Control
 	private void _applyUpgrade(UpgradeData upgrade_data) {
 		switch (upgrade_data.upgrade_name) {
 			case "Speed":
+				GD.Print("Upgraded Speed!");
+				GlobalEvents.Instance.player.movement_speed += 1000.0f;
 				break;
 		}
 	}

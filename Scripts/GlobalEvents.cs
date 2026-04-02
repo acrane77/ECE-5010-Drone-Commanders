@@ -36,6 +36,8 @@ public partial class GlobalEvents : Node
 	
 	public Vector2 drone_spawn_location;
 	
+	public Player player;
+	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
