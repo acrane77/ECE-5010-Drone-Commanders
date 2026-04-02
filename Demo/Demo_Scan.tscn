@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://cywwb8pek7ccx"]
+[gd_scene load_steps=18 format=3 uid="uid://cywwb8pek7ccx"]
 
 [ext_resource type="PackedScene" uid="uid://cj63ca37kik" path="res://Scenes/Planet.tscn" id="1_e4dvm"]
 [ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="1_gissi"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="6_edo84"]
 [ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="7_7o280"]
 [ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="8_2xvcp"]
+[ext_resource type="Resource" uid="uid://dd16xj2eklyh6" path="res://ui/Inventory/SpaceStationInventory.tres" id="9_ctcwm"]
 [ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Spawn_Area.tscn" id="10_ctcwm"]
 [ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="12_5bk0x"]
 [ext_resource type="PackedScene" uid="uid://blcywa6b174e6" path="res://Scenes/Enemy.tscn" id="13_0c6rs"]
@@ -55,6 +56,7 @@ texture = ExtResource("5_ody5b")
 position = Vector2(-1400, 0)
 player_health = 100
 drone_health = 100
+station_inventory = ExtResource("9_ctcwm")
 
 [node name="Spawn_Area" parent="Node2D2" instance=ExtResource("10_ctcwm")]
 entity = ExtResource("13_0c6rs")

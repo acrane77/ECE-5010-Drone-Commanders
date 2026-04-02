@@ -13,8 +13,8 @@
 - Open Demo_Scan.tscn
 - Buy 1 drone and add the mining script, scroll through it and let Aaron explain.
 - Run and quickly stop the script, show the scan result in the terminal
-- Follow the drone and show it mining, when an enemy attacks you, go back and attach the fighting script.
-- Open the 3rd drone and enter the drone fighting script
+- Follow the drone and show it mining, when an enemy attacks you, go back and build a new drone.
+- Drag the enemy back to the space station and show the new drone fighting (if you dont bring it back the scan might not find it)
 - Show the drones working
 
 3. Hopefully time for questions/if there is questions

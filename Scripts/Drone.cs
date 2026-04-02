@@ -29,8 +29,8 @@ public partial class Drone : MoveableBody
 	private float _battery = 100.0f;
 	private const float BATTERY_MAX = 100.0f;
 	private const float MOVE_DRAIN = 0.25f;
-	private const float CANNON_DRAIN = 0.5f;
-	private const float MISSILE_DRAIN = 2.0f;
+	private const float CANNON_DRAIN = 0.01f;
+	private const float MISSILE_DRAIN = 0.01f;
 	private const float CHARGE_RATE = 5.0f;
 
 	private float _current_draw = 0.0f;
