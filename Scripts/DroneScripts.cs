@@ -310,6 +310,7 @@ public partial class Drone
             else if (node.IsInGroup("drones")) buffer[i].type = 4;
             else if (node.IsInGroup("player")) buffer[i].type = 5;
             else if (node.IsInGroup("station")) buffer[i].type = 6;
+            else if (node.IsInGroup("sun")) buffer[i].type = 7;
             else buffer[i].type = 0;
         }
     }

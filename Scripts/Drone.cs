@@ -332,7 +332,8 @@ public partial class Drone : MoveableBody
 				collider.IsInGroup("enemies") ||
 				collider.IsInGroup("planets") ||
 				collider.IsInGroup("drones") ||
-				collider.IsInGroup("player")))
+				collider.IsInGroup("player") ||
+				collider.IsInGroup("sun")))
 			{
 				LastScanResults.Add(collider);
 			}
@@ -343,7 +344,7 @@ public partial class Drone : MoveableBody
 
 	public int MineTarget(int index)
 	{
-		_battery -= 2.0f;
+		_battery -= 0.01f;
 		CalculatePowerDraw(2.0f);
 		
 		if (index >= 0 && index < LastScanResults.Count)

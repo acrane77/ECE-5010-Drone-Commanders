@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://cywwb8pek7ccx"]
+[gd_scene load_steps=17 format=3 uid="uid://cywwb8pek7ccx"]
 
 [ext_resource type="PackedScene" uid="uid://cj63ca37kik" path="res://Scenes/Planet.tscn" id="1_e4dvm"]
 [ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="1_gissi"]
@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" uid="uid://c5jrorovachvm" path="res://ui/HUD.tscn" id="6_e4dvm"]
 [ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="6_edo84"]
 [ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="7_7o280"]
-[ext_resource type="PackedScene" uid="uid://tyeeoj5ckhmp" path="res://Scenes/Drone.tscn" id="7_ody5b"]
 [ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="8_2xvcp"]
 [ext_resource type="PackedScene" uid="uid://dlk1gk5fgg2cr" path="res://Scenes/Spawn_Area.tscn" id="10_ctcwm"]
 [ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="12_5bk0x"]
@@ -37,8 +36,8 @@ script = ExtResource("2_5pabi")
 Player_Body = NodePath("../Player_Body")
 
 [node name="Player_Body" parent="Node2D2" instance=ExtResource("3_5emb4")]
-position = Vector2(-1100, 0)
-max_health = 20
+position = Vector2(-1394, 176)
+max_health = 100
 
 [node name="Sun" type="Area2D" parent="Node2D2"]
 collision_mask = 31
@@ -52,20 +51,10 @@ z_index = 2
 scale = Vector2(10, 10)
 texture = ExtResource("5_ody5b")
 
-[node name="Drone_Body" parent="Node2D2" instance=ExtResource("7_ody5b")]
-position = Vector2(-1000, 0)
-inventory_template = null
-
-[node name="Drone_Body2" parent="Node2D2" instance=ExtResource("7_ody5b")]
-position = Vector2(-1000, 75)
-inventory_template = null
-
-[node name="Drone_Body3" parent="Node2D2" instance=ExtResource("7_ody5b")]
-position = Vector2(-1000, -75)
-inventory_template = null
-
 [node name="Station_Area" parent="Node2D2" instance=ExtResource("16_7lr6u")]
 position = Vector2(-1400, 0)
+player_health = 100
+drone_health = 100
 
 [node name="Spawn_Area" parent="Node2D2" instance=ExtResource("10_ctcwm")]
 entity = ExtResource("13_0c6rs")
@@ -87,6 +76,6 @@ orbit_speed = 0.025
 
 [node name="HUD" parent="." instance=ExtResource("6_e4dvm")]
 
-[node name="DroneHUD" parent="." instance=ExtResource("7_7o280")]
+[node name="DroneHUDCanvasLayer" parent="." instance=ExtResource("7_7o280")]
 
 [node name="Minimap_Layer" parent="." instance=ExtResource("8_2xvcp")]
