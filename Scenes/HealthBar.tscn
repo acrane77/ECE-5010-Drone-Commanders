@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3 uid="uid://cr76ktow5lrm8"]
+
+[ext_resource type="Script" uid="uid://c72l84vqgugsp" path="res://Scripts/HealthBar.cs" id="1_1f0m8"]
+
+[sub_resource type="Theme" id="Theme_0mphn"]
+default_font_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0mphn"]
+bg_color = Color(0.12591082, 0.12591085, 0.12591076, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_158d2"]
+bg_color = Color(5.2943824e-07, 0.74145174, 0.20421124, 1)
+
+[node name="HealthBar" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_1f0m8")
+
+[node name="ProgressBar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -25.0
+offset_top = 20.0
+offset_right = 25.0
+offset_bottom = 27.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = SubResource("Theme_0mphn")
+theme_override_styles/background = SubResource("StyleBoxFlat_0mphn")
+theme_override_styles/fill = SubResource("StyleBoxFlat_158d2")
+show_percentage = false

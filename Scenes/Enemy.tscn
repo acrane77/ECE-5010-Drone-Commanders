@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://blcywa6b174e6"]
+[gd_scene load_steps=14 format=3 uid="uid://blcywa6b174e6"]
 
 [ext_resource type="Script" uid="uid://cc6yi5tot2n4h" path="res://Scripts/Enemy.cs" id="1_u7qfd"]
 [ext_resource type="PackedScene" uid="uid://b1hgacpj4nn82" path="res://Scenes/Bullet.tscn" id="2_xeo28"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://ob4lgycgivse" path="res://Sprites/Enemy_Ship_Booster.png" id="3_mo1ky"]
 [ext_resource type="Script" uid="uid://bxb4rrieniqi2" path="res://Scripts/Particles.cs" id="4_1exfc"]
 [ext_resource type="Texture2D" uid="uid://4aymkffuxexp" path="res://Sprites/Enemy_Ship.png" id="4_6bs3c"]
+[ext_resource type="PackedScene" uid="uid://cr76ktow5lrm8" path="res://Scenes/HealthBar.tscn" id="5_6bs3c"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_mo1ky"]
 radius = 18.0
@@ -47,6 +48,8 @@ Idle_Texture = ExtResource("4_6bs3c")
 max_health = 5
 turning_speed = 3.142
 movement_speed = 175.0
+
+[node name="HealthBar" parent="." instance=ExtResource("5_6bs3c")]
 
 [node name="Enemy_Collision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_mo1ky")

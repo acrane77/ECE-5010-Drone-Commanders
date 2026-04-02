@@ -20,6 +20,8 @@ public partial class MoveableBody : CharacterBody2D
 	protected Vector2 direction;
 	protected List<Node2D> scanned;
 	
+	private HealthBar _health_bar;
+	
 	public override void _Ready()
 	{
 		Particles = GetNode<GpuParticles2D>("Particles");
@@ -33,6 +35,9 @@ public partial class MoveableBody : CharacterBody2D
 		Particles.Emitting = false;
 		Sprite.Texture = Idle_Texture;
 		health = max_health;
+		_health_bar = GetNode<HealthBar>("HealthBar");
+		_health_bar.max_health = max_health;
+		_health_bar.setValue(health);
 	}
 	
 	public virtual void damage(int dmg)
@@ -92,6 +97,7 @@ public partial class MoveableBody : CharacterBody2D
 	
 	public override void _PhysicsProcess(double delta)
 	{
+		_health_bar.setValue(health);
 		if (Heal_Timer.IsStopped() && health < max_health)
 		{
 			health += 1;
