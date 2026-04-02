@@ -1,0 +1,90 @@
+[gd_scene load_steps=6 format=3 uid="uid://cptxqxb84obwg"]
+
+[ext_resource type="Script" uid="uid://bb3paulyp0nar" path="res://Scripts/UpgradesUi.cs" id="1_55cvm"]
+[ext_resource type="Texture2D" uid="uid://cc2acfh0b3y2r" path="res://Sprites/inventory-background.png" id="1_r7ofa"]
+[ext_resource type="PackedScene" uid="uid://ch2clre0ku7lc" path="res://Scenes/drone_spawner.tscn" id="3_mnydp"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_55cvm"]
+font_size = 32
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_55cvm"]
+
+[node name="UpgradesUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_55cvm")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.50980395)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(1512, 846)
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+text = "Upgrades"
+label_settings = SubResource("LabelSettings_55cvm")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NinePatchRect" type="NinePatchRect" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(756, 516)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("1_r7ofa")
+patch_margin_left = 24
+patch_margin_top = 24
+patch_margin_right = 24
+patch_margin_bottom = 24
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/VBoxContainer/NinePatchRect"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="UpgradeTypes" type="HBoxContainer" parent="CenterContainer/VBoxContainer/NinePatchRect/MarginContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="CloseButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -69.0
+offset_bottom = 71.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 32
+theme_override_styles/focus = SubResource("StyleBoxEmpty_55cvm")
+text = "X"
+
+[node name="DroneSpawner" parent="." instance=ExtResource("3_mnydp")]

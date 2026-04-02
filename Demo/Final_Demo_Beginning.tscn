@@ -1,0 +1,105 @@
+[gd_scene load_steps=19 format=3 uid="uid://de8c0se7cpbi"]
+
+[ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="1_ifyou"]
+[ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="2_8ftwc"]
+[ext_resource type="PackedScene" uid="uid://bocrykdfjr1gn" path="res://Scenes/Player.tscn" id="3_kkdk5"]
+[ext_resource type="Script" uid="uid://dit7eecwdjy8g" path="res://Scripts/Sun.cs" id="4_or70i"]
+[ext_resource type="PackedScene" uid="uid://cj63ca37kik" path="res://Scenes/Planet.tscn" id="5_7rlcx"]
+[ext_resource type="Texture2D" uid="uid://b32pubm1kk5l2" path="res://Sprites/Planet_1.png" id="6_etld8"]
+[ext_resource type="Texture2D" uid="uid://blmjihvfwev40" path="res://Sprites/Sun_Sprite.png" id="7_bwv5y"]
+[ext_resource type="Script" uid="uid://p6krrthmv2o5" path="res://Scripts/SpawnArea.cs" id="8_g8xbh"]
+[ext_resource type="PackedScene" uid="uid://wqih3gtngx6h" path="res://Scenes/Asteroid.tscn" id="9_cvva4"]
+[ext_resource type="PackedScene" uid="uid://djnyyg6wkkqx8" path="res://Scenes/Ateroid_Belt.tscn" id="10_hh3ch"]
+[ext_resource type="PackedScene" uid="uid://c5jrorovachvm" path="res://ui/HUD.tscn" id="12_xvwhb"]
+[ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="13_aqegd"]
+[ext_resource type="PackedScene" uid="uid://b26xnjfo64sa0" path="res://Scenes/Space_Station.tscn" id="14_ifyou"]
+[ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="14_wi2n6"]
+[ext_resource type="Resource" uid="uid://dd16xj2eklyh6" path="res://ui/Inventory/SpaceStationInventory.tres" id="15_8ftwc"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0isnd"]
+radius = 300.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ltob4"]
+resource_local_to_scene = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0uhfc"]
+resource_local_to_scene = true
+
+[node name="Node" type="Node"]
+
+[node name="Node2D2" type="Node2D" parent="."]
+
+[node name="CanvasModulate" parent="Node2D2" instance=ExtResource("1_ifyou")]
+
+[node name="Free_Cam" type="Camera2D" parent="Node2D2" node_paths=PackedStringArray("Player_Body")]
+script = ExtResource("2_8ftwc")
+Player_Body = NodePath("../Player_Body")
+
+[node name="Player_Body" parent="Node2D2" instance=ExtResource("3_kkdk5")]
+position = Vector2(-1149, -87)
+
+[node name="Sun" type="Area2D" parent="Node2D2"]
+collision_mask = 31
+script = ExtResource("4_or70i")
+
+[node name="Sun_Collision" type="CollisionShape2D" parent="Node2D2/Sun"]
+shape = SubResource("CircleShape2D_0isnd")
+
+[node name="Planet_Orbit" parent="Node2D2/Sun" instance=ExtResource("5_7rlcx")]
+orbit_radius = -800.0
+size = 175.0
+sprite = ExtResource("6_etld8")
+
+[node name="Sun_Sprite" type="Sprite2D" parent="Node2D2/Sun"]
+z_index = 2
+scale = Vector2(10, 10)
+texture = ExtResource("7_bwv5y")
+
+[node name="Spawn_Area2" type="Area2D" parent="Node2D2"]
+collision_layer = 0
+collision_mask = 5
+script = ExtResource("8_g8xbh")
+entity = ExtResource("9_cvva4")
+entity_group = "asteroids"
+spawn_cap = 25
+spawn_rate = 0.01
+size = 1500.0
+width = 200.0
+
+[node name="Spawn_Timer" type="Timer" parent="Node2D2/Spawn_Area2"]
+wait_time = 5.0
+autostart = true
+
+[node name="Spawn_Collision" type="CollisionShape2D" parent="Node2D2/Spawn_Area2"]
+visible = false
+shape = SubResource("CircleShape2D_ltob4")
+
+[node name="Spawn_Inner" type="Area2D" parent="Node2D2/Spawn_Area2"]
+collision_layer = 0
+collision_mask = 5
+
+[node name="Inner_Collision" type="CollisionShape2D" parent="Node2D2/Spawn_Area2/Spawn_Inner"]
+visible = false
+shape = SubResource("CircleShape2D_0uhfc")
+
+[node name="Asteroid_Orbits" parent="Node2D2/Spawn_Area2" instance=ExtResource("10_hh3ch")]
+orbit_speed = 0.01
+Sprite1 = null
+Sprite2 = null
+Sprite3 = null
+
+[node name="HUD" parent="." instance=ExtResource("12_xvwhb")]
+
+[node name="DroneHUDCanvasLayer" parent="." instance=ExtResource("13_aqegd")]
+
+[node name="Minimap_Layer" parent="." instance=ExtResource("14_wi2n6")]
+
+[node name="Station_Area" parent="." instance=ExtResource("14_ifyou")]
+position = Vector2(-1154, -216)
+station_inventory = ExtResource("15_8ftwc")
+
+[connection signal="body_entered" from="Node2D2/Spawn_Area2" to="Node2D2/Spawn_Area2" method="on_body_entered"]
+[connection signal="body_exited" from="Node2D2/Spawn_Area2" to="Node2D2/Spawn_Area2" method="on_body_exited"]
+[connection signal="timeout" from="Node2D2/Spawn_Area2/Spawn_Timer" to="Node2D2/Spawn_Area2" method="on_timer_timeout"]
+[connection signal="body_entered" from="Node2D2/Spawn_Area2/Spawn_Inner" to="Node2D2/Spawn_Area2" method="on_inner_body_entered"]
+[connection signal="body_exited" from="Node2D2/Spawn_Area2/Spawn_Inner" to="Node2D2/Spawn_Area2" method="on_inner_body_exited"]

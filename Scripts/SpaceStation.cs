@@ -29,6 +29,8 @@ public partial class SpaceStation : Area2D
 		this.BodyEntered += OnBodyEntered;
 		_space_station_ui = GetNode<SpaceStationUi>("%SpaceStationUI");
 		_space_station_ui.CloseButtonPressed += _onCloseButtonPressed;
+		
+		GlobalEvents.Instance.drone_spawn_location = this.GlobalPosition + new Vector2(225, 0);
 	}
 	
 	public void AddDrone()

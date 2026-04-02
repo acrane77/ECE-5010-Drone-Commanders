@@ -11,6 +11,7 @@ public partial class CanvasLayer1 : CanvasLayer
 	private Vector2 _inventory_centered_position;
 	private const int _space_station_and_player_inv_spacing = 400;
 	private ColorRect _color_rect;
+	private Control _upgrades_ui;
 	
 	// Scripts
 	private MainHud _main_hud_script;
@@ -82,8 +83,14 @@ public partial class CanvasLayer1 : CanvasLayer
 		_SetPauseMenuVisibility(false);
 	}
 	
+	private void _openUpgradesMenu() {
+		_upgrades_ui.Visible = true;
+	}
 	
-
+	private void _closeUpgradesMenu() {
+		_upgrades_ui.Visible = false;
+	}
+	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -93,6 +100,7 @@ public partial class CanvasLayer1 : CanvasLayer
 		_drone_inventory_ui = GetNode<Control>("DroneInventoryUI");
 		_space_station_inventory_ui = GetNode<Control>("SpaceStationInventoryUI");
 		_color_rect = GetNode<ColorRect>("ColorRect");
+		_upgrades_ui = GetNode<Control>("UpgradesUI");
 		
 		// Get MainHUD script and route signals
 		_main_hud_script = GetNode<MainHud>("MainHUD");
@@ -104,6 +112,12 @@ public partial class CanvasLayer1 : CanvasLayer
 		
 		GlobalEvents.Instance.DroneOpenInventory += _openDroneInventory;
 		GlobalEvents.Instance.SpaceStationOpenInventory += _openSpaceStationInventory;
+		GlobalEvents.Instance.OpenUpgrades += _openUpgradesMenu;
+		GlobalEvents.Instance.CloseUpgrades += _closeUpgradesMenu;
+		
+		((UpgradesUi)_upgrades_ui).setInventory(
+			(Inventory)((InventoryUI)_space_station_inventory_ui).getInventory()
+		);
 	}
 
 	public override void _UnhandledInput(InputEvent @event) {
@@ -119,7 +133,6 @@ public partial class CanvasLayer1 : CanvasLayer
 			 !_GetInventoryUIVisibility(_player_inventory_ui));
 			
 			_SetInventoryUIVisibility(_drone_inventory_ui, false);
-			
 			if (_GetInventoryUIVisibility(_space_station_inventory_ui)) {
 				_closeSpaceStationInventory();
 			}

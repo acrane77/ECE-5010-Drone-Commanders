@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3 uid="uid://c5jrorovachvm"]
+[gd_scene load_steps=25 format=3 uid="uid://c5jrorovachvm"]
 
 [ext_resource type="Texture2D" uid="uid://cqch7iux55rlw" path="res://ui/HUD Icons/Menu Icon.png" id="1_aaqae"]
 [ext_resource type="Script" uid="uid://dqitquc2twxge" path="res://ui/CanvasLayer1.cs" id="1_jd13s"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://d0ew8c5rwfq2m" path="res://ui/HUD Icons/icons8-close-window-20.png" id="7_3q2by"]
 [ext_resource type="PackedScene" uid="uid://xmfwgnay0qrv" path="res://Scenes/SpaceStationInventory.tscn" id="7_a33y5"]
 [ext_resource type="Script" uid="uid://b60pq8rnf4fev" path="res://ui/Terminal.cs" id="7_tvtyy"]
+[ext_resource type="PackedScene" uid="uid://cptxqxb84obwg" path="res://Scenes/upgrades_ui.tscn" id="8_37bek"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aaqae"]
 
@@ -118,6 +119,9 @@ visible = false
 [node name="SpaceStationInventoryUI" parent="UI" instance=ExtResource("7_a33y5")]
 visible = false
 inventory_path = "res://ui/Inventory/SpaceStationInventory.tres"
+
+[node name="UpgradesUI" parent="UI" instance=ExtResource("8_37bek")]
+visible = false
 
 [node name="PauseMenuOverlay" type="Control" parent="UI"]
 visible = false

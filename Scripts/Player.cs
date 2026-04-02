@@ -103,7 +103,14 @@ public partial class Player : MoveableBody
 		}
 		if (@event.IsActionPressed("test_add_iron")) {
 			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Iron.tres");
-			sendItemToInventory(test_item);
+			for (int i = 0; i < 10; i++) {
+				sendItemToInventory(test_item);
+			}
+		} else if (@event.IsActionPressed("test_add_copper")) {
+			InventoryItem test_item = GD.Load<InventoryItem>("res://ui/Inventory/Items/Solids/Copper.tres");
+			for (int i = 0; i < 10; i++) {
+				sendItemToInventory(test_item);
+			}
 		}
 	}
 	
