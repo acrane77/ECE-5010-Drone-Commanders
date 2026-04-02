@@ -202,3 +202,19 @@ void tick(float delta) {
         stop();
     }
 }
+
+BACKUP FIGHTING SCRIPT:
+void tick(float delta) {
+    int count;
+    ScanResult* results = scan(600.0, &count);
+
+    for (int i = 0; i < count; i++) {
+        if (results[i].type == "Enemy") {
+            if (results[i].distance > 250.0) {
+                fire_missile(results[i].x, results[i].y);
+            } else {
+                fire_cannon(i);
+            }
+        }
+    }
+}
