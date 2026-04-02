@@ -10,10 +10,10 @@ public partial class UpgradePanel : PanelContainer
 		GD.Load<PackedScene>("res://Scenes/upgrade_bar.tscn");
 		
 	[Signal]
-	public delegate void UpgradeRequestedEventHandler(UpgradeData upgrade_data);
+	public delegate void UpgradeRequestedEventHandler(UpgradeData upgrade_data, UpgradeBar bar);
 	
-	private void _onUpgradeRequested(UpgradeData upgrade_data) {
-		EmitSignal(SignalName.UpgradeRequested, upgrade_data);
+	private void _onUpgradeRequested(UpgradeData upgrade_data, UpgradeBar bar) {
+		EmitSignal(SignalName.UpgradeRequested, upgrade_data, bar);
 	}
 	
 	public override void _Ready() {

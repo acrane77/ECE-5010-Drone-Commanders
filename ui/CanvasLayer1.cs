@@ -114,6 +114,10 @@ public partial class CanvasLayer1 : CanvasLayer
 		GlobalEvents.Instance.SpaceStationOpenInventory += _openSpaceStationInventory;
 		GlobalEvents.Instance.OpenUpgrades += _openUpgradesMenu;
 		GlobalEvents.Instance.CloseUpgrades += _closeUpgradesMenu;
+		
+		((UpgradesUi)_upgrades_ui).setInventory(
+			(Inventory)((InventoryUI)_space_station_inventory_ui).getInventory()
+		);
 	}
 
 	public override void _UnhandledInput(InputEvent @event) {
@@ -129,7 +133,6 @@ public partial class CanvasLayer1 : CanvasLayer
 			 !_GetInventoryUIVisibility(_player_inventory_ui));
 			
 			_SetInventoryUIVisibility(_drone_inventory_ui, false);
-			
 			if (_GetInventoryUIVisibility(_space_station_inventory_ui)) {
 				_closeSpaceStationInventory();
 			}

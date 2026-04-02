@@ -11,6 +11,8 @@ public partial class UpgradesUi : Control
 	private Godot.Collections.Array<UpgradeData> _space_station_upgrades;
 	private HBoxContainer _upgrade_types;
 	private Button _close_button;
+	private Inventory _inventory;
+	private DroneSpawner _drone_spawner;
 	
 	private Godot.Collections.Array<UpgradeData> _createPlayerUpgrades() {
 		return new Godot.Collections.Array<UpgradeData> {
@@ -1099,8 +1101,47 @@ public partial class UpgradesUi : Control
 		};
 	}
 	
-	private void _onUpgradeRequested(UpgradeData upgrade_data) {
-		GD.Print($"Upgrade requested: {upgrade_data.upgrade_name}");
+	private void _onUpgradeRequested(UpgradeData upgrade_data, UpgradeBar bar) {
+		
+		// Special case where the level doesn't increment.
+		if (upgrade_data.upgrade_name == "Build New Drone") {
+			UpgradeLevelData nxt = upgrade_data.levels[0];
+			foreach (ResourceCost cost in nxt.costs) {
+				if (!_inventory.hasResource(cost.resource_name, cost.amount)) return;
+			}
+			foreach (ResourceCost cost in nxt.costs) {
+				_inventory.deductResource(cost.resource_name, cost.amount);
+			}
+			_drone_spawner.makeNewDrone();
+			return;
+		}
+		
+		if (upgrade_data.current_level >= upgrade_data.max_level) {
+			return;
+		}
+
+		UpgradeLevelData next = upgrade_data.levels[upgrade_data.current_level - 1];
+
+		foreach (ResourceCost cost in next.costs) {
+			if (!_inventory.hasResource(cost.resource_name, cost.amount)) {
+				return;
+			}
+		}
+
+		foreach (ResourceCost cost in next.costs) {
+			_inventory.deductResource(cost.resource_name, cost.amount);
+		}
+
+		upgrade_data.current_level++;
+		bar.refresh();
+		_applyUpgrade(upgrade_data);
+	}
+	
+	private void _applyUpgrade(UpgradeData upgrade_data) {
+		switch (upgrade_data.upgrade_name) {
+			case "Speed":
+				break;
+		}
 	}
 	
 	private void _onCloseButtonPressed() {
@@ -1112,6 +1153,7 @@ public partial class UpgradesUi : Control
 		_upgrade_types = GetNode<HBoxContainer>("%UpgradeTypes");
 		_close_button = GetNode<Button>("%CloseButton");
 		_close_button.Pressed += _onCloseButtonPressed;
+		_drone_spawner = GetNode<DroneSpawner>("DroneSpawner");
 		
 		_player_upgrades = _createPlayerUpgrades();
 		_drone_upgrades = _createDroneUpgrades();
@@ -1132,5 +1174,9 @@ public partial class UpgradesUi : Control
 		player_panel.setup("Player Upgrades", _player_upgrades);
 		drone_panel.setup("Drone Upgrades", _drone_upgrades);
 		space_station_panel.setup("Space Station Upgrades", _space_station_upgrades);
+	}
+	
+	public void setInventory(Inventory inventory) {
+		_inventory = inventory;
 	}
 }

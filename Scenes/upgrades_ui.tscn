@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3 uid="uid://cptxqxb84obwg"]
+[gd_scene load_steps=6 format=3 uid="uid://cptxqxb84obwg"]
 
 [ext_resource type="Script" uid="uid://bb3paulyp0nar" path="res://Scripts/UpgradesUi.cs" id="1_55cvm"]
 [ext_resource type="Texture2D" uid="uid://cc2acfh0b3y2r" path="res://Sprites/inventory-background.png" id="1_r7ofa"]
+[ext_resource type="PackedScene" uid="uid://ch2clre0ku7lc" path="res://Scenes/drone_spawner.tscn" id="3_mnydp"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_55cvm"]
 font_size = 32
@@ -85,3 +86,5 @@ grow_horizontal = 0
 theme_override_font_sizes/font_size = 32
 theme_override_styles/focus = SubResource("StyleBoxEmpty_55cvm")
 text = "X"
+
+[node name="DroneSpawner" parent="." instance=ExtResource("3_mnydp")]

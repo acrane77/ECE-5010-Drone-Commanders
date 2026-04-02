@@ -87,7 +87,6 @@ public partial class Drone : MoveableBody
 		
 		minimap = GetTree().GetFirstNodeInGroup("minimap_camera") as Minimap;
 		if (minimap != null) minimap = minimap.Add_Body(this, true) as Minimap;
-
 		InputPickable = true;
 		
 		_mining_progress_bar = GetNode<MiningProgressBar>("MiningProgressBar");
@@ -407,7 +406,6 @@ public partial class Drone : MoveableBody
 		Label drone_options_label = drone_hud_layer.GetNode<Label>("DroneHUD/DroneOptionsContainer/DroneOptionsElements/Label");
 		drone_inv_label.Text = $"Drone {drone_id} Cargo Hold";
 		drone_options_label.Text = $"Drone {drone_id} Options";
-
 	}
 
 	public void CalculatePowerDraw(float amt)
