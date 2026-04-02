@@ -18,6 +18,10 @@ public partial class SpaceStationUi : Control
 		GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.SpaceStationOpenInventory);
 	}
 	
+	private void _whenUpgradesButtonPressed() {
+		GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.OpenUpgrades);
+	}
+	
 	public override void _Ready() {
 		// Instantiate buttons
 		close_button = GetNode<Button>("%CloseButton");
@@ -25,7 +29,7 @@ public partial class SpaceStationUi : Control
 		open_storage_button = GetNode<Button>("%OpenStorage");
 		
 		close_button.Pressed += _whenCloseButtonPressed;
+		upgrades_button.Pressed += _whenUpgradesButtonPressed;
 		open_storage_button.Pressed += _whenOpenStorageButtonPressed;
-		
 	}
 }

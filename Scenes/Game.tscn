@@ -7,7 +7,7 @@
 
 [node name="Game" type="Node"]
 
-[node name="DroneHUD" parent="." instance=ExtResource("3_b2bpf")]
+[node name="DroneHUDCanvasLayer" parent="." instance=ExtResource("3_b2bpf")]
 
 [node name="HUD" parent="." instance=ExtResource("2_kldst")]
 

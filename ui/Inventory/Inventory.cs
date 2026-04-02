@@ -61,4 +61,38 @@ public partial class Inventory : Resource
 		}
 		return copy;
 	}
+	
+	public bool hasResource(string resource_name, int amount) {
+		int total = 0;
+		
+		foreach (ItemInSlot slot in slots) {
+			if(slot != null && slot.item != null && slot.item.name == resource_name) {
+				total += slot.amount;
+			}
+		}
+		
+		return (total >= amount);
+	}
+	
+	public void deductResource(string resource_name, int amount) {
+		int remaining = amount;
+		
+		foreach (ItemInSlot slot in slots) {
+			if (slot != null && slot.item != null && slot.item.name == resource_name) {
+				if (slot.amount >= remaining) {
+					slot.amount -= remaining;
+					if (slot.amount == 0) {
+						slot.item = null;
+					}
+					break;
+				} else {
+					remaining -= slot.amount;
+					slot.amount = 0;
+					slot.item = null;
+				}
+			}
+		}
+		
+		EmitSignal(SignalName.Update);
+	}
 }
