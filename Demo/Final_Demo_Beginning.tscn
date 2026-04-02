@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://de8c0se7cpbi"]
+[gd_scene load_steps=19 format=3 uid="uid://de8c0se7cpbi"]
 
 [ext_resource type="PackedScene" uid="uid://ch403b5fld4n" path="res://Scenes/Background.tscn" id="1_ifyou"]
 [ext_resource type="Script" uid="uid://5ua66scxfi5a" path="res://Scripts/Camera.cs" id="2_8ftwc"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://cs1nm8qjvtbel" path="res://Scenes/Drone_HUD.tscn" id="13_aqegd"]
 [ext_resource type="PackedScene" uid="uid://b26xnjfo64sa0" path="res://Scenes/Space_Station.tscn" id="14_ifyou"]
 [ext_resource type="PackedScene" uid="uid://cc7er2to6lkb3" path="res://Scenes/Minimap.tscn" id="14_wi2n6"]
+[ext_resource type="Resource" uid="uid://dd16xj2eklyh6" path="res://ui/Inventory/SpaceStationInventory.tres" id="15_8ftwc"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_0isnd"]
 radius = 300.0
@@ -83,15 +84,19 @@ shape = SubResource("CircleShape2D_0uhfc")
 
 [node name="Asteroid_Orbits" parent="Node2D2/Spawn_Area2" instance=ExtResource("10_hh3ch")]
 orbit_speed = 0.01
+Sprite1 = null
+Sprite2 = null
+Sprite3 = null
 
 [node name="HUD" parent="." instance=ExtResource("12_xvwhb")]
 
-[node name="DroneHUD" parent="." instance=ExtResource("13_aqegd")]
+[node name="DroneHUDCanvasLayer" parent="." instance=ExtResource("13_aqegd")]
 
 [node name="Minimap_Layer" parent="." instance=ExtResource("14_wi2n6")]
 
 [node name="Station_Area" parent="." instance=ExtResource("14_ifyou")]
 position = Vector2(-1154, -216)
+station_inventory = ExtResource("15_8ftwc")
 
 [connection signal="body_entered" from="Node2D2/Spawn_Area2" to="Node2D2/Spawn_Area2" method="on_body_entered"]
 [connection signal="body_exited" from="Node2D2/Spawn_Area2" to="Node2D2/Spawn_Area2" method="on_body_exited"]
