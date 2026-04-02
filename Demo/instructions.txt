@@ -1,0 +1,20 @@
+1. Intro (~3 mins)
+- Open Final_Demo_Beginning.tscn
+- Show off movement, missiles, cannon (Evan speaks)
+- Show freecam, minimap (Evan speaks)
+- Show mining, your inventory, and space station inventory (You speak)
+- Show upgrades menu in space station and spawn drone
+- Show off Drone inventory, Terminal, and code window (Aaron speaks)
+- Run printf script #1, show result in terminal
+- Run printf script #2, show result in terminal
+- Show stop button
+
+2. Drone Automation (~7 mins)
+- Open Demo_Scan.tscn
+- Buy 1 drone and add the mining script, scroll through it and let Aaron explain.
+- Run and quickly stop the script, show the scan result in the terminal
+- Follow the drone and show it mining, when an enemy attacks you, go back and attach the fighting script.
+- Open the 3rd drone and enter the drone fighting script
+- Show the drones working
+
+3. Hopefully time for questions/if there is questions
