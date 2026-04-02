@@ -10,6 +10,7 @@ public partial class UpgradesUi : Control
 	private Godot.Collections.Array<UpgradeData> _drone_upgrades;
 	private Godot.Collections.Array<UpgradeData> _space_station_upgrades;
 	private HBoxContainer _upgrade_types;
+	private Button _close_button;
 	
 	private Godot.Collections.Array<UpgradeData> _createPlayerUpgrades() {
 		return new Godot.Collections.Array<UpgradeData> {
@@ -1098,9 +1099,19 @@ public partial class UpgradesUi : Control
 		};
 	}
 	
+	private void _onUpgradeRequested(UpgradeData upgrade_data) {
+		GD.Print($"Upgrade requested: {upgrade_data.upgrade_name}");
+	}
+	
+	private void _onCloseButtonPressed() {
+		GlobalEvents.Instance.EmitSignal(GlobalEvents.SignalName.CloseUpgrades);
+	}
+	
 	public override void _Ready() {
 		
 		_upgrade_types = GetNode<HBoxContainer>("%UpgradeTypes");
+		_close_button = GetNode<Button>("%CloseButton");
+		_close_button.Pressed += _onCloseButtonPressed;
 		
 		_player_upgrades = _createPlayerUpgrades();
 		_drone_upgrades = _createDroneUpgrades();
@@ -1109,6 +1120,10 @@ public partial class UpgradesUi : Control
 		UpgradePanel player_panel = _upgrade_panel_scene.Instantiate<UpgradePanel>();
 		UpgradePanel drone_panel = _upgrade_panel_scene.Instantiate<UpgradePanel>();
 		UpgradePanel space_station_panel = _upgrade_panel_scene.Instantiate<UpgradePanel>();
+		
+		player_panel.UpgradeRequested += _onUpgradeRequested;
+		drone_panel.UpgradeRequested += _onUpgradeRequested;
+		space_station_panel.UpgradeRequested += _onUpgradeRequested;
 		
 		_upgrade_types.AddChild(player_panel);
 		_upgrade_types.AddChild(drone_panel);

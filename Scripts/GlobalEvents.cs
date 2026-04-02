@@ -19,6 +19,12 @@ public partial class GlobalEvents : Node
 	[Signal]
 	public delegate void SpaceStationOpenInventoryEventHandler();
 	
+	[Signal]
+	public delegate void OpenUpgradesEventHandler();
+	
+	[Signal]
+	public delegate void CloseUpgradesEventHandler();
+	
 	public static GlobalEvents Instance { get; private set; }
 	
 	public int objects_blocking_player_input = 0;

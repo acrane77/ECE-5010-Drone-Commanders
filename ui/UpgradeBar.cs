@@ -13,14 +13,19 @@ public partial class UpgradeBar : PanelContainer
 	
 	private UpgradeData _upgrade_data;
 	
-	private void onUpgradeButtonPressed() {
-		EmitSignal(SignalName.UpgradeRequested, _upgrade_data);
+	private void _onGUIInput(InputEvent @event) {
+		if (@event is InputEventMouseButton mouseEvent
+			&& mouseEvent.ButtonIndex == MouseButton.Left
+			&& mouseEvent.Pressed) {
+			EmitSignal(SignalName.UpgradeRequested, _upgrade_data);
+		}
 	}
 	
 	public override void _Ready() {
 		_name_label = GetNode<Label>("%UpgradeName");
 		_level_label = GetNode<Label>("%UpgradeLevel");
 		_cost_list = GetNode<VBoxContainer>("%CostList");
+		GuiInput += _onGUIInput;
 	}
 	
 	public void setup(UpgradeData data) {
