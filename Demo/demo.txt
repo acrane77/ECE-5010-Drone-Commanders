@@ -41,7 +41,7 @@ void main() {
 
 void tick(float delta) {
     PowerState p = get_power();
-    printf("Battery: %.1f%%\n", p.battery);
+    printf("Battery: %.1f%%", p.battery);
 
     // Low battery - return to station
     if (p.battery < 20.0 && !returning) {
@@ -134,30 +134,29 @@ float station_x = 0.0;
 float station_y = 0.0;
 int found_station = 0;
 int returning = 0;
+float scan_timer = 0.0;          // Track time since last scan
+float scan_interval = 2.0;       // Only scan every 2 seconds
 
 void tick(float delta) {
     PowerState p = get_power();
-
     // Low battery - return to station
     if (p.battery < 20.0 && !returning) {
         printf("Low battery! Returning to station.\n");
         stop();
         returning = 1;
         in_position = 0;
-
         int cargo_count;
         CargoSlot* inv = cargo(&cargo_count);
         if (cargo_count > 0) {
             for (int i = 0; i < cargo_count; i++) drop_cargo(i, inv[i].amount);
         }
-
         if (found_station) move(station_x, station_y);
     }
-
     // At station - wait to recharge
     if (returning) {
-        if (!is_moving()) {
+        if (!is_moving() && found_station) {
             printf("At station. Recharging... %.1f%%\n", p.battery);
+            move(station_x, station_y);
         }
         if (p.battery > 90.0) {
             printf("Recharged! Returning to combat.\n");
@@ -165,7 +164,6 @@ void tick(float delta) {
         }
         return;
     }
-
     // Wait to reach combat position
     if (!in_position) {
         if (!is_moving()) {
@@ -174,47 +172,31 @@ void tick(float delta) {
         }
         return;
     }
+    // Throttle scanning with a cooldown timer
+    scan_timer += delta;
+    if (scan_timer < scan_interval) return;  // Not time to scan yet
+    scan_timer = 0.0;                        // Reset timer
 
     // Scan for threats
     int count;
     ScanResult* results = scan(600.0, &count);
-
     int has_enemy = 0;
     for (int i = 0; i < count; i++) {
         if (results[i].type == "Enemy") {
             has_enemy = 1;
-
             if (results[i].distance < 150.0) {
                 if (!is_following()) {
                     printf("Enemy close! Following target %d\n", i);
                     follow(i);
                 }
-                fire_cannon(i);
-            } else if (results[i].distance < 500.0) {
-                printf("Enemy at range! Firing missile.\n");
-                fire_missile(results[i].x, results[i].y);
+                fire_cannon(i);            // Cannon only, missile removed
             }
+            // Removed: missile branch for 150-500 range
         }
     }
-
     if (!has_enemy && is_following()) {
         printf("Target lost. Holding position.\n");
         stop();
     }
 }
 
-BACKUP FIGHTING SCRIPT:
-void tick(float delta) {
-    int count;
-    ScanResult* results = scan(600.0, &count);
-
-    for (int i = 0; i < count; i++) {
-        if (results[i].type == "Enemy") {
-            if (results[i].distance > 250.0) {
-                fire_missile(results[i].x, results[i].y);
-            } else {
-                fire_cannon(i);
-            }
-        }
-    }
-}
