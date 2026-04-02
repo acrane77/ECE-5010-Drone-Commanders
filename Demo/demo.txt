@@ -1,80 +1,204 @@
 GAME SCENE SCRIPT:
+
+PRINTF SCRIPT #1
 void main() {
     printf("Hello World!\n");
 }
 
+PRINTF SCRIPT #2
 void tick() {
     int i = 0;
     printf("i is: %d\n", i);
 }
 
-DRONE FIGHTING SCRIPT:
-void tick(float delta) {
-    int count;
-    ScanResult* results = scan(600.0, &count);
-
-    for (int i = 0; i < count; i++) {
-        if (results[i].type == "Enemy") {
-            if (results[i].distance > 250.0) {
-                fire_missile(results[i].x, results[i].y);
-            } else {
-                fire_cannon(i);
-            }
-        }
-    }
-}
-
-
-DRONE SCAN SCRIPT:
-void main() {
-    int count;
-    ScanResult* results = scan(500.0, &count);
-
-    printf("--- Scan Results: %d objects ---\n", count);
-    for (int i = 0; i < count; i++) {
-        printf("  [%d] type: %s  dist: %.1f  pos: %.0f %.0f\n",
-            i, results[i].type, results[i].distance,
-            results[i].x, results[i].y);
-    }
-}
-
-DRONE MOVE TO PLANET THEN MINE:
-int mining = 0;
-int target_index = -1;
+DRONE MINING SCRIPT
+int found_target = 0;
+int target_idx = -1;
 float target_x = 0.0;
 float target_y = 0.0;
+int dropped = 0;
+float station_x = 0.0;
+float station_y = 0.0;
+int found_station = 0;
+int returning = 0;
+
+void main() {
+    int count;
+    ScanResult* results = scan(2000.0, &count);
+    printf("--- Initial Scan: %d objects nearby ---\n", count);
+    for (int i = 0; i < count; i++) {
+        printf("  [%d] %s at %.0f %.0f (dist: %.0f)\n",
+            i, results[i].type, results[i].x, results[i].y, results[i].distance);
+        if (results[i].type == "Station") {
+            station_x = results[i].x;
+            station_y = results[i].y;
+            found_station = 1;
+            printf("Station located at %.0f %.0f\n", station_x, station_y);
+        }
+    }
+    printf("Mining drone online. Searching for targets.\n");
+}
 
 void tick(float delta) {
-    int count;
-    ScanResult* results = scan(5000.0, &count);
+    PowerState p = get_power();
+    printf("Battery: %.1f%%", p.battery);
 
-    if (!mining) {
+    // Low battery - return to station
+    if (p.battery < 20.0 && !returning) {
+        printf("Low battery! Returning to station.\n");
+        stop();
+        returning = 1;
+        found_target = 0;
+        target_idx = -1;
+        if (found_station) move(station_x, station_y);
+    }
+
+    // At station - wait to recharge
+    if (returning) {
+        if (!is_moving()) {
+            printf("At station. Recharging... %.1f%%\n", p.battery);
+        }
+        if (p.battery > 90.0) {
+            printf("Recharged! Resuming mining.\n");
+            returning = 0;
+        }
+        return;
+    }
+
+    // Find closest asteroid
+    if (!found_target) {
+        int count;
+        ScanResult* results = scan(500.0, &count);
         float closest = 999999.0;
-        target_index = -1;
 
         for (int i = 0; i < count; i++) {
-            if (results[i].type == "Planet") {
+            if (results[i].type == "Asteroid") {
                 if (results[i].distance < closest) {
                     closest = results[i].distance;
-                    target_index = i;
+                    target_idx = i;
                     target_x = results[i].x;
                     target_y = results[i].y;
                 }
             }
         }
 
-        if (target_index != -1) {
-            printf("Moving to planet at %f %f\n", target_x, target_y);
+        if (target_idx != -1) {
+            printf("Target found at %.0f %.0f. Moving...\n", target_x, target_y);
             move(target_x, target_y);
-            mining = 1;
+            found_target = 1;
         }
     }
 
-    if (mining && !is_moving() && target_index != -1) {
-        printf("Arrived! Mining...\n");
-        mine(target_index);
-        target_index = -1;
+    // Once arrived switch to follow
+    if (found_target && !is_moving() && !is_following()) {
+        printf("Arrived. Locking onto target.\n");
+        follow(target_idx);
     }
+
+    // Mine while following
+    if (is_following()) {
+        mine(target_idx);
+    }
+
+    // Cargo check
+    int cargo_count;
+    CargoSlot* inv = cargo(&cargo_count);
+
+    if (cargo_count > 0) {
+        printf("--- Cargo Hold ---\n");
+        for (int i = 0; i < cargo_count; i++) {
+            int amt = get_cargo_amount(i);
+            printf("  %s x%d\n", inv[i].name, amt);
+        }
+    }
+
+    // Drop cargo when full
+    if (cargo_count >= 3 && !dropped) {
+        printf("Cargo full. Dropping to station...\n");
+        stop();
+        for (int i = 0; i < cargo_count; i++) {
+            int result = drop_cargo(i, inv[i].amount);
+            if (result > 0) printf("Dropped %s to station.\n", inv[i].name);
+        }
+        dropped = 1;
+        found_target = 0;
+        target_idx = -1;
+    }
+
+    if (cargo_count == 0) dropped = 0;
 }
 
+DRONE FIGHTING SCRIPT:
+int in_position = 0;
+float station_x = 0.0;
+float station_y = 0.0;
+int found_station = 0;
+int returning = 0;
 
+void tick(float delta) {
+    PowerState p = get_power();
+
+    // Low battery - return to station
+    if (p.battery < 20.0 && !returning) {
+        printf("Low battery! Returning to station.\n");
+        stop();
+        returning = 1;
+        in_position = 0;
+
+        int cargo_count;
+        CargoSlot* inv = cargo(&cargo_count);
+        if (cargo_count > 0) {
+            for (int i = 0; i < cargo_count; i++) drop_cargo(i, inv[i].amount);
+        }
+
+        if (found_station) move(station_x, station_y);
+    }
+
+    // At station - wait to recharge
+    if (returning) {
+        if (!is_moving()) {
+            printf("At station. Recharging... %.1f%%\n", p.battery);
+        }
+        if (p.battery > 90.0) {
+            printf("Recharged! Returning to combat.\n");
+            returning = 0;
+        }
+        return;
+    }
+
+    // Wait to reach combat position
+    if (!in_position) {
+        if (!is_moving()) {
+            printf("Combat position reached. Engaging.\n");
+            in_position = 1;
+        }
+        return;
+    }
+
+    // Scan for threats
+    int count;
+    ScanResult* results = scan(600.0, &count);
+
+    int has_enemy = 0;
+    for (int i = 0; i < count; i++) {
+        if (results[i].type == "Enemy") {
+            has_enemy = 1;
+
+            if (results[i].distance < 150.0) {
+                if (!is_following()) {
+                    printf("Enemy close! Following target %d\n", i);
+                    follow(i);
+                }
+                fire_cannon(i);
+            } else if (results[i].distance < 500.0) {
+                printf("Enemy at range! Firing missile.\n");
+                fire_missile(results[i].x, results[i].y);
+            }
+        }
+    }
+
+    if (!has_enemy && is_following()) {
+        printf("Target lost. Holding position.\n");
+        stop();
+    }
+}

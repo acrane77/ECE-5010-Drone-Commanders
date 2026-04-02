@@ -8,6 +8,7 @@ public partial class Sun : Area2D
 	public override void _Ready()
 	{
 		Sprite = GetNode<Sprite2D>("Sun_Sprite");
+		AddToGroup("sun");
 		this.BodyEntered += OnBodyEntered;
 		this.AreaEntered += OnAreaEntered;
 	}
