@@ -1,4 +1,4 @@
-# Drone Commander — A Programmable Space Game
+# Drone Commanders — A Programmable Space Game
 
 A space sandbox built in Godot v4.5.1 (C#) where you write real code to control your drones. Mine asteroids, engage enemies, and explore the galaxy through a custom **C-like scripting language** with its own interpreter written in C++.
 
